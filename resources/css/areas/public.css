@@ -47,3 +47,14 @@ details.winup-acc[open] > summary .winup-chevron {
         animation: none;
     }
 }
+
+/* Reveal variants (data-reveal="scale|left|right"). Transform/opacity only. */
+.reveal-ready [data-reveal='scale'] { transform: scale(0.96); }
+.reveal-ready [data-reveal='left'] { transform: translateX(-18px); }
+.reveal-ready [data-reveal='right'] { transform: translateX(18px); }
+.reveal-ready [data-reveal].is-visible { transform: none; }
+
+[data-parallax] { will-change: transform; }
+
+/* Timeline: before JS the line is fully filled (--p defaults to 1). */
+details.winup-acc > summary:focus-visible { outline-offset: -2px; border-radius: 1rem; }

@@ -40,7 +40,7 @@ class PublicSiteTest extends TestCase
     {
         $course = $this->course();
         $this->get('/')
-            ->assertSee(Setting::get('hero.title'))
+            ->assertSeeText(Setting::get('hero.title'))
             ->assertSee('Enroll Now')
             ->assertSee('View Course Curriculum')
             ->assertSee('৳2,500')

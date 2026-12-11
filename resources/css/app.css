@@ -12,10 +12,12 @@
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
-/* ---------- Design tokens ----------
-   Brand: primary #1363DF (brand-600), navy #082A5E (navy-900), accent light blue #1E90FF.
-   Contrast: white on brand-600 = 5.9:1 (OK for text). #1E90FF on white is ~3.2:1: use it for large text,
-   icons, borders and fills, NOT for small body text; use brand-600/700 for links and small text. */
+/* ---------- Design tokens (Winup design system v2, see docs/DESIGN.md) ----------
+   Brand: primary #1363DF (brand-600), navy #082A5E (navy-900), logo/electric blue #1E90FF (accent).
+   RULE: #1E90FF (3.24:1 on white) is for fills, glows, borders and large decorative shapes ONLY, never for text or links.
+   Text/links on light: brand-600 (5.42:1) / brand-700 / navy-900 (13.97:1). On navy: white, slate-300, sky-300 (#5CB3FF, 6.2:1).
+   Warm accent: amber #F5B301 (one per viewport, for the most important CTA / offers). Navy text on amber = 7.5:1.
+   Amber on white is 1.85:1: never as text on light; use gold-700 (#9a5b00) for amber-toned text. */
 @theme {
     --font-sans: 'Plus Jakarta Sans Variable', 'Hind Siliguri', ui-sans-serif, system-ui, 'Segoe UI', 'Noto Sans Bengali',
         sans-serif;
@@ -46,13 +48,33 @@
 
     --color-accent: #1e90ff;
     --color-accent-soft: #e6f3ff;
+    --color-sky-glow: #5cb3ff;
+    --color-canvas: #f4f8ff;
+    --color-line: #dce6f5;
 
     --color-gold-50: #fff8e6;
-    --color-gold-500: #f5a524;
+    --color-gold-400: #fbbf24;
+    --color-gold-500: #f5b301;
     --color-gold-700: #9a5b00;
 
-    --shadow-card: 0 1px 2px rgb(8 42 94 / 0.05), 0 4px 16px rgb(8 42 94 / 0.06);
+    /* Layered, soft, navy-tinted shadows */
+    --shadow-card: 0 1px 1px rgb(8 42 94 / 0.03), 0 2px 6px rgb(8 42 94 / 0.04), 0 12px 28px -10px rgb(8 42 94 / 0.1);
+    --shadow-lift: 0 2px 4px rgb(8 42 94 / 0.04), 0 12px 24px -6px rgb(8 42 94 / 0.12), 0 32px 56px -16px rgb(19 99 223 / 0.2);
     --shadow-pop: 0 10px 40px rgb(8 42 94 / 0.18);
+    --shadow-glow: 0 8px 24px -6px rgb(19 99 223 / 0.55), 0 2px 6px rgb(19 99 223 / 0.25);
+    --shadow-glow-amber: 0 8px 24px -6px rgb(245 179 1 / 0.6), 0 2px 6px rgb(245 179 1 / 0.3);
+
+    --animate-aurora: aurora 18s ease-in-out infinite alternate;
+    --animate-marquee: marquee 40s linear infinite;
+    --animate-float: winup-float 6s ease-in-out infinite;
+
+    @keyframes aurora {
+        0% { transform: translate3d(0, 0, 0) scale(1); }
+        100% { transform: translate3d(5%, -6%, 0) scale(1.15); }
+    }
+    @keyframes marquee {
+        to { transform: translateX(-50%); }
+    }
 }
 
 @layer base {
@@ -62,7 +84,7 @@
     }
 
     body {
-        @apply bg-slate-50 font-sans text-slate-700 antialiased;
+        @apply bg-canvas font-sans text-slate-700 antialiased;
     }
 
     h1,
@@ -70,10 +92,35 @@
     h3,
     h4 {
         @apply font-bold tracking-tight text-navy-900;
+        text-wrap: balance;
+    }
+
+    h1,
+    h2 {
+        @apply font-extrabold;
+        letter-spacing: -0.028em;
+    }
+
+    /* Bangla runs: no letter-spacing, generous leading, never below 16px, never justified. */
+    :lang(bn) {
+        letter-spacing: 0;
+        line-height: 1.7;
+        font-size: max(1em, 1rem);
+        text-align: start;
+        text-transform: none;
     }
 
     :focus-visible {
         @apply outline-2 outline-offset-2 outline-brand-600;
+    }
+
+    /* On dark surfaces the focus ring flips to cyan so it keeps 3:1 contrast. */
+    .on-dark :focus-visible {
+        outline-color: #67e8f9;
+    }
+
+    ::selection {
+        background: rgb(30 144 255 / 0.25);
     }
 
     [x-cloak] {
@@ -89,6 +136,7 @@
         *::before,
         *::after {
             animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
             transition-duration: 0.01ms !important;
         }
     }
@@ -98,6 +146,228 @@
     /* Page width wrapper used by every layout. */
     .container-page {
         @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+    }
+
+    /* ---- Surfaces ----
+       .glass: use on few elements only (navbar, floating chips). Solid fallback first, blur only where supported. */
+    .glass {
+        background: rgb(255 255 255 / 0.92);
+        border: 1px solid rgb(255 255 255 / 0.7);
+        box-shadow: 0 1px 0 rgb(255 255 255 / 0.8) inset, var(--shadow-card);
+    }
+
+    .glass-dark {
+        background: rgb(8 42 94 / 0.7);
+        border: 1px solid rgb(255 255 255 / 0.14);
+        box-shadow: 0 1px 0 rgb(255 255 255 / 0.08) inset;
+    }
+
+    @supports (backdrop-filter: blur(1px)) {
+        .glass {
+            background: rgb(255 255 255 / 0.72);
+            backdrop-filter: blur(18px) saturate(1.4);
+        }
+
+        .glass-dark {
+            background: rgb(255 255 255 / 0.08);
+            backdrop-filter: blur(16px) saturate(1.3);
+        }
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+        .glass {
+            background: #fff;
+            backdrop-filter: none;
+        }
+
+        .glass-dark {
+            background: #0d3270;
+            backdrop-filter: none;
+        }
+    }
+
+    /* Gradient 1px border on a white surface (pricing, featured cards). */
+    .gradient-border {
+        border: 1.5px solid transparent;
+        background:
+            linear-gradient(#fff, #fff) padding-box,
+            linear-gradient(135deg, #1e90ff, #22d3ee 40%, #1363df 70%, #fbbf24) border-box;
+    }
+
+    /* Rotating conic border (shimmer). Static gradient fallback where @property is unsupported. */
+    @property --spin {
+        syntax: '<angle>';
+        inherits: false;
+        initial-value: 0deg;
+    }
+
+    .gradient-border-spin {
+        border: 2px solid transparent;
+        background:
+            linear-gradient(#fff, #fff) padding-box,
+            conic-gradient(from var(--spin), #1e90ff, #22d3ee, #fbbf24, #1363df, #1e90ff) border-box;
+        animation: spin-border 7s linear infinite;
+    }
+
+    @keyframes spin-border {
+        to { --spin: 360deg; }
+    }
+
+    /* ---- Dark hero background: navy to electric blue with static aurora glows ---- */
+    .bg-aurora {
+        background:
+            radial-gradient(60% 55% at 88% 0%, rgb(34 211 238 / 0.3), transparent 62%),
+            radial-gradient(55% 65% at 0% 100%, rgb(30 144 255 / 0.4), transparent 62%),
+            radial-gradient(40% 40% at 62% 105%, rgb(251 191 36 / 0.12), transparent 65%),
+            linear-gradient(160deg, #051b3e 0%, #082a5e 46%, #0b4fb8 125%);
+    }
+
+    .bg-aurora-soft {
+        background:
+            radial-gradient(70% 90% at 100% 0%, rgb(34 211 238 / 0.2), transparent 62%),
+            radial-gradient(60% 80% at 0% 100%, rgb(30 144 255 / 0.28), transparent 62%),
+            linear-gradient(160deg, #051b3e 0%, #082a5e 60%, #0f3a8f 130%);
+    }
+
+    .bg-grid {
+        background-image:
+            linear-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px),
+            linear-gradient(90deg, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+        background-size: 56px 56px;
+        mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 80%);
+    }
+
+    .bg-grid-light {
+        background-image:
+            linear-gradient(rgb(8 42 94 / 0.05) 1px, transparent 1px),
+            linear-gradient(90deg, rgb(8 42 94 / 0.05) 1px, transparent 1px);
+        background-size: 48px 48px;
+        mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 20%, transparent 75%);
+    }
+
+    .bg-noise {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        opacity: 0.07;
+        mix-blend-mode: overlay;
+    }
+
+    .bg-dots {
+        background-image: radial-gradient(rgb(19 99 223 / 0.16) 1px, transparent 1px);
+        background-size: 22px 22px;
+    }
+
+    /* ---- Gradient text (large headings only; never use accent #1E90FF alone for text) ---- */
+    .text-gradient {
+        background-image: linear-gradient(100deg, #1363df 0%, #2a76ea 50%, #0e7490 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .text-gradient-light {
+        background-image: linear-gradient(100deg, #ffffff 0%, #bae6fd 50%, #5cb3ff 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .text-gradient-warm {
+        background-image: linear-gradient(100deg, #fde68a, #fbbf24 60%, #f5b301);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+    }
+
+    /* ---- Buttons (<x-button>): .btn-shine = sweeping highlight on hover ---- */
+    .btn-shine {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+    }
+
+    .btn-shine::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.45) 50%, transparent 65%);
+        transform: translateX(-130%);
+        transition: transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    .btn-shine:hover::after {
+        transform: translateX(130%);
+    }
+
+    /* Surface hover lift for cards/links (transform + shadow only). */
+    .lift {
+        transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .lift:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lift);
+    }
+
+    /* Spotlight card: radial highlight following the pointer (public.js sets --mx/--my). */
+    .spotlight {
+        position: relative;
+    }
+
+    .spotlight::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.3s;
+        background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgb(30 144 255 / 0.14), transparent 70%);
+    }
+
+    .spotlight:hover::before {
+        opacity: 1;
+    }
+
+    /* ---- Marquee (partner logos). Track content is duplicated by <x-public.marquee>. ---- */
+    .marquee {
+        overflow: hidden;
+        mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    }
+
+    .marquee-track {
+        display: flex;
+        width: max-content;
+        animation: var(--animate-marquee);
+    }
+
+    .marquee:hover .marquee-track,
+    .marquee:focus-within .marquee-track {
+        animation-play-state: paused;
+    }
+
+    /* ---- Timeline (curriculum). --p (0..1) is set by public.js on scroll. ---- */
+    .timeline-rail {
+        position: absolute;
+        top: 1.25rem;
+        bottom: 1.25rem;
+        left: 1.25rem;
+        width: 2px;
+        margin-left: -1px;
+        border-radius: 2px;
+        background: rgb(8 42 94 / 0.1);
+    }
+
+    .timeline-fill {
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: calc(var(--p, 1) * 100%);
+        border-radius: inherit;
+        background: linear-gradient(180deg, #1e90ff, #22d3ee);
+        box-shadow: 0 0 12px rgb(30 144 255 / 0.6);
     }
 
     /* Readable rich text for lesson content, policies and long descriptions (no typography plugin). */
@@ -131,5 +401,29 @@
 
     .prose-winup blockquote {
         @apply my-4 border-l-4 border-brand-200 pl-4 text-slate-600 italic;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .btn-shine::after,
+        .spotlight::before {
+            display: none;
+        }
+
+        .marquee {
+            mask-image: none;
+            overflow-x: auto;
+        }
+
+        .marquee-track {
+            animation: none;
+        }
+
+        .gradient-border-spin {
+            animation: none;
+        }
+
+        .lift:hover {
+            transform: none;
+        }
     }
 }

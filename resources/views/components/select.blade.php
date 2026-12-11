@@ -6,8 +6,8 @@
     <select name="{{ $name }}" id="{{ $id }}" @required($required)
         @if ($invalid) aria-invalid="true" aria-describedby="{{ $name }}-error" @endif
         {{ $attributes->except('id')->class([
-            'block w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-600/25 focus:outline-none',
-            'border-slate-300' => ! $invalid, 'border-red-500' => $invalid,
+            'block w-full rounded-xl border bg-white px-4 py-3 text-base text-slate-900 shadow-sm transition focus:border-brand-600 focus:ring-4 focus:ring-brand-600/15 focus:outline-none',
+            'border-slate-300 hover:border-slate-400' => ! $invalid, 'border-red-500' => $invalid,
         ]) }}>
         @if ($placeholder)<option value="">{{ $placeholder }}</option>@endif
         @if ($options)

@@ -7,10 +7,10 @@
     x-on:close-modal.window="show = false" x-on:keydown.escape.window="show = false"
     x-show="show" x-cloak class="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center"
     role="dialog" aria-modal="true" @if ($title) aria-label="{{ $title }}" @endif>
-    <div x-show="show" x-transition.opacity class="absolute inset-0 bg-navy-950/60" x-on:click="show = false"></div>
+    <div x-show="show" x-transition.opacity class="absolute inset-0 bg-navy-950/60 backdrop-blur-sm" x-on:click="show = false"></div>
     <div x-show="show" x-transition x-trap.noscroll.inert="show"
-        class="relative w-full {{ $width }} rounded-2xl bg-white p-6 shadow-pop">
-        @if ($title)<h2 class="mb-3 text-lg font-bold text-navy-900">{{ $title }}</h2>@endif
+        class="relative w-full {{ $width }} rounded-3xl border border-white/60 bg-white p-6 shadow-pop">
+        @if ($title)<h2 class="mb-3 text-lg font-extrabold text-navy-900">{{ $title }}</h2>@endif
         {{ $slot }}
     </div>
 </div>

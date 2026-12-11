@@ -4,8 +4,8 @@
         'Facebook' => $v('social.facebook'), 'Instagram' => $v('social.instagram'), 'YouTube' => $v('social.youtube'),
         'LinkedIn' => $v('social.linkedin'), 'WhatsApp' => $v('social.whatsapp'),
     ], fn ($u) => is_string($u) && preg_match('#^https?://#i', $u));
-    $card = 'rounded-xl bg-white p-4 shadow-card ring-1 ring-slate-100';
-    $label = 'text-xs font-semibold tracking-wide text-slate-500 uppercase';
+    $card = 'lift rounded-2xl border border-line bg-white p-5 shadow-card';
+    $label = 'text-xs font-bold tracking-widest text-slate-600 uppercase';
 @endphp
 <dl class="grid gap-4 sm:grid-cols-2">
     @if ($v('contact.address'))

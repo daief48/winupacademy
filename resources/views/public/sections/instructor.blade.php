@@ -1,17 +1,28 @@
 @if (filled($S('instructor.name')))
-    <section class="py-14 sm:py-20">
-        <div class="container-page grid items-center gap-8 grid-cols-1 lg:grid-cols-12">
-            @if ($S('instructor.photo'))
-                <div class="lg:col-span-4" data-reveal>
-                    <img src="{{ asset($S('instructor.photo')) }}" alt="{{ $S('instructor.name') }}" loading="lazy" width="400" height="460"
-                        class="mx-auto aspect-[6/7] w-full max-w-xs rounded-3xl bg-slate-200 object-cover object-top shadow-card">
+    <section class="py-16 sm:py-24">
+        <div class="container-page">
+            <div class="on-dark bg-aurora-soft relative grid grid-cols-1 items-center gap-10 overflow-hidden rounded-[2rem] p-6 text-white shadow-lift sm:p-10 lg:grid-cols-12 lg:p-14">
+                <x-aurora :blobs="false" />
+                @if ($S('instructor.photo'))
+                    <div class="relative lg:col-span-4" data-reveal="scale">
+                        <div class="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-accent/40 to-cyan-300/10 blur-2xl" aria-hidden="true"></div>
+                        <img src="{{ asset($S('instructor.photo')) }}" alt="{{ $S('instructor.name') }}" loading="lazy" width="400" height="460"
+                            class="relative mx-auto aspect-[6/7] w-full max-w-xs rounded-3xl bg-navy-700 object-cover object-top ring-4 ring-white/15">
+                    </div>
+                @endif
+                <div class="relative lg:col-span-8" data-reveal>
+                    <p class="inline-flex flex-wrap items-center gap-x-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold tracking-widest text-sky-glow uppercase ring-1 ring-white/15">Your instructor <span lang="bn" class="tracking-normal normal-case">&middot; প্রশিক্ষক</span></p>
+                    <h2 class="mt-4 text-3xl font-extrabold text-white sm:text-4xl">{{ $S('instructor.name') }}</h2>
+                    @if ($S('instructor.title'))<p class="mt-2 text-lg font-semibold text-sky-glow">{{ $S('instructor.title') }}</p>@endif
+                    @if ($S('instructor.bio'))
+                        <p class="relative mt-6 max-w-2xl text-lg leading-relaxed text-slate-200"><span class="absolute -top-6 -left-1 font-serif text-6xl leading-none text-sky-glow/40" aria-hidden="true">&ldquo;</span>{{ $S('instructor.bio') }}</p>
+                    @endif
+                    <div class="mt-7 flex flex-wrap gap-2.5">
+                        @foreach (array_filter([[$S('stats.years'), 'years of experience', 'clock'], [$S('stats.graduates'), 'graduates', 'academic']], fn ($c) => filled($c[0])) as [$val, $lab, $ic])
+                            <x-public.chip tone="dark" :icon="$ic" :label="$lab" :value="$val" />
+                        @endforeach
+                    </div>
                 </div>
-            @endif
-            <div class="lg:col-span-8" data-reveal>
-                <p class="text-sm font-semibold tracking-wide text-brand-600 uppercase">Your instructor <span lang="bn" class="ml-1 normal-case">&middot; প্রশিক্ষক</span></p>
-                <h2 class="mt-2 text-2xl font-bold text-navy-900 sm:text-3xl">{{ $S('instructor.name') }}</h2>
-                @if ($S('instructor.title'))<p class="mt-1 font-medium text-brand-700">{{ $S('instructor.title') }}</p>@endif
-                @if ($S('instructor.bio'))<p class="mt-4 max-w-2xl text-lg text-slate-600">{{ $S('instructor.bio') }}</p>@endif
             </div>
         </div>
     </section>

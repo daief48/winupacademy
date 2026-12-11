@@ -3,13 +3,13 @@
 @section('meta_description', 'Get in touch with '.config('app.name').' about courses, payment or access.')
 @section('content')
     @include('public.partials.seo', ['seoTitle' => 'Contact us', 'seoDescription' => 'Get in touch with '.config('app.name').' about courses, payment or access.', 'jsonLd' => [\App\Http\Controllers\Site\LandingViewData::organizationLd()]])
-    <div class="container-page grid gap-10 py-12 lg:grid-cols-12">
+    <x-public.page-hero eyebrow="Contact" bn="যোগাযোগ" title="We would love to hear from you" highlight="hear from you" subtitle="Send a message and we will reply by email or phone." />
+    <div class="container-page grid gap-10 py-14 lg:grid-cols-12">
         <div class="lg:col-span-5" data-reveal>
-            <x-public.section-heading eyebrow="Contact" bn="যোগাযোগ" title="We would love to hear from you" subtitle="Send a message and we will reply by email or phone." />
-            <div class="mt-6">@include('public.partials.contact-details')</div>
+            <div>@include('public.partials.contact-details')</div>
         </div>
         <div class="lg:col-span-7" data-reveal>
-            <form method="POST" action="{{ route('contact.store') }}" class="space-y-5 rounded-2xl bg-white p-6 shadow-card ring-1 ring-slate-100" novalidate>
+            <form method="POST" action="{{ route('contact.store') }}" class="space-y-5 rounded-3xl border border-line bg-white p-6 shadow-lift sm:p-8" novalidate>
                 @csrf
                 <div class="grid gap-5 sm:grid-cols-2">
                     <x-input name="name" label="Your name" :value="old('name', auth()->user()?->name)" required autocomplete="name" />
