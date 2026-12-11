@@ -75,3 +75,13 @@ server-side and verified through the same pipeline as a real gateway.
 * Stored `payments.payload` has keys matching pass/secret/token/key/signature/authorization/sensitive redacted; credentials are never logged.
 * Amounts are always computed server-side from `PricingService::quote()`. Orders and receipts are owner-only (404 for others).
 * Refunds are manual: use Admin > Orders > Refund, then refund the money in the gateway merchant panel.
+
+## Production hardening notes
+
+- Sandbox gateway: requires APP_ENV local/testing AND `PAYMENT_SANDBOX_ENABLED=true`; never available in production.
+- Links are built from `APP_URL` (`ForceAppUrl` middleware + trusted host), never the request Host.
+- `TRUSTED_PROXIES` (comma list of IP/CIDR, or `*`; default none) configures `config/trustedproxy.php`.
+- bKash/Nagad: a success response missing amount, currency (bKash) or the payment/invoice reference is held in `review`, never `paid`.
+- Coupon `usage_limit`/`per_user_limit` are re-checked under a row lock at settlement; a breach puts the order in `review` (an admin approval overrides).
+- Admin approve: manual payments (review/pending/failed) and online payments only while in `review`.
+- Orders unpaid after `PAYMENT_ORDER_EXPIRY_DAYS` (default 7) are refused for payment; the buyer starts a new, re-priced order.
