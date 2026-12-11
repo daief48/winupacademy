@@ -20,12 +20,14 @@
             ['Orders', 'admin.orders.index', 'admin.orders.*', 'receipt'],
             ['Payments', 'admin.payments.index', 'admin.payments.*', 'credit-card'],
             ['Coupons', 'admin.coupons.index', 'admin.coupons.*', 'tag'],
+            ['Pricing', 'admin.pricing.index', 'admin.pricing.*', 'tag'],
         ],
         'People & content' => [
             ['Users', 'admin.users.index', 'admin.users.*', 'users'],
             ['Testimonials', 'admin.testimonials.index', 'admin.testimonials.*', 'chat'],
             ['FAQs', 'admin.faqs.index', 'admin.faqs.*', 'question'],
             ['Settings', 'admin.settings.edit', 'admin.settings.*', 'cog'],
+            ['Activity log', 'admin.activity.index', 'admin.activity.*', 'clock'],
         ],
     ];
 @endphp

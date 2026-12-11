@@ -3,15 +3,16 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 
-/**
- * STUB owned by Agent B: replace the placeholder methods with the real implementation
- * (add typed parameters and Form Requests as needed). Keep method names that routes reference.
- */
 class EmailVerificationPromptController extends Controller
 {
-    public function __invoke()
+    public function __invoke(Request $request)
     {
-        return $this->placeholder('EmailVerificationPrompt __invoke', 'B', 'layouts.app');
+        if ($request->user()->hasVerifiedEmail()) {
+            return redirect()->intended(route($request->user()->isAdmin() ? 'admin.dashboard' : 'dashboard'));
+        }
+
+        return view('auth.verify-email');
     }
 }

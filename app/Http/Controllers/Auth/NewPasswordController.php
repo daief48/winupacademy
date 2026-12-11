@@ -3,20 +3,46 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password as PasswordRule;
+use Illuminate\Validation\ValidationException;
 
-/**
- * STUB owned by Agent B: replace the placeholder methods with the real implementation
- * (add typed parameters and Form Requests as needed). Keep method names that routes reference.
- */
 class NewPasswordController extends Controller
 {
-    public function create()
+    public function create(Request $request, string $token)
     {
-        return $this->placeholder('NewPassword create', 'B', 'layouts.app');
+        return view('auth.reset-password', ['token' => $token, 'email' => $request->query('email')]);
     }
 
-    public function store()
+    public function store(Request $request): RedirectResponse
     {
-        return $this->placeholder('NewPassword store', 'B', 'layouts.app');
+        $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
+        $request->validate([
+            'token' => ['required', 'string'],
+            'email' => ['required', 'string', 'email', 'max:255'],
+            'password' => ['required', 'confirmed', PasswordRule::defaults()],
+        ]);
+
+        $status = Password::reset(
+            $request->only('email', 'password', 'password_confirmation', 'token'),
+            function ($user) use ($request) {
+                $user->forceFill([
+                    'password' => $request->input('password'),
+                    'remember_token' => Str::random(60),
+                ])->save();
+
+                event(new PasswordReset($user));
+            }
+        );
+
+        if ($status !== Password::PASSWORD_RESET) {
+            throw ValidationException::withMessages(['email' => 'This password reset link is invalid or has expired. Please request a new one.']);
+        }
+
+        return redirect()->route('login')->with('status', 'password-reset');
     }
 }

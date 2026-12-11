@@ -3,25 +3,49 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\LoginRequest;
+use App\Services\Student\SafeRedirect;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 
-/**
- * STUB owned by Agent B: replace the placeholder methods with the real implementation
- * (add typed parameters and Form Requests as needed). Keep method names that routes reference.
- */
 class AuthenticatedSessionController extends Controller
 {
-    public function create()
+    public function create(Request $request)
     {
-        return $this->placeholder('AuthenticatedSession create', 'B', 'layouts.app');
+        SafeRedirect::rememberFrom($request);
+
+        return view('auth.login');
     }
 
-    public function store()
+    public function store(LoginRequest $request): RedirectResponse
     {
-        return $this->placeholder('AuthenticatedSession store', 'B', 'layouts.app');
+        $credentials = [
+            'email' => strtolower(trim($request->validated('email'))),
+            'password' => $request->validated('password'),
+            'is_active' => true,
+        ];
+
+        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+            // One generic message for unknown email, wrong password and disabled account.
+            throw ValidationException::withMessages(['email' => 'These credentials do not match our records.']);
+        }
+
+        $request->session()->regenerate();
+        SafeRedirect::rememberFrom($request);
+
+        $default = $request->user()->isAdmin() ? route('admin.dashboard') : route('dashboard');
+
+        return redirect()->intended($default);
     }
 
-    public function destroy()
+    public function destroy(Request $request): RedirectResponse
     {
-        return $this->placeholder('AuthenticatedSession destroy', 'B', 'layouts.app');
+        Auth::guard('web')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('home');
     }
 }

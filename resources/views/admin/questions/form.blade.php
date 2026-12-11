@@ -1,0 +1,70 @@
+@extends('layouts.admin')
+@php
+    $isNew = ! $question->exists;
+    $oldCorrect = array_map('strval', (array) old('correct', []));
+    $opts = old('options') !== null
+        ? collect(old('options'))->map(fn ($o, $i) => ['id' => $o['id'] ?? null, 'text' => $o['text'] ?? '', 'correct' => in_array((string) $i, $oldCorrect, true)])->values()->all()
+        : $question->options->map(fn ($o) => ['id' => $o->id, 'text' => $o->text, 'correct' => (bool) $o->is_correct])->values()->all();
+    while (count($opts) < 4) { $opts[] = ['id' => null, 'text' => '', 'correct' => false]; }
+    $typeValue = old('type', $question->type?->value ?? 'single');
+    $tf = old('tf_correct', optional($question->options->firstWhere('is_correct', true))->text === 'False' ? 'false' : 'true');
+@endphp
+@section('title', $isNew ? 'New question' : 'Edit question')
+@section('heading', ($isNew ? 'New question' : 'Edit question').' · '.$quiz->title)
+@section('actions')<x-button :href="route('admin.quizzes.questions.index', $quiz)" variant="outline" size="sm">Back to questions</x-button>@endsection
+
+@section('content')
+    <form method="POST" action="{{ $isNew ? route('admin.quizzes.questions.store', $quiz) : route('admin.questions.update', $question) }}" class="max-w-4xl space-y-6"
+        x-data="{ type: @js($typeValue), tf: @js($tf), options: @js($opts),
+            add() { if (this.options.length < 8) this.options.push({ id: null, text: '', correct: false }) },
+            remove(i) { if (this.options.length > 2) this.options.splice(i, 1) },
+            mark(i, on) { if (this.type === 'single') { this.options.forEach((o, n) => o.correct = on && n === i) } else { this.options[i].correct = on } } }">
+        @csrf @unless ($isNew) @method('PUT') @endunless
+        <x-card title="Question">
+            <div class="grid gap-5 md:grid-cols-3">
+                <div class="space-y-1.5">
+                    <x-label for="type" required>Type</x-label>
+                    <select name="type" id="type" x-model="type" class="block w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm shadow-sm">
+                        <option value="single">Single answer</option>
+                        <option value="multiple">Multiple answers</option>
+                        <option value="true_false">True / false</option>
+                    </select>
+                    <x-error for="type" />
+                </div>
+                <x-input name="marks" label="Marks" type="number" step="0.01" min="0.01" max="100" :value="$question->marks ?? 1" required />
+                <x-input name="topic" label="Topic" :value="$question->topic" maxlength="120" hint="Used for per-topic accuracy." />
+                <div class="md:col-span-3"><x-textarea name="text" label="Question text" :value="$question->text" rows="3" required /></div>
+                <div class="md:col-span-3"><x-textarea name="explanation" label="Explanation (shown to premium students after submitting)" :value="$question->explanation" rows="3" /></div>
+                <x-input name="sort" label="Order" type="number" min="0" :value="$question->sort" hint="Empty = add at the end." />
+                <div class="self-end"><x-admin.toggle name="is_active" label="Active (included in quizzes)" :checked="$question->is_active ?? true" /></div>
+            </div>
+        </x-card>
+
+        <x-card title="Answer options">
+            <div x-show="type === 'true_false'" class="space-y-2" role="radiogroup" aria-label="Correct answer">
+                <p class="text-sm text-slate-600">Which statement is correct?</p>
+                <label class="mr-6 inline-flex items-center gap-2 text-sm"><input type="radio" name="tf_correct" value="true" x-model="tf" class="size-4 text-brand-600"> True</label>
+                <label class="inline-flex items-center gap-2 text-sm"><input type="radio" name="tf_correct" value="false" x-model="tf" class="size-4 text-brand-600"> False</label>
+            </div>
+            <div x-show="type !== 'true_false'" class="space-y-3">
+                <p class="text-sm text-slate-600"><span x-show="type === 'single'">Tick the one correct option.</span><span x-show="type === 'multiple'">Tick every correct option (at least two, and at least one wrong option).</span> Empty options are ignored. Up to 8.</p>
+                <template x-for="(o, i) in options" :key="i">
+                    <div class="flex items-center gap-3">
+                        <input :type="type === 'multiple' ? 'checkbox' : 'radio'" name="correct[]" :value="i" :checked="o.correct" x-on:change="mark(i, $event.target.checked)" class="size-4 text-brand-600" :aria-label="'Option ' + (i + 1) + ' is correct'">
+                        <input type="hidden" :name="'options[' + i + '][id]'" :value="o.id ?? ''">
+                        <input type="text" :name="'options[' + i + '][text]'" x-model="o.text" maxlength="500" :placeholder="'Option ' + (i + 1)" :aria-label="'Option ' + (i + 1) + ' text'" class="block w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm shadow-sm">
+                        <button type="button" x-on:click="remove(i)" class="rounded-lg px-2 py-1 text-sm text-red-700 hover:bg-red-50" :aria-label="'Remove option ' + (i + 1)">Remove</button>
+                    </div>
+                </template>
+                <button type="button" x-on:click="add()" x-show="options.length < 8" class="text-sm font-semibold text-brand-700 hover:underline">+ Add option</button>
+            </div>
+            <x-error for="options" />
+        </x-card>
+
+        <div class="flex flex-wrap gap-3">
+            <x-button type="submit">{{ $isNew ? 'Save question' : 'Save changes' }}</x-button>
+            @if ($isNew)<x-button type="submit" variant="secondary" name="add_another" value="1">Save and add another</x-button>@endif
+            <x-button :href="route('admin.quizzes.questions.index', $quiz)" variant="ghost">Cancel</x-button>
+        </div>
+    </form>
+@endsection

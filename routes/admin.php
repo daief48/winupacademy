@@ -3,6 +3,7 @@
 // OWNER: Agent E (admin panel). Names are a contract; all are prefixed `admin.`.
 // Admin routes bind by numeric id, except attempts (uuid).
 
+use App\Http\Controllers\Admin\ActivityController;
 use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\AttemptController;
 use App\Http\Controllers\Admin\CouponController;
@@ -14,7 +15,9 @@ use App\Http\Controllers\Admin\LessonController;
 use App\Http\Controllers\Admin\ModuleController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\PaymentController;
+use App\Http\Controllers\Admin\PricingController;
 use App\Http\Controllers\Admin\QuestionController;
+use App\Http\Controllers\Admin\QuestionImportController;
 use App\Http\Controllers\Admin\QuizController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TestimonialController;
@@ -24,12 +27,23 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
+    // Pricing overview, audit log.
+    Route::get('pricing', [PricingController::class, 'index'])->name('pricing.index');
+    Route::patch('pricing/{course}', [PricingController::class, 'update'])->name('pricing.update');
+    Route::get('activity', [ActivityController::class, 'index'])->name('activity.index');
+
     // Courses (pricing and discounts live on the course form) with nested modules and lessons.
     Route::resource('courses', CourseController::class)->except('show');
+    Route::patch('courses/{course}/modules/reorder', [ModuleController::class, 'reorder'])->name('courses.modules.reorder');
+    Route::patch('modules/{module}/lessons/reorder', [LessonController::class, 'reorder'])->name('modules.lessons.reorder');
     Route::resource('courses.modules', ModuleController::class)->shallow()->except('show');
     Route::resource('modules.lessons', LessonController::class)->shallow()->except('show');
 
     // Quizzes and questions (answer options are managed on the question form).
+    Route::get('quizzes/{quiz}/questions/import', [QuestionImportController::class, 'create'])->name('quizzes.questions.import');
+    Route::post('quizzes/{quiz}/questions/import', [QuestionImportController::class, 'store'])->name('quizzes.questions.import.store');
+    Route::get('questions-import-template.csv', [QuestionImportController::class, 'template'])->name('questions.template');
+    Route::patch('quizzes/{quiz}/questions/reorder', [QuestionController::class, 'reorder'])->name('quizzes.questions.reorder');
     Route::resource('quizzes', QuizController::class)->except('show');
     Route::resource('quizzes.questions', QuestionController::class)->shallow()->except('show');
 
@@ -44,6 +58,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     // Orders and payments (approval of manual payments goes through EnrollmentService).
     Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('orders/export', [OrderController::class, 'export'])->name('orders.export');
     Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
     Route::post('orders/{order}/refund', [OrderController::class, 'refund'])->name('orders.refund');
     Route::get('payments', [PaymentController::class, 'index'])->name('payments.index');
@@ -63,6 +78,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     // Attempts and analytics.
     Route::get('attempts', [AttemptController::class, 'index'])->name('attempts.index');
+    Route::get('attempts/export', [AttemptController::class, 'export'])->name('attempts.export');
     Route::get('attempts/{attempt}', [AttemptController::class, 'show'])->name('attempts.show');
     Route::get('analytics', [AnalyticsController::class, 'index'])->name('analytics');
 });

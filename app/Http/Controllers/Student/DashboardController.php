@@ -3,15 +3,33 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
+use App\Models\Course;
+use App\Services\Student\StudentStats;
+use Illuminate\Http\Request;
 
-/**
- * STUB owned by Agent B: replace the placeholder methods with the real implementation
- * (add typed parameters and Form Requests as needed). Keep method names that routes reference.
- */
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(Request $request, StudentStats $stats)
     {
-        return $this->placeholder('Dashboard index', 'B', 'layouts.dashboard');
+        $user = $request->user();
+
+        $owned = $stats->premiumCourses($user);
+        $upgrade = $owned->isEmpty() ? Course::published()->orderBy('id')->first() : null;
+
+        $progress = $owned->mapWithKeys(fn (Course $c) => [$c->id => $stats->courseProgress($user, $c)]);
+        // Continue learning: the first owned course that still has an unfinished lesson.
+        $continue = $owned->first(fn (Course $c) => $progress[$c->id]['next'] !== null);
+
+        $recentAttempts = $user->quizAttempts()->with('quiz')->latest('id')->limit(5)->get();
+
+        return view('dashboard.index', [
+            'user' => $user,
+            'owned' => $owned,
+            'upgrade' => $upgrade,
+            'progress' => $progress,
+            'continue' => $continue,
+            'recentAttempts' => $recentAttempts,
+            'summary' => $stats->attemptSummary($user),
+        ]);
     }
 }

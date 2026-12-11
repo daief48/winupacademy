@@ -3,20 +3,23 @@
 namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
+use App\Models\Course;
+use App\Services\PricingService;
+use Illuminate\Http\Request;
 
-/**
- * STUB owned by Agent A: replace the placeholder methods with the real implementation
- * (add typed parameters and Form Requests as needed). Keep method names that routes reference.
- */
 class CourseController extends Controller
 {
-    public function index()
+    public function index(Request $request, PricingService $pricing)
     {
-        return $this->placeholder('Course index', 'A', 'layouts.app');
+        $courses = Course::published()->withCount(['modules', 'lessons'])->orderBy('id')->get();
+
+        return view('public.courses', compact('courses', 'pricing'));
     }
 
-    public function show()
+    public function show(Request $request, Course $course, LandingViewData $data)
     {
-        return $this->placeholder('Course show', 'A', 'layouts.app');
+        abort_unless($course->is_published || $request->user()?->isAdmin(), 404);
+
+        return view('public.course', $data->for($course, $request->user()));
     }
 }

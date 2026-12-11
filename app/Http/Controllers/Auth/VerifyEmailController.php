@@ -3,15 +3,20 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Auth\Events\Verified;
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
+use Illuminate\Http\RedirectResponse;
 
-/**
- * STUB owned by Agent B: replace the placeholder methods with the real implementation
- * (add typed parameters and Form Requests as needed). Keep method names that routes reference.
- */
 class VerifyEmailController extends Controller
 {
-    public function __invoke()
+    public function __invoke(EmailVerificationRequest $request): RedirectResponse
     {
-        return $this->placeholder('VerifyEmail __invoke', 'B', 'layouts.app');
+        $user = $request->user();
+
+        if (! $user->hasVerifiedEmail() && $user->markEmailAsVerified()) {
+            event(new Verified($user));
+        }
+
+        return redirect()->intended(route('dashboard'))->with('success', 'Your email address is verified.');
     }
 }

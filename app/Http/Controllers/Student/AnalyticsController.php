@@ -3,15 +3,23 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
+use App\Models\Course;
+use App\Services\Student\StudentStats;
+use Illuminate\Http\Request;
 
-/**
- * STUB owned by Agent B: replace the placeholder methods with the real implementation
- * (add typed parameters and Form Requests as needed). Keep method names that routes reference.
- */
 class AnalyticsController extends Controller
 {
-    public function index()
+    public function index(Request $request, StudentStats $stats)
     {
-        return $this->placeholder('Analytics index', 'B', 'layouts.dashboard');
+        $user = $request->user();
+        $unlocked = $stats->premiumCourses($user)->isNotEmpty();
+
+        return view('dashboard.analytics', [
+            'unlocked' => $unlocked,
+            'summary' => $stats->attemptSummary($user),
+            'topics' => $unlocked ? $stats->topicAccuracy($user) : collect(),
+            'modules' => $unlocked ? $stats->moduleAccuracy($user) : collect(),
+            'upgrade' => $unlocked ? null : Course::published()->orderBy('id')->first(),
+        ]);
     }
 }

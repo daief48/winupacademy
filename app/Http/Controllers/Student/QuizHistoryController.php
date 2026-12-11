@@ -3,15 +3,19 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
+use App\Services\Student\StudentStats;
+use Illuminate\Http\Request;
 
-/**
- * STUB owned by Agent B: replace the placeholder methods with the real implementation
- * (add typed parameters and Form Requests as needed). Keep method names that routes reference.
- */
 class QuizHistoryController extends Controller
 {
-    public function index()
+    public function index(Request $request, StudentStats $stats)
     {
-        return $this->placeholder('QuizHistory index', 'B', 'layouts.dashboard');
+        $user = $request->user();
+
+        return view('dashboard.history', [
+            // Scoped to the signed-in user only.
+            'attempts' => $user->quizAttempts()->with('quiz')->latest('id')->paginate(15),
+            'best' => $stats->bestScores($user),
+        ]);
     }
 }

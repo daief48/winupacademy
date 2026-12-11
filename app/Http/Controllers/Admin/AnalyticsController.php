@@ -2,16 +2,24 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
+use App\Models\Quiz;
+use App\Services\Admin\QuizAnalytics;
+use Illuminate\Http\Request;
 
-/**
- * STUB owned by Agent E: replace the placeholder methods with the real implementation
- * (add typed parameters and Form Requests as needed). Keep method names that routes reference.
- */
-class AnalyticsController extends Controller
+class AnalyticsController extends AdminController
 {
-    public function index()
+    public function index(Request $request)
     {
-        return $this->placeholder('Analytics index', 'E', 'layouts.admin');
+        $quiz = $request->integer('quiz') ? Quiz::withTrashed()->find($request->integer('quiz')) : null;
+
+        return view('admin.analytics.index', [
+            'overall' => QuizAnalytics::summary(),
+            'perQuiz' => QuizAnalytics::perQuiz(),
+            'quiz' => $quiz,
+            'quizSummary' => $quiz ? QuizAnalytics::summary($quiz->id) : null,
+            'hardest' => $quiz ? QuizAnalytics::hardestQuestions($quiz) : collect(),
+            'topics' => QuizAnalytics::topicAccuracy($quiz),
+            'quizzes' => Quiz::orderBy('title')->pluck('title', 'id'),
+        ]);
     }
 }

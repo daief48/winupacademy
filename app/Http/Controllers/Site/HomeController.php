@@ -3,15 +3,15 @@
 namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
+use App\Models\Course;
+use Illuminate\Http\Request;
 
-/**
- * STUB owned by Agent A: replace the placeholder methods with the real implementation
- * (add typed parameters and Form Requests as needed). Keep method names that routes reference.
- */
 class HomeController extends Controller
 {
-    public function index()
+    public function index(Request $request, LandingViewData $data)
     {
-        return $this->placeholder('Home index', 'A', 'layouts.app');
+        $course = Course::published()->orderBy('id')->first();
+
+        return view('public.home', $data->for($course, $request->user()));
     }
 }
