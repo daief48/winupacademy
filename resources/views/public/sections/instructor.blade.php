@@ -1,6 +1,6 @@
 @if (filled($S('instructor.name')))
     <section class="py-14 sm:py-20">
-        <div class="container-page grid items-center gap-8 lg:grid-cols-12">
+        <div class="container-page grid items-center gap-8 grid-cols-1 lg:grid-cols-12">
             @if ($S('instructor.photo'))
                 <div class="lg:col-span-4" data-reveal>
                     <img src="{{ asset($S('instructor.photo')) }}" alt="{{ $S('instructor.name') }}" loading="lazy" width="400" height="460"

@@ -40,7 +40,7 @@ class AccessControlTest extends AdminTestCase
             'course' => $course->id, 'module' => $module->id, 'lesson' => Lesson::factory()->create(['module_id' => $module->id])->id,
             'quiz' => $quiz->id, 'question' => $question->id, 'user' => $student->id, 'order' => $order->id,
             'payment' => Payment::factory()->create(['order_id' => $order->id])->id, 'coupon' => Coupon::factory()->create()->id,
-            'faq' => Faq::factory()->create()->id, 'testimonial' => Testimonial::factory()->create()->id,
+            'faq' => Faq::factory()->create()->id, 'contact_message' => \App\Models\ContactMessage::create(['name' => 'A', 'email' => 'a@example.com', 'message' => 'Hi'])->id, 'testimonial' => Testimonial::factory()->create()->id,
             'enrollment' => Enrollment::factory()->create(['user_id' => $student->id, 'course_id' => $course->id])->id,
             'attempt' => QuizAttempt::factory()->create(['quiz_id' => $quiz->id])->uuid,
         ];

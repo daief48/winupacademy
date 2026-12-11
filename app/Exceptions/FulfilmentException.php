@@ -17,6 +17,11 @@ class FulfilmentException extends RuntimeException
         return new self('The payment amount or currency does not cover the order total; flagged for review.');
     }
 
+    public static function couponLimitReached(): self
+    {
+        return new self('The coupon usage limit was reached before this payment settled; flagged for admin review.');
+    }
+
     public static function orderRefunded(): self
     {
         return new self('A refunded order cannot be fulfilled again.');

@@ -74,6 +74,21 @@ class EnrollmentService
                 return null;
             }
 
+            // Coupon limits were only checked at quote time; re-check under a row lock so concurrent payments of
+            // several pending orders cannot over-redeem. An admin decision (verifiedBy) overrides the limit.
+            $coupon = null;
+            if ($locked->coupon_id !== null && $locked->coupon_counted_at === null) {
+                $coupon = Coupon::query()->lockForUpdate()->find($locked->coupon_id);
+
+                if ($coupon && $verifiedBy === null && ($reason = $this->couponLimitReason($coupon, $locked))) {
+                    $pay->forceFill(['status' => PaymentStatus::Review, 'failure_reason' => $reason])->save();
+                    $locked->forceFill(['status' => OrderStatus::Review])->save();
+                    $problem = FulfilmentException::couponLimitReached();
+
+                    return null;
+                }
+            }
+
             $pay->forceFill([
                 'status' => PaymentStatus::Success,
                 'failure_reason' => null,
@@ -83,8 +98,8 @@ class EnrollmentService
 
             $locked->forceFill(['status' => OrderStatus::Paid, 'paid_at' => now()])->save();
 
-            if ($locked->coupon_id !== null && $locked->coupon_counted_at === null) {
-                Coupon::query()->whereKey($locked->coupon_id)->increment('used_count');
+            if ($coupon !== null) {
+                $coupon->increment('used_count');
                 $locked->forceFill(['coupon_counted_at' => now()])->save();
             }
 
@@ -99,6 +114,22 @@ class EnrollmentService
         }
 
         return $enrollment;
+    }
+
+    private function couponLimitReason(Coupon $coupon, Order $order): ?string
+    {
+        if ($coupon->usage_limit !== null && $coupon->used_count >= $coupon->usage_limit) {
+            return 'Coupon usage limit reached before this payment was settled.';
+        }
+        if ($coupon->per_user_limit !== null) {
+            $used = Order::query()->where('coupon_id', $coupon->id)->where('user_id', $order->user_id)
+                ->whereNotNull('coupon_counted_at')->where('id', '!=', $order->id)->count();
+            if ($used >= $coupon->per_user_limit) {
+                return 'Per-user coupon limit reached before this payment was settled.';
+            }
+        }
+
+        return null;
     }
 
     /** Admin grant without an order (e.g. scholarship). Idempotent; reactivates a revoked enrollment. */

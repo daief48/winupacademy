@@ -19,6 +19,8 @@ use Illuminate\Support\Facades\DB;
 /** Creates orders (amounts always from PricingService) and starts payments. */
 class CheckoutService
 {
+    public const EXPIRED_MESSAGE = 'This order has expired because its price may have changed. Please start a new order from the course page.';
+
     public function __construct(
         private readonly GatewayManager $gateways,
         private readonly EnrollmentService $enrollments,
@@ -89,6 +91,16 @@ class CheckoutService
         }
     }
 
+    /** True when an unpaid order is too old to be paid at its recorded price (see payment.order_expiry_days). */
+    public function isExpired(Order $order): bool
+    {
+        $days = max(1, (int) config('payment.order_expiry_days', 7));
+
+        return in_array($order->status, [OrderStatus::Pending, OrderStatus::Failed], true)
+            && $order->created_at !== null
+            && $order->created_at->lt(now()->subDays($days));
+    }
+
     /**
      * Start paying an existing pending order. Returns the URL to redirect the buyer to.
      *
@@ -98,6 +110,9 @@ class CheckoutService
     {
         if ($order->status !== OrderStatus::Pending && $order->status !== OrderStatus::Failed) {
             throw new GatewayException('This order can no longer be paid.');
+        }
+        if ($this->isExpired($order)) {
+            throw new GatewayException(self::EXPIRED_MESSAGE);
         }
         if (! $this->gateways->isAvailable($gateway)) {
             throw new GatewayException('This payment method is not available right now.');

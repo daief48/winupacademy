@@ -7,7 +7,7 @@
 @section('meta_description', \Illuminate\Support\Str::limit(strip_tags((string) $S('about.body', '')), 160))
 @section('content')
     @include('public.partials.seo', ['seoTitle' => $aboutTitle, 'seoDescription' => $S('about.body')])
-    <div class="container-page grid gap-10 py-12 lg:grid-cols-12">
+    <div class="container-page grid gap-10 py-12 grid-cols-1 lg:grid-cols-12">
         <div class="lg:col-span-8" data-reveal>
             <p class="text-sm font-semibold tracking-wide text-brand-600 uppercase">About us <span lang="bn" class="ml-1 normal-case">&middot; আমাদের সম্পর্কে</span></p>
             <h1 class="mt-2 text-3xl font-bold text-navy-900 sm:text-4xl">{{ $aboutTitle }}</h1>

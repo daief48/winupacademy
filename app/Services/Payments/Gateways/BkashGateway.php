@@ -91,6 +91,30 @@ class BkashGateway implements PaymentGateway
         }
 
         if ($status === 'Completed' && ($res['statusCode'] ?? '0000') === '0000') {
+            // Fail closed: money is only confirmed when the response proves WHAT was paid and for WHICH payment.
+            $missing = [];
+            if (! isset($res['amount']) || ! is_numeric($res['amount'])) {
+                $missing[] = 'amount';
+            }
+            if (empty($res['currency'])) {
+                $missing[] = 'currency';
+            }
+            if (empty($res['merchantInvoiceNumber']) || ! $ref) {
+                $missing[] = 'merchantInvoiceNumber';
+            }
+            if (empty($res['paymentID'])) {
+                $missing[] = 'paymentID';
+            }
+            if ($missing) {
+                return new VerificationResult(
+                    VerificationResult::REVIEW,
+                    amount: isset($res['amount']) && is_numeric($res['amount']) ? Money::fromPaisa(Money::toPaisa($res['amount'])) : null,
+                    currency: $res['currency'] ?? null,
+                    payload: $res,
+                    reason: 'bKash reported success but the response lacked: '.implode(', ', $missing).'.',
+                );
+            }
+
             return new VerificationResult(
                 VerificationResult::PAID,
                 amount: isset($res['amount']) ? Money::fromPaisa(Money::toPaisa($res['amount'])) : null,

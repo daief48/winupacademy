@@ -40,7 +40,8 @@ class ProfileController extends Controller
 
     public function updatePassword(PasswordUpdateRequest $request): RedirectResponse
     {
-        $request->user()->forceFill(['password' => $request->validated('password')])->save();
+        $request->user()->forceFill(['password' => $request->validated('password'), 'remember_token' => \Illuminate\Support\Str::random(60)])->save();
+        \App\Support\UserSessions::endOthers($request->user(), $request->session()->getId());
 
         return redirect()->route('profile.edit')->with('success', 'password-updated');
     }

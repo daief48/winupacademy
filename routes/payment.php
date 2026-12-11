@@ -7,6 +7,7 @@ use App\Http\Controllers\Payment\CheckoutController;
 use App\Http\Controllers\Payment\ManualPaymentController;
 use App\Http\Controllers\Payment\OrderController;
 use App\Http\Controllers\Payment\SandboxController;
+use App\Services\Payments\Gateways\SandboxGateway;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
@@ -28,7 +29,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
     // Local-only fake gateway. Controllers must additionally abort(404) outside local/testing.
-    if (app()->environment('local', 'testing')) {
+    if (SandboxGateway::permitted()) {
         Route::get('/payment/sandbox/{payment}', [SandboxController::class, 'show'])->name('payment.sandbox.show');
         Route::post('/payment/sandbox/{payment}', [SandboxController::class, 'complete'])->name('payment.sandbox.complete');
     }

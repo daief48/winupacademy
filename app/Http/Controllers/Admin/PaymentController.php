@@ -21,7 +21,8 @@ class PaymentController extends AdminController
         $queue = $request->query('view') === 'queue';
 
         $payments = Payment::query()->with(['order.user:id,name,email', 'order.course:id,title'])
-            ->when($queue, fn ($q) => $q->whereIn('status', ['review', 'pending'])->whereIn('gateway', self::MANUAL))
+            ->when($queue, fn ($q) => $q->where(fn ($w) => $w->where(fn ($m) => $m->whereIn('status', ['review', 'pending'])->whereIn('gateway', self::MANUAL))
+                ->orWhere('status', 'review')))
             ->when($request->string('q')->trim()->value(), function ($q, $term) {
                 $like = $this->like($term);
                 $q->where(fn ($w) => $w->where('transaction_id', 'like', $like)->orWhere('sender_number', 'like', $like)
@@ -33,7 +34,8 @@ class PaymentController extends AdminController
             ->orderBy('id', $queue ? 'asc' : 'desc')
             ->paginate(self::PER_PAGE)->withQueryString();
 
-        $pending = Payment::whereIn('status', ['review', 'pending'])->whereIn('gateway', self::MANUAL)->count();
+        $pending = Payment::where(fn ($w) => $w->where(fn ($m) => $m->whereIn('status', ['review', 'pending'])->whereIn('gateway', self::MANUAL))
+            ->orWhere('status', 'review'))->count();
 
         return view('admin.payments.index', compact('payments', 'queue', 'pending'));
     }
@@ -45,7 +47,7 @@ class PaymentController extends AdminController
         return view('admin.payments.show', [
             'payment' => $payment,
             'payload' => $payment->payload ? json_encode(PayloadRedactor::redact($payment->payload), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null,
-            'canApprove' => in_array($payment->status, [PaymentStatus::Review, PaymentStatus::Pending, PaymentStatus::Failed], true) && $payment->order->status !== OrderStatus::Refunded,
+            'canApprove' => $this->approvable($payment) && $payment->order->status !== OrderStatus::Refunded,
             'canReject' => in_array($payment->status, [PaymentStatus::Review, PaymentStatus::Pending, PaymentStatus::Initiated], true),
         ]);
     }
@@ -57,8 +59,10 @@ class PaymentController extends AdminController
         if ($payment->status === PaymentStatus::Success) {
             return back()->with('info', 'This payment is already approved.');
         }
-        if (! in_array($payment->status, [PaymentStatus::Review, PaymentStatus::Pending, PaymentStatus::Failed], true)) {
-            return back()->with('error', 'Only payments awaiting review (or earlier rejected ones) can be approved.');
+        if (! $this->approvable($payment)) {
+            return back()->with('error', in_array($payment->gateway->value, self::MANUAL, true)
+                ? 'Only payments awaiting review (or earlier rejected ones) can be approved.'
+                : 'Online payments are settled only by gateway verification; an admin can approve one only while it is flagged for review.');
         }
 
         $order = $payment->order;
@@ -89,6 +93,20 @@ class PaymentController extends AdminController
         $this->log('payment.rejected', $payment, "Rejected payment #{$payment->id}", ['note' => $data['note']]);
 
         return redirect()->route('admin.payments.show', $payment)->with('success', 'Payment rejected. Nothing was granted.');
+    }
+
+    /**
+     * Manual (TrxID) payments: review / pending / earlier-rejected. Online gateway payments are settled by server-side
+     * verification only; the single exception is the 'review' state those flows raise (amount mismatch, duplicate,
+     * coupon limit, incomplete gateway response), which an admin must be able to resolve.
+     */
+    private function approvable(Payment $payment): bool
+    {
+        if (in_array($payment->gateway->value, self::MANUAL, true)) {
+            return in_array($payment->status, [PaymentStatus::Review, PaymentStatus::Pending, PaymentStatus::Failed], true);
+        }
+
+        return $payment->status === PaymentStatus::Review;
     }
 
     private function appendNote(Payment $payment, string $verb, ?string $note, Request $request): void

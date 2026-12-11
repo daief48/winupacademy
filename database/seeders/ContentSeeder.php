@@ -8,8 +8,14 @@ use Illuminate\Database\Seeder;
 
 class ContentSeeder extends Seeder
 {
+    use \Database\Seeders\Concerns\DemoDataOnly;
+
     public function run(): void
     {
+        if (! $this->demoAllowed()) {
+            return;
+        }
+
         // DEMO FAQs: neutral wording, no guarantees about certification, exam results or jobs.
         $faqs = [
             ['What is CBT&A Level 4?', 'CBT&A stands for Competency-Based Training & Assessment. The Level 4 course prepares trainers and assessors to plan and deliver competency-based training and to assess learners against competency standards, in line with NSDA and national TVET standards.'],

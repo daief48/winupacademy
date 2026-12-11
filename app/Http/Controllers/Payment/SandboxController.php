@@ -6,6 +6,7 @@ use App\Enums\PaymentGateway;
 use App\Enums\PaymentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Payment;
+use App\Services\Payments\Gateways\SandboxGateway;
 use App\Services\Payments\PaymentProcessor;
 use Illuminate\Http\Request;
 
@@ -38,7 +39,7 @@ class SandboxController extends Controller
 
     private function guard(Request $request, Payment $payment): void
     {
-        abort_unless(app()->environment('local', 'testing') && config('payment.sandbox.enabled'), 404);
+        abort_unless(SandboxGateway::permitted(), 404);
         abort_unless($payment->gateway === PaymentGateway::Sandbox, 404);
         abort_unless($payment->order()->where('user_id', $request->user()->id)->exists(), 404);
     }

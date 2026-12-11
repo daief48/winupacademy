@@ -33,7 +33,7 @@ class AttemptController extends Controller
 
         if ($outcome->attempt) {
             return redirect()->route('attempts.show', $outcome->attempt)
-                ->with($outcome->created ? 'success' : 'info', $outcome->created ? 'Good luck! Your timer has started.' : 'Welcome back. You can continue your attempt.');
+                ->with($outcome->created ? 'success' : 'info', $outcome->created ? ($quiz->duration_minutes ? 'Good luck! Your timer has started.' : 'Good luck!') : 'Welcome back. You can continue your attempt.');
         }
 
         if ($decision->reason === 'unavailable') {

@@ -108,6 +108,26 @@ class NagadGateway implements PaymentGateway
         $status = strtolower((string) ($res['status'] ?? ''));
 
         if ($status === 'success') {
+            // Fail closed: require the amount and proof the response is for THIS payment.
+            $missing = [];
+            if (! isset($res['amount']) || ! is_numeric($res['amount'])) {
+                $missing[] = 'amount';
+            }
+            if (empty($res['orderId']) || ! $orderId) {
+                $missing[] = 'orderId';
+            }
+            if (empty($res['paymentRefId'])) {
+                $missing[] = 'paymentRefId';
+            }
+            if ($missing) {
+                return new VerificationResult(
+                    VerificationResult::REVIEW,
+                    amount: isset($res['amount']) && is_numeric($res['amount']) ? Money::fromPaisa(Money::toPaisa($res['amount'])) : null,
+                    payload: $res,
+                    reason: 'Nagad reported success but the response lacked: '.implode(', ', $missing).'.',
+                );
+            }
+
             return new VerificationResult(
                 VerificationResult::PAID,
                 amount: isset($res['amount']) ? Money::fromPaisa(Money::toPaisa($res['amount'])) : null,

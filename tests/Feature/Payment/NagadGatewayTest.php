@@ -167,4 +167,25 @@ class NagadGatewayTest extends TestCase
     {
         $this->get(route('payment.nagad.callback', ['payment_ref_id' => 'ZZZ']))->assertNotFound();
     }
+
+    /** @return array<string,array{0:string}> */
+    public static function missingFieldProvider(): array
+    {
+        return [['amount'], ['orderId'], ['paymentRefId']];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('missingFieldProvider')]
+    public function test_success_response_missing_a_required_field_goes_to_review_not_paid(string $field): void
+    {
+        $payment = $this->start();
+        $body = $this->verifyResponse($payment);
+        unset($body[$field]);
+        Http::fake(['nagad.test/api/dfs/verify/payment/NREF1' => Http::response($body)]);
+
+        $this->get(route('payment.nagad.callback', ['payment_ref_id' => 'NREF1', 'status' => 'Success']));
+
+        $this->assertFalse($this->premium());
+        $this->assertSame(PaymentStatus::Review, $payment->fresh()->status);
+        $this->assertSame(OrderStatus::Review, $payment->order->fresh()->status);
+    }
 }

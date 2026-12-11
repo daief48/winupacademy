@@ -1,5 +1,5 @@
 <section id="about-course" class="py-14 sm:py-20">
-    <div class="container-page grid gap-10 lg:grid-cols-12">
+    <div class="container-page grid gap-10 grid-cols-1 lg:grid-cols-12">
         <x-public.section-heading class="lg:col-span-5" eyebrow="About the course" bn="কোর্স পরিচিতি" :title="$course->title" :subtitle="$course->subtitle" />
         <div class="lg:col-span-7" data-reveal>
             @if (filled($course->description))

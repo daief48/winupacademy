@@ -4,7 +4,7 @@
     $curriculumSub = $moduleCount.' modules, '.$lessonCount.' lessons'.($totalMinutes ? ', about '.($hours ? $hours.' h ' : '').$mins.' min of lessons' : '');
 @endphp
 <section id="curriculum" class="scroll-mt-20 py-14 sm:py-20">
-    <div class="container-page grid gap-10 lg:grid-cols-12">
+    <div class="container-page grid grid-cols-1 gap-10 lg:grid-cols-12">
         <div class="lg:col-span-4">
             <x-public.section-heading eyebrow="Curriculum" bn="কোর্স সিলেবাস" title="What is inside the course" :subtitle="$curriculumSub" />
             @if ($previewCount)

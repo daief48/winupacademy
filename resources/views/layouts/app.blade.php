@@ -21,7 +21,7 @@
 <body class="flex min-h-full flex-col">
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:shadow-pop">Skip to content</a>
 
-    <header x-data="{ open: false }" class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur">
+    <header x-data="{ open: false }" x-on:keydown.escape.window="open = false" class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur">
         <div class="container-page flex h-16 items-center justify-between gap-4">
             <a href="{{ route('home') }}" class="flex shrink-0 items-center" aria-label="{{ config('app.name') }} home">
                 <img src="{{ asset('images/brand/logo.png') }}" alt="{{ config('app.name') }}" class="h-10 w-auto" width="137" height="40">

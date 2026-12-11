@@ -179,4 +179,26 @@ class BkashGatewayTest extends TestCase
         $this->assertFalse($this->premium());
         $this->assertSame(PaymentStatus::Review, $payment->fresh()->status);
     }
+
+    /** @return array<string,array{0:string}> */
+    public static function missingFieldProvider(): array
+    {
+        return [['amount'], ['currency'], ['merchantInvoiceNumber'], ['paymentID']];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('missingFieldProvider')]
+    public function test_success_response_missing_a_required_field_goes_to_review_not_paid(string $field): void
+    {
+        $payment = $this->start();
+        $body = $this->completed();
+        unset($body[$field]);
+        Http::fake(['bkash.test/v1/tokenized/checkout/execute' => Http::response($body)]);
+
+        $this->get(route('payment.bkash.callback', ['paymentID' => 'PAY123', 'status' => 'success']));
+
+        $this->assertFalse($this->premium());
+        $this->assertSame(PaymentStatus::Review, $payment->fresh()->status);
+        $this->assertSame(OrderStatus::Review, $payment->order->fresh()->status);
+        $this->assertStringContainsString($field, (string) $payment->fresh()->failure_reason);
+    }
 }

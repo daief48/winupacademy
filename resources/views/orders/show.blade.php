@@ -43,6 +43,13 @@
             @endif
         </x-card>
 
+        @if (! empty($expired))
+            <x-card title="This order has expired">
+                <p class="text-sm text-slate-600">{{ \App\Services\Payments\CheckoutService::EXPIRED_MESSAGE }}</p>
+                <div class="mt-3"><x-button :href="route('checkout.show', $order->course)">Start a new order</x-button></div>
+            </x-card>
+        @endif
+
         @if (count($gateways))
             <x-card title="Pay for this order">
                 <form method="POST" action="{{ route('orders.pay', $order) }}" class="space-y-4">

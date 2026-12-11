@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\ForceAppUrl;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
@@ -18,6 +19,13 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => EnsureUserIsAdmin::class,
             'active' => EnsureUserIsActive::class,
         ]);
+
+        // Only the APP_URL host is accepted (skipped by the framework in local/testing); links never use the request Host.
+        $middleware->trustHosts(
+            at: fn () => array_filter([($host = parse_url((string) config('app.url'), PHP_URL_HOST)) ? '^'.preg_quote($host).'$' : null]),
+            subdomains: false,
+        );
+        $middleware->append(ForceAppUrl::class);
 
         $middleware->web(append: [EnsureUserIsActive::class, SecurityHeaders::class]);
 

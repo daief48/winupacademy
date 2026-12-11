@@ -23,7 +23,15 @@ class SandboxGateway implements PaymentGateway
 
     public function isAvailable(): bool
     {
-        return app()->environment('local', 'testing') && (bool) config('payment.sandbox.enabled');
+        return self::permitted();
+    }
+
+    /** Single source of truth (gateway, controller, routes): local/testing env AND the explicit flag, never production. */
+    public static function permitted(): bool
+    {
+        return ! app()->isProduction()
+            && app()->environment('local', 'testing')
+            && (bool) config('payment.sandbox.enabled');
     }
 
     public function initiate(Order $order, Payment $payment): string

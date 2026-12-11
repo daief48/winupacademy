@@ -8,6 +8,7 @@
 @php
     $user = auth()->user();
     $pendingPayments = \App\Models\Payment::whereIn('status', ['pending', 'review'])->count();
+    $unreadMessages = \App\Models\ContactMessage::whereNull('read_at')->count();
     $groups = [
         'Overview' => [['Dashboard', 'admin.dashboard', 'admin.dashboard', 'home']],
         'Learning' => [
@@ -26,6 +27,7 @@
             ['Users', 'admin.users.index', 'admin.users.*', 'users'],
             ['Testimonials', 'admin.testimonials.index', 'admin.testimonials.*', 'chat'],
             ['FAQs', 'admin.faqs.index', 'admin.faqs.*', 'question'],
+            ['Messages', 'admin.messages.index', 'admin.messages.*', 'chat'],
             ['Settings', 'admin.settings.edit', 'admin.settings.*', 'cog'],
             ['Activity log', 'admin.activity.index', 'admin.activity.*', 'clock'],
         ],
@@ -52,6 +54,9 @@
                             <x-icon :name="$icon" class="size-5" /> <span class="flex-1">{{ $label }}</span>
                             @if ($route === 'admin.payments.index' && $pendingPayments)
                                 <span class="rounded-full bg-amber-400 px-2 py-0.5 text-xs font-bold text-navy-950">{{ $pendingPayments }}</span>
+                            @endif
+                            @if ($route === 'admin.messages.index' && $unreadMessages)
+                                <span class="rounded-full bg-amber-400 px-2 py-0.5 text-xs font-bold text-navy-950">{{ $unreadMessages }}</span>
                             @endif
                         </a>
                     @endforeach

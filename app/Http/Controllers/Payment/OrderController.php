@@ -24,13 +24,15 @@ class OrderController extends Controller
         $order->load(['course', 'payments']);
 
         $payable = in_array($order->status, [OrderStatus::Pending, OrderStatus::Failed], true)
-            && ! $order->payments->contains(fn ($p) => $p->status->value === 'review');
+            && ! $order->payments->contains(fn ($p) => $p->status->value === 'review')
+            && ! $this->checkout->isExpired($order);
 
         return view('orders.show', [
             'order' => $order,
             'payments' => $order->payments,
             'gateways' => $payable ? $this->gateways->available() : [],
             'manager' => $this->gateways,
+            'expired' => $this->checkout->isExpired($order),
         ]);
     }
 
@@ -41,6 +43,10 @@ class OrderController extends Controller
 
         if (! $gateway) {
             return redirect()->route('orders.show', $order)->withErrors(['gateway' => 'Choose a payment method.']);
+        }
+
+        if ($this->checkout->isExpired($order)) {
+            return redirect()->route('orders.show', $order)->with('error', CheckoutService::EXPIRED_MESSAGE);
         }
 
         try {

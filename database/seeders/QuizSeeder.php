@@ -16,8 +16,14 @@ use Illuminate\Database\Seeder;
  */
 class QuizSeeder extends Seeder
 {
+    use \Database\Seeders\Concerns\DemoDataOnly;
+
     public function run(): void
     {
+        if (! $this->demoAllowed()) {
+            return;
+        }
+
         $course = Course::where('slug', CourseSeeder::SLUG)->firstOrFail();
         $modules = $course->modules()->get()->values();
 

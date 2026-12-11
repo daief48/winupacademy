@@ -6,6 +6,7 @@
 use App\Http\Controllers\Admin\ActivityController;
 use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\AttemptController;
+use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -71,6 +72,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Content.
     Route::resource('testimonials', TestimonialController::class)->except('show');
     Route::resource('faqs', FaqController::class)->except('show');
+
+    // Contact form submissions.
+    Route::get('messages', [ContactMessageController::class, 'index'])->name('messages.index');
+    Route::patch('messages/{contact_message}/read', [ContactMessageController::class, 'toggleRead'])->name('messages.read');
+    Route::delete('messages/{contact_message}', [ContactMessageController::class, 'destroy'])->name('messages.destroy');
 
     // Landing content, free-attempt limits and manual payment numbers (key/value settings).
     Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');

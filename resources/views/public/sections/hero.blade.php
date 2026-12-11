@@ -10,7 +10,7 @@
 @endphp
 <section class="relative overflow-hidden bg-gradient-to-br from-navy-900 via-navy-800 to-brand-700 text-white">
     <div class="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-accent/20 blur-3xl" aria-hidden="true"></div>
-    <div class="container-page relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-12 lg:py-24">
+    <div class="container-page relative grid items-center gap-10 py-12 sm:py-16 grid-cols-1 lg:grid-cols-12 lg:py-24">
         <div class="lg:col-span-7" data-reveal>
             <div class="flex flex-wrap items-center gap-2">
                 @if ($course)<span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold ring-1 ring-white/25"><x-icon name="academic" class="size-4" />{{ $course->title }}</span>@endif

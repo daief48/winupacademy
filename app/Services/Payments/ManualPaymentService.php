@@ -11,6 +11,8 @@ use App\Models\Payment;
 use App\Models\User;
 use App\Services\EnrollmentService;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -42,7 +44,7 @@ class ManualPaymentService
         }
 
         $trx = Payment::normaliseTrxId($trxId);
-        $sender = preg_replace('/[\s-]+/', '', $senderNumber);
+        $sender = preg_replace('/[\s().-]+/', '', $senderNumber);
 
         if (! preg_match(self::TRX_PATTERN, $trx)) {
             throw new InvalidArgumentException('The TrxID should be 8 to 12 letters and digits, exactly as shown in your payment SMS.');
@@ -51,12 +53,27 @@ class ManualPaymentService
             throw new InvalidArgumentException('Enter the sender number as a valid Bangladeshi mobile number.');
         }
 
+        // Store the canonical local form 01XXXXXXXXX (accepts +8801..., 8801... too).
+        $sender = (string) preg_replace('/^\+?88(?=01)/', '', $sender);
+
+        // The unique(gateway, transaction_id) index cannot span manual_bkash + manual_nagad, so serialise the
+        // check-then-insert per normalised TrxID. (Needs a cache store with atomic locks, see docs/DEPLOYMENT.md.)
+        try {
+            $lock = Cache::lock('manual-trx:'.$trx, 15);
+            $lock->block(10);
+        } catch (LockTimeoutException) {
+            throw new InvalidArgumentException('Another submission with this TrxID is being processed. Please try again in a moment.');
+        }
+
         try {
             return DB::transaction(function () use ($order, $gateway, $sender, $trx) {
                 $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
 
                 if (! in_array($locked->status, [OrderStatus::Pending, OrderStatus::Failed], true)) {
                     throw new InvalidArgumentException('This order is not waiting for payment.');
+                }
+                if (app(CheckoutService::class)->isExpired($locked)) {
+                    throw new InvalidArgumentException(CheckoutService::EXPIRED_MESSAGE);
                 }
                 if ($locked->payments()->where('status', PaymentStatus::Review->value)
                     ->whereIn('gateway', [Gateway::ManualBkash->value, Gateway::ManualNagad->value])->exists()) {
@@ -83,6 +100,8 @@ class ManualPaymentService
             }, 3);
         } catch (UniqueConstraintViolationException) {
             throw new InvalidArgumentException('This TrxID has already been submitted. Check the number or contact support.');
+        } finally {
+            $lock->release();
         }
     }
 

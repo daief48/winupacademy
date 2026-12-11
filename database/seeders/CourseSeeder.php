@@ -7,10 +7,16 @@ use Illuminate\Database\Seeder;
 
 class CourseSeeder extends Seeder
 {
+    use \Database\Seeders\Concerns\DemoDataOnly;
+
     public const SLUG = 'cbta-level-4';
 
     public function run(): void
     {
+        if (! $this->demoAllowed()) {
+            return;
+        }
+
         // Title/description are REAL; price, discount, outcomes, benefits and the curriculum are DEMO placeholders.
         $course = Course::firstOrCreate(['slug' => self::SLUG], [
             'title' => 'CBT&A Level 4',

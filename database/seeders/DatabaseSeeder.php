@@ -15,16 +15,19 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call([
-            SettingsSeeder::class,
-            CourseSeeder::class,
-            QuizSeeder::class,
-            CouponSeeder::class,
-            ContentSeeder::class,
-        ]);
+        // Production: only the real site settings. Everything below is demo/placeholder data (the demo WINUP10
+        // coupon, sample course/curriculum/quizzes, FAQs, demo accounts) and is skipped outside local/testing;
+        // create the real course, quizzes and coupons in the admin panel.
+        $this->call(SettingsSeeder::class);
 
         if (app()->environment('local', 'testing')) {
-            $this->call(DemoUserSeeder::class);
+            $this->call([
+                CourseSeeder::class,
+                QuizSeeder::class,
+                CouponSeeder::class,
+                ContentSeeder::class,
+                DemoUserSeeder::class,
+            ]);
         }
     }
 }
