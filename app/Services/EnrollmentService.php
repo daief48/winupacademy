@@ -1,0 +1,221 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\EnrollmentStatus;
+use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
+use App\Exceptions\FulfilmentException;
+use App\Models\Coupon;
+use App\Models\Course;
+use App\Models\Enrollment;
+use App\Models\Order;
+use App\Models\Payment;
+use App\Models\User;
+use App\Support\Money;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * The ONLY code allowed to mark orders paid, create/revoke enrollments, or bump coupon usage.
+ * Gateways, webhooks and the admin approval screen must all go through here.
+ */
+class EnrollmentService
+{
+    /**
+     * Mark an order paid and grant (or reactivate) the enrollment. Idempotent and race-safe:
+     * callbacks, IPNs and admin clicks can all call it repeatedly for the same order.
+     *
+     * The CALLER must already have verified the payment with the gateway (or the admin must have
+     * checked the TrxID); this method trusts that $payment represents money actually received.
+     *
+     * - Already-paid order + same successful payment: no-op, returns the enrollment (never re-activates
+     *   an enrollment an admin revoked).
+     * - Already-paid order + a DIFFERENT payment: that payment is set to 'review' (possible double charge).
+     * - Payment amount/currency below order total: order and payment go to 'review', FulfilmentException thrown.
+     * - Refunded order: FulfilmentException.
+     *
+     * @throws FulfilmentException
+     */
+    public function fulfilOrder(Order $order, Payment $payment, ?User $verifiedBy = null): Enrollment
+    {
+        $problem = null;
+
+        $enrollment = DB::transaction(function () use ($order, $payment, $verifiedBy, &$problem) {
+            $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
+            $pay = Payment::query()->lockForUpdate()->findOrFail($payment->id);
+
+            if ($pay->order_id !== $locked->id) {
+                throw FulfilmentException::paymentOrderMismatch();
+            }
+            if ($locked->status === OrderStatus::Refunded) {
+                throw FulfilmentException::orderRefunded();
+            }
+
+            // Serialise all fulfilments for one buyer so the unique (user, course) row cannot race.
+            User::query()->lockForUpdate()->findOrFail($locked->user_id);
+
+            if ($locked->isPaid()) {
+                if ($pay->status !== PaymentStatus::Success) {
+                    $pay->forceFill([
+                        'status' => PaymentStatus::Review,
+                        'failure_reason' => 'Duplicate payment for an already paid order.',
+                    ])->save();
+                }
+
+                return Enrollment::query()->where('user_id', $locked->user_id)->where('course_id', $locked->course_id)->first()
+                    ?? $this->activate($locked);
+            }
+
+            if (Money::toPaisa($pay->amount) < Money::toPaisa($locked->total) || $pay->currency !== $locked->currency) {
+                $pay->forceFill(['status' => PaymentStatus::Review, 'failure_reason' => 'Amount or currency mismatch.'])->save();
+                $locked->forceFill(['status' => OrderStatus::Review])->save();
+                $problem = FulfilmentException::amountMismatch();
+
+                return null;
+            }
+
+            $pay->forceFill([
+                'status' => PaymentStatus::Success,
+                'failure_reason' => null,
+                'verified_at' => now(),
+                'verified_by' => $verifiedBy?->id ?? $pay->verified_by,
+            ])->save();
+
+            $locked->forceFill(['status' => OrderStatus::Paid, 'paid_at' => now()])->save();
+
+            if ($locked->coupon_id !== null && $locked->coupon_counted_at === null) {
+                Coupon::query()->whereKey($locked->coupon_id)->increment('used_count');
+                $locked->forceFill(['coupon_counted_at' => now()])->save();
+            }
+
+            return $this->activate($locked);
+        }, 3);
+
+        $order->refresh();
+        $payment->refresh();
+
+        if ($problem) {
+            throw $problem;
+        }
+
+        return $enrollment;
+    }
+
+    /** Admin grant without an order (e.g. scholarship). Idempotent; reactivates a revoked enrollment. */
+    public function grant(User $user, Course $course, ?Order $order = null): Enrollment
+    {
+        return DB::transaction(function () use ($user, $course, $order) {
+            User::query()->lockForUpdate()->findOrFail($user->id);
+
+            return $this->upsertActive($user->id, $course->id, $order?->id);
+        }, 3);
+    }
+
+    public function revoke(Enrollment $enrollment): Enrollment
+    {
+        if ($enrollment->status !== EnrollmentStatus::Revoked) {
+            $enrollment->forceFill(['status' => EnrollmentStatus::Revoked, 'revoked_at' => now()])->save();
+        }
+
+        return $enrollment;
+    }
+
+    /** Mark an order refunded and revoke access unless the buyer has another paid order for the course. */
+    public function refundOrder(Order $order, ?string $note = null): void
+    {
+        DB::transaction(function () use ($order, $note) {
+            $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
+
+            if ($locked->status === OrderStatus::Refunded) {
+                return;
+            }
+
+            $locked->forceFill([
+                'status' => OrderStatus::Refunded,
+                'refunded_at' => now(),
+                'admin_note' => $note ?? $locked->admin_note,
+            ])->save();
+
+            $enrollment = Enrollment::query()->where('user_id', $locked->user_id)
+                ->where('course_id', $locked->course_id)->lockForUpdate()->first();
+
+            if ($enrollment && $enrollment->order_id === $locked->id) {
+                $other = Order::query()->where('user_id', $locked->user_id)->where('course_id', $locked->course_id)
+                    ->where('status', OrderStatus::Paid)->where('id', '!=', $locked->id)->first();
+
+                if ($other) {
+                    $enrollment->forceFill(['order_id' => $other->id])->save();
+                } else {
+                    $this->revoke($enrollment);
+                }
+            }
+        }, 3);
+
+        $order->refresh();
+    }
+
+    /**
+     * Reject a payment (e.g. manual TrxID not found). The payment becomes 'failed'; its order becomes
+     * 'failed' only when nothing else on it is still open. Has no effect on an already successful payment.
+     */
+    public function rejectPayment(Payment $payment, ?User $by = null, ?string $reason = null): void
+    {
+        DB::transaction(function () use ($payment, $by, $reason) {
+            $order = Order::query()->lockForUpdate()->findOrFail($payment->order_id);
+            $pay = Payment::query()->lockForUpdate()->findOrFail($payment->id);
+
+            if ($pay->status === PaymentStatus::Success) {
+                return;
+            }
+
+            $pay->forceFill([
+                'status' => PaymentStatus::Failed,
+                'failure_reason' => $reason,
+                'verified_by' => $by?->id,
+                'verified_at' => now(),
+            ])->save();
+
+            $stillOpen = $order->payments()->where('id', '!=', $pay->id)
+                ->whereIn('status', [PaymentStatus::Initiated, PaymentStatus::Pending, PaymentStatus::Review])->exists();
+
+            if (! $stillOpen && in_array($order->status, [OrderStatus::Pending, OrderStatus::Review], true)) {
+                $order->forceFill(['status' => OrderStatus::Failed])->save();
+            }
+        }, 3);
+
+        $payment->refresh();
+    }
+
+    private function activate(Order $order): Enrollment
+    {
+        return $this->upsertActive($order->user_id, $order->course_id, $order->id);
+    }
+
+    private function upsertActive(int $userId, int $courseId, ?int $orderId): Enrollment
+    {
+        $enrollment = Enrollment::query()->where('user_id', $userId)->where('course_id', $courseId)->first();
+
+        if (! $enrollment) {
+            return Enrollment::query()->forceCreate([
+                'user_id' => $userId,
+                'course_id' => $courseId,
+                'order_id' => $orderId,
+                'status' => EnrollmentStatus::Active,
+                'enrolled_at' => now(),
+            ]);
+        }
+
+        if ($enrollment->status !== EnrollmentStatus::Active) {
+            $enrollment->forceFill([
+                'status' => EnrollmentStatus::Active,
+                'revoked_at' => null,
+                'enrolled_at' => now(),
+                'order_id' => $orderId ?? $enrollment->order_id,
+            ])->save();
+        } elseif ($enrollment->order_id === null && $orderId !== null) {
+            $enrollment->forceFill(['order_id' => $orderId])->save();
+        }
+
+        return $enrollment;
+    }
+}

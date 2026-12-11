@@ -1,0 +1,83 @@
+{{--
+  ADMIN LAYOUT (dark navy sidebar + top bar). Only for routes under the `admin` middleware.
+  Sections: title, heading (top-bar title), actions (top-bar buttons), content. Stacks: head, scripts.
+--}}
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
+<head>@include('layouts.partials.head')<meta name="robots" content="noindex,nofollow"></head>
+@php
+    $user = auth()->user();
+    $pendingPayments = \App\Models\Payment::whereIn('status', ['pending', 'review'])->count();
+    $groups = [
+        'Overview' => [['Dashboard', 'admin.dashboard', 'admin.dashboard', 'home']],
+        'Learning' => [
+            ['Courses', 'admin.courses.index', 'admin.courses.*,admin.modules.*', 'book'],
+            ['Quizzes', 'admin.quizzes.index', 'admin.quizzes.*,admin.questions.*', 'clipboard'],
+            ['Attempts', 'admin.attempts.index', 'admin.attempts.*', 'clock'],
+            ['Analytics', 'admin.analytics', 'admin.analytics', 'chart'],
+        ],
+        'Sales' => [
+            ['Orders', 'admin.orders.index', 'admin.orders.*', 'receipt'],
+            ['Payments', 'admin.payments.index', 'admin.payments.*', 'credit-card'],
+            ['Coupons', 'admin.coupons.index', 'admin.coupons.*', 'tag'],
+        ],
+        'People & content' => [
+            ['Users', 'admin.users.index', 'admin.users.*', 'users'],
+            ['Testimonials', 'admin.testimonials.index', 'admin.testimonials.*', 'chat'],
+            ['FAQs', 'admin.faqs.index', 'admin.faqs.*', 'question'],
+            ['Settings', 'admin.settings.edit', 'admin.settings.*', 'cog'],
+        ],
+    ];
+@endphp
+<body class="min-h-full bg-slate-100" x-data="{ sidebar: false }" x-on:keydown.escape.window="sidebar = false">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:shadow-pop">Skip to content</a>
+    <div x-show="sidebar" x-cloak class="fixed inset-0 z-40 bg-navy-950/60 lg:hidden" x-on:click="sidebar = false"></div>
+
+    <aside class="fixed inset-y-0 left-0 z-50 flex w-64 -translate-x-full flex-col bg-navy-900 text-navy-100 transition-transform lg:translate-x-0"
+        x-bind:class="sidebar ? 'translate-x-0' : ''" aria-label="Admin">
+        <div class="flex h-16 items-center justify-between px-5">
+            <a href="{{ route('admin.dashboard') }}" class="rounded-lg bg-white px-2.5 py-1.5"><img src="{{ asset('images/brand/logo.png') }}" alt="{{ config('app.name') }} admin" class="h-8 w-auto" width="109" height="32"></a>
+            <button type="button" class="grid size-9 place-items-center rounded-lg hover:bg-white/10 lg:hidden" x-on:click="sidebar = false" aria-label="Close menu"><x-icon name="x" /></button>
+        </div>
+        <nav class="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+            @foreach ($groups as $group => $items)
+                <div>
+                    <p class="px-3 pb-1.5 text-[11px] font-semibold tracking-wider text-navy-300 uppercase">{{ $group }}</p>
+                    @foreach ($items as [$label, $route, $patterns, $icon])
+                        @php $active = request()->routeIs(...explode(',', $patterns)); @endphp
+                        <a href="{{ route($route) }}" @if ($active) aria-current="page" @endif
+                            class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition {{ $active ? 'bg-brand-600 text-white' : 'hover:bg-white/10 hover:text-white' }}">
+                            <x-icon :name="$icon" class="size-5" /> <span class="flex-1">{{ $label }}</span>
+                            @if ($route === 'admin.payments.index' && $pendingPayments)
+                                <span class="rounded-full bg-amber-400 px-2 py-0.5 text-xs font-bold text-navy-950">{{ $pendingPayments }}</span>
+                            @endif
+                        </a>
+                    @endforeach
+                </div>
+            @endforeach
+        </nav>
+        <div class="border-t border-white/10 p-4 text-sm">
+            <p class="truncate font-semibold text-white">{{ $user->name }}</p>
+            <div class="mt-2 flex gap-2">
+                <a href="{{ route('home') }}" class="flex-1 rounded-lg bg-white/10 px-3 py-1.5 text-center hover:bg-white/20">View site</a>
+                <form method="POST" action="{{ route('logout') }}" class="flex-1">@csrf
+                    <button type="submit" class="w-full rounded-lg bg-white/10 px-3 py-1.5 hover:bg-white/20">Log out</button>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <div class="lg:pl-64">
+        <header class="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200 bg-white px-4 sm:px-6">
+            <button type="button" class="grid size-10 place-items-center rounded-lg hover:bg-slate-100 lg:hidden" x-on:click="sidebar = true" aria-label="Open menu"><x-icon name="menu" class="size-6" /></button>
+            <h1 class="min-w-0 flex-1 truncate text-lg font-bold text-navy-900">@yield('heading', 'Admin')</h1>
+            @yield('actions')
+        </header>
+        <main id="main" class="space-y-6 p-4 sm:p-6">
+            <x-flash />
+            @yield('content')
+        </main>
+    </div>
+    @stack('scripts')
+</body>
+</html>

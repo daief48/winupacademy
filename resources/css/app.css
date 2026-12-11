@@ -1,11 +1,135 @@
 @import 'tailwindcss';
 
+/* Per-area stylesheets: each is owned by exactly one agent (see docs/ARCHITECTURE.md). Import before any rules. */
+@import './areas/public.css';
+@import './areas/student.css';
+@import './areas/quiz.css';
+@import './areas/payment.css';
+@import './areas/admin.css';
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
+/* ---------- Design tokens ----------
+   Brand: primary #1363DF (brand-600), navy #082A5E (navy-900), accent light blue #1E90FF.
+   Contrast: white on brand-600 = 5.9:1 (OK for text). #1E90FF on white is ~3.2:1: use it for large text,
+   icons, borders and fills, NOT for small body text; use brand-600/700 for links and small text. */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Plus Jakarta Sans Variable', 'Hind Siliguri', ui-sans-serif, system-ui, 'Segoe UI', 'Noto Sans Bengali',
+        sans-serif;
+
+    --color-brand-50: #eef5ff;
+    --color-brand-100: #d9e8ff;
+    --color-brand-200: #bcd7ff;
+    --color-brand-300: #8ebcff;
+    --color-brand-400: #5497f5;
+    --color-brand-500: #2a76ea;
+    --color-brand-600: #1363df;
+    --color-brand-700: #0f4fb5;
+    --color-brand-800: #103f8f;
+    --color-brand-900: #0d3270;
+    --color-brand-950: #082a5e;
+
+    --color-navy-50: #f0f4fa;
+    --color-navy-100: #dce5f3;
+    --color-navy-200: #b9cbe6;
+    --color-navy-300: #8aa6d1;
+    --color-navy-400: #5b80b8;
+    --color-navy-500: #3a609b;
+    --color-navy-600: #2a4a7d;
+    --color-navy-700: #1d3a6a;
+    --color-navy-800: #0f3064;
+    --color-navy-900: #082a5e;
+    --color-navy-950: #051b3e;
+
+    --color-accent: #1e90ff;
+    --color-accent-soft: #e6f3ff;
+
+    --color-gold-50: #fff8e6;
+    --color-gold-500: #f5a524;
+    --color-gold-700: #9a5b00;
+
+    --shadow-card: 0 1px 2px rgb(8 42 94 / 0.05), 0 4px 16px rgb(8 42 94 / 0.06);
+    --shadow-pop: 0 10px 40px rgb(8 42 94 / 0.18);
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        @apply bg-slate-50 font-sans text-slate-700 antialiased;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+        @apply font-bold tracking-tight text-navy-900;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-brand-600;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+}
+
+@layer components {
+    /* Page width wrapper used by every layout. */
+    .container-page {
+        @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+    }
+
+    /* Readable rich text for lesson content, policies and long descriptions (no typography plugin). */
+    .prose-winup {
+        @apply max-w-none leading-relaxed text-slate-700;
+    }
+
+    .prose-winup h2 {
+        @apply mt-8 mb-3 text-xl;
+    }
+
+    .prose-winup h3 {
+        @apply mt-6 mb-2 text-lg;
+    }
+
+    .prose-winup p {
+        @apply my-4;
+    }
+
+    .prose-winup ul {
+        @apply my-4 list-disc space-y-1.5 pl-6;
+    }
+
+    .prose-winup ol {
+        @apply my-4 list-decimal space-y-1.5 pl-6;
+    }
+
+    .prose-winup a {
+        @apply font-medium text-brand-600 underline underline-offset-2 hover:text-brand-800;
+    }
+
+    .prose-winup blockquote {
+        @apply my-4 border-l-4 border-brand-200 pl-4 text-slate-600 italic;
+    }
 }
