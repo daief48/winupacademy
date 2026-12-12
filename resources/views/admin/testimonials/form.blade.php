@@ -22,6 +22,6 @@
                 <x-admin.toggle name="is_sample" label="Sample / demo (hidden on the live site)" :checked="$testimonial->is_sample" />
             </div>
         </x-card>
-        <x-button type="submit">{{ $isNew ? 'Create testimonial' : 'Save testimonial' }}</x-button>
+        <x-admin.form-actions><x-button type="submit">{{ $isNew ? 'Create testimonial' : 'Save testimonial' }}</x-button></x-admin.form-actions>
     </form>
 @endsection

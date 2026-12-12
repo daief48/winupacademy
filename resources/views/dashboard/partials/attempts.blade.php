@@ -15,7 +15,7 @@
             </td>
             <td class="px-3 py-2">
                 @if ($attempt->status === \App\Enums\AttemptStatus::Submitted)
-                    <x-badge :variant="$attempt->passed ? 'success' : 'danger'">{{ $attempt->passed ? 'Passed' : 'Not passed' }}</x-badge>
+                    <x-badge :variant="$attempt->passed ? 'success' : 'danger'"><x-icon :name="$attempt->passed ? 'check' : 'x'" class="size-3.5" />{{ $attempt->passed ? 'Passed' : 'Not passed' }}</x-badge>
                 @elseif ($attempt->status === \App\Enums\AttemptStatus::InProgress)
                     <x-badge variant="warning">In progress</x-badge>
                 @else

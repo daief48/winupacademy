@@ -9,14 +9,14 @@
         ['name' => 'gateway', 'label' => 'Gateway', 'options' => collect(\App\Enums\PaymentGateway::cases())->mapWithKeys(fn ($c) => [$c->value => $c->label()])->all()],
         ['name' => 'course', 'label' => 'Course', 'options' => $courses],
     ]">
-        <div><label class="sr-only" for="from">From date</label><input id="from" type="date" name="from" value="{{ request('from') }}" class="rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
-        <div><label class="sr-only" for="to">To date</label><input id="to" type="date" name="to" value="{{ request('to') }}" class="rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
+        <div><label class="sr-only" for="from">From date</label><input id="from" type="date" name="from" value="{{ request('from') }}" class=""></div>
+        <div><label class="sr-only" for="to">To date</label><input id="to" type="date" name="to" value="{{ request('to') }}" class=""></div>
     </x-admin.search>
 
     @if ($orders->isEmpty())
         <x-empty-state title="No orders found" icon="receipt" />
     @else
-        <x-table>
+        <x-admin.table>
             <x-slot:head><th>Order</th><th>Student</th><th>Course</th><th>Total</th><th>Gateway</th><th>Status</th><th>Date</th><th></th></x-slot:head>
             @foreach ($orders as $o)
                 <tr>
@@ -30,7 +30,7 @@
                     <td class="text-right"><a href="{{ route('admin.orders.show', $o) }}" class="rounded-lg px-2.5 py-1 text-sm font-semibold text-brand-700 hover:bg-brand-50">Details</a></td>
                 </tr>
             @endforeach
-        </x-table>
+        </x-admin.table>
         {{ $orders->links() }}
     @endif
 @endsection

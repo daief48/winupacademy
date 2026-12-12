@@ -12,7 +12,7 @@
     @if ($users->isEmpty())
         <x-empty-state title="No users found" icon="users" />
     @else
-        <x-table>
+        <x-admin.table>
             <x-slot:head><th>User</th><th>Role</th><th>Plan</th><th>Orders</th><th>Attempts</th><th>Joined</th><th>Status</th><th class="text-right">Actions</th></x-slot:head>
             @foreach ($users as $u)
                 <tr>
@@ -29,7 +29,7 @@
                     </td>
                 </tr>
             @endforeach
-        </x-table>
+        </x-admin.table>
         {{ $users->links() }}
     @endif
 @endsection

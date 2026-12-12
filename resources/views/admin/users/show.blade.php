@@ -7,7 +7,7 @@
 @endsection
 
 @section('content')
-    <div class="grid gap-6 lg:grid-cols-3">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3 [&>*]:min-w-0">
         <x-card title="Account" class="lg:col-span-1">
             <dl class="space-y-2 text-sm">
                 <div class="flex justify-between gap-3"><dt class="text-slate-500">Email</dt><dd class="break-all font-medium">{{ $user->email }}</dd></div>

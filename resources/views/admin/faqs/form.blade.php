@@ -15,6 +15,6 @@
                 <x-admin.toggle name="is_published" label="Published" :checked="$faq->is_published" />
             </div>
         </x-card>
-        <x-button type="submit">{{ $isNew ? 'Create FAQ' : 'Save FAQ' }}</x-button>
+        <x-admin.form-actions><x-button type="submit">{{ $isNew ? 'Create FAQ' : 'Save FAQ' }}</x-button></x-admin.form-actions>
     </form>
 @endsection

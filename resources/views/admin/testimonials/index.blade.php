@@ -8,7 +8,7 @@
     @if ($testimonials->isEmpty())
         <x-empty-state title="No testimonials" icon="chat"><x-button :href="route('admin.testimonials.create')">New testimonial</x-button></x-empty-state>
     @else
-        <x-table>
+        <x-admin.table>
             <x-slot:head><th>Name</th><th>Quote</th><th>Rating</th><th>Status</th><th class="text-right">Actions</th></x-slot:head>
             @foreach ($testimonials as $t)
                 <tr>
@@ -22,7 +22,7 @@
                     </td>
                 </tr>
             @endforeach
-        </x-table>
+        </x-admin.table>
         {{ $testimonials->links() }}
     @endif
 @endsection

@@ -44,6 +44,6 @@
             </div>
         </x-card>
 
-        <div class="flex gap-3"><x-button type="submit">{{ $isNew ? 'Create quiz' : 'Save changes' }}</x-button><x-button :href="route('admin.quizzes.index')" variant="ghost">Cancel</x-button></div>
+        <x-admin.form-actions><x-button type="submit">{{ $isNew ? 'Create quiz' : 'Save changes' }}</x-button><x-button :href="route('admin.quizzes.index')" variant="ghost">Cancel</x-button></x-admin.form-actions>
     </form>
 @endsection

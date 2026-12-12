@@ -11,4 +11,4 @@
         default => 'neutral',
     };
 @endphp
-<x-badge :variant="$variant">{{ $label }}</x-badge>
+<x-badge :variant="$variant" class="whitespace-nowrap">{{ $label }}</x-badge>

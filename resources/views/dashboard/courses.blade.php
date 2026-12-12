@@ -8,7 +8,7 @@
 @endif
 <div class="grid gap-6 md:grid-cols-2">
     @foreach ($courses as $course)
-        <x-card :title="$course->title">
+        <x-card :title="$course->title" class="h-full">
             <x-slot:header><x-badge :type="$course->is_premium ? 'premium' : 'locked'">{{ $course->is_premium ? 'Enrolled' : 'Not enrolled' }}</x-badge></x-slot:header>
             @if ($course->subtitle)<p class="text-sm text-slate-600">{{ $course->subtitle }}</p>@endif
             @if ($course->is_premium)
@@ -18,7 +18,7 @@
             @else
                 <p class="mt-4 text-sm text-slate-600">{{ $course->lessons_count }} lessons. Preview lessons are free; the rest unlock with Premium.</p>
                 <div class="mt-4 flex flex-wrap gap-3">
-                    <x-button :href="route('checkout.show', $course)">Upgrade to Premium</x-button>
+                    <x-button :href="route('checkout.show', $course)" variant="amber">Upgrade to Premium</x-button>
                     <x-button :href="route('dashboard.course', $course)" variant="outline">View outline</x-button>
                 </div>
             @endif

@@ -14,7 +14,7 @@
     @if ($quizzes->isEmpty())
         <x-empty-state title="No quizzes found" icon="clipboard"><x-button :href="route('admin.quizzes.create')">New quiz</x-button></x-empty-state>
     @else
-        <x-table>
+        <x-admin.table>
             <x-slot:head><th>Quiz</th><th>Type</th><th>Access</th><th>Questions</th><th>Attempts</th><th>Status</th><th class="text-right">Actions</th></x-slot:head>
             @foreach ($quizzes as $quiz)
                 <tr>
@@ -32,7 +32,7 @@
                     </td>
                 </tr>
             @endforeach
-        </x-table>
+        </x-admin.table>
         {{ $quizzes->links() }}
     @endif
 @endsection

@@ -4,7 +4,7 @@
 
 @section('content')
 @if ($best->isNotEmpty())
-    <p class="text-sm text-slate-600">Best scores are tracked per quiz. Your best across all quizzes: <strong>{{ $best->max() }}%</strong>.</p>
+    <p class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm text-slate-700 shadow-card ring-1 ring-line"><x-icon name="star" class="size-4 text-gold-700" /> Best scores are tracked per quiz. Your best across all quizzes: <strong class="text-navy-900">{{ $best->max() }}%</strong>.</p>
 @endif
 <x-card :padding="false">
     @if ($attempts->isEmpty())

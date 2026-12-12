@@ -13,7 +13,7 @@
     @if ($attempts->isEmpty())
         <x-empty-state title="No attempts found" icon="clock" />
     @else
-        <x-table>
+        <x-admin.table>
             <x-slot:head><th>Quiz</th><th>Student</th><th>Started</th><th>Score</th><th>Result</th><th>Status</th><th></th></x-slot:head>
             @foreach ($attempts as $a)
                 <tr>
@@ -26,7 +26,7 @@
                     <td class="text-right"><a href="{{ route('admin.attempts.show', $a) }}" class="rounded-lg px-2.5 py-1 text-sm font-semibold text-brand-700 hover:bg-brand-50">Review</a></td>
                 </tr>
             @endforeach
-        </x-table>
+        </x-admin.table>
         {{ $attempts->links() }}
     @endif
 @endsection

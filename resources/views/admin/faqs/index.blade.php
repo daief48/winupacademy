@@ -8,7 +8,7 @@
     @if ($faqs->isEmpty())
         <x-empty-state title="No FAQs" icon="question"><x-button :href="route('admin.faqs.create')">New FAQ</x-button></x-empty-state>
     @else
-        <x-table>
+        <x-admin.table>
             <x-slot:head><th class="w-16">Order</th><th>Question</th><th>Status</th><th class="text-right">Actions</th></x-slot:head>
             @foreach ($faqs as $f)
                 <tr>
@@ -21,7 +21,7 @@
                     </td>
                 </tr>
             @endforeach
-        </x-table>
+        </x-admin.table>
         {{ $faqs->links() }}
     @endif
 @endsection

@@ -8,7 +8,7 @@
     @if ($coupons->isEmpty())
         <x-empty-state title="No coupons" icon="tag"><x-button :href="route('admin.coupons.create')">New coupon</x-button></x-empty-state>
     @else
-        <x-table>
+        <x-admin.table>
             <x-slot:head><th>Code</th><th>Discount</th><th>Applies to</th><th>Used</th><th>Valid</th><th>Status</th><th class="text-right">Actions</th></x-slot:head>
             @foreach ($coupons as $c)
                 <tr>
@@ -25,7 +25,7 @@
                     </td>
                 </tr>
             @endforeach
-        </x-table>
+        </x-admin.table>
         {{ $coupons->links() }}
     @endif
 @endsection

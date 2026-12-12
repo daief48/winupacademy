@@ -15,12 +15,12 @@
     @if ($importErrors = session('import_errors'))
         @if (count($importErrors))
             <x-card title="Rows that were skipped" :padding="false">
-                <x-table>
+                <x-admin.table>
                     <x-slot:head><th class="w-24">CSV line</th><th>Problem</th></x-slot:head>
                     @foreach ($importErrors as $e)
                         <tr><td>{{ $e['line'] ?: '-' }}</td><td>{{ $e['message'] }}</td></tr>
                     @endforeach
-                </x-table>
+                </x-admin.table>
             </x-card>
         @endif
     @endif

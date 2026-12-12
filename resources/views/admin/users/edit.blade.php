@@ -15,6 +15,6 @@
                     :hint="$isSelf ? 'You cannot remove your own admin role.' : 'Set to Student to reset an admin to a normal account.'" />
             </div>
         </x-card>
-        <x-button type="submit">Save user</x-button>
+        <x-admin.form-actions><x-button type="submit">Save user</x-button></x-admin.form-actions>
     </form>
 @endsection

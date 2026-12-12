@@ -21,7 +21,7 @@
     @if ($payments->isEmpty())
         <x-empty-state :title="$queue ? 'Nothing to review' : 'No payments found'" icon="credit-card" />
     @else
-        <x-table>
+        <x-admin.table>
             <x-slot:head><th>#</th><th>Order</th><th>Student</th><th>Gateway</th><th>Amount</th><th>TrxID</th><th>Sender</th><th>Status</th><th>Date</th><th></th></x-slot:head>
             @foreach ($payments as $p)
                 <tr>
@@ -37,7 +37,7 @@
                     <td class="text-right"><a href="{{ route('admin.payments.show', $p) }}" class="rounded-lg px-2.5 py-1 text-sm font-semibold text-brand-700 hover:bg-brand-50">{{ $queue ? 'Review' : 'Details' }}</a></td>
                 </tr>
             @endforeach
-        </x-table>
+        </x-admin.table>
         {{ $payments->links() }}
     @endif
 @endsection

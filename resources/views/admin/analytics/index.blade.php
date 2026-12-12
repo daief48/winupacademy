@@ -5,13 +5,13 @@
 
 @section('content')
     <div class="grid gap-4 sm:grid-cols-3">
-        <x-stat-card label="Submitted attempts" :value="$overall['attempts']" icon="clipboard" />
-        <x-stat-card label="Average score" :value="$overall['average'].'%'" icon="chart" />
-        <x-stat-card label="Pass rate" :value="$overall['pass_rate'].'%'" :hint="$overall['passed'].' passed'" icon="check" />
+        <x-admin.stat label="Submitted attempts" :value="$overall['attempts']" icon="clipboard" />
+        <x-admin.stat label="Average score" :value="$overall['average'].'%'" icon="chart" />
+        <x-admin.stat label="Pass rate" :value="$overall['pass_rate'].'%'" :hint="$overall['passed'].' passed'" icon="check" />
     </div>
 
     <x-card title="Per quiz" :padding="false">
-        <x-table>
+        <x-admin.table>
             <x-slot:head><th>Quiz</th><th>Attempts</th><th>Average</th><th>Pass rate</th><th></th></x-slot:head>
             @forelse ($perQuiz as $row)
                 <tr>
@@ -21,7 +21,7 @@
             @empty
                 <tr><td colspan="5" class="text-slate-500">No quizzes yet.</td></tr>
             @endforelse
-        </x-table>
+        </x-admin.table>
     </x-card>
 
     <x-card title="Focus on one quiz">
@@ -33,9 +33,9 @@
 
     @if ($quiz)
         <div class="grid gap-4 sm:grid-cols-3">
-            <x-stat-card :label="$quiz->title.': attempts'" :value="$quizSummary['attempts']" />
-            <x-stat-card label="Average score" :value="$quizSummary['average'].'%'" />
-            <x-stat-card label="Pass rate" :value="$quizSummary['pass_rate'].'%'" />
+            <x-admin.stat :label="$quiz->title.': attempts'" :value="$quizSummary['attempts']" />
+            <x-admin.stat label="Average score" :value="$quizSummary['average'].'%'" />
+            <x-admin.stat label="Pass rate" :value="$quizSummary['pass_rate'].'%'" />
         </div>
         <x-card title="Hardest questions (share answered wrong)">
             <x-admin.bars title="Wrong-answer rate" color="bg-red-500" empty="No answered questions yet."

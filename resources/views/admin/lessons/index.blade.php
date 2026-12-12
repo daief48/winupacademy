@@ -12,7 +12,7 @@
     @else
         <form method="POST" action="{{ route('admin.modules.lessons.reorder', $module) }}">
             @csrf @method('PATCH')
-            <x-table>
+            <x-admin.table>
                 <x-slot:head><th class="w-24">Order</th><th>Lesson</th><th>Minutes</th><th>Access</th><th class="text-right">Actions</th></x-slot:head>
                 @foreach ($lessons as $lesson)
                     <tr>
@@ -27,7 +27,7 @@
                         </td>
                     </tr>
                 @endforeach
-            </x-table>
+            </x-admin.table>
             <div class="mt-3"><x-button type="submit" variant="secondary" size="sm">Save order</x-button></div>
         </form>
         @foreach ($lessons as $lesson)

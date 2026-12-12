@@ -5,9 +5,10 @@
 
 @section('content')
     @php $order = $payment->order; @endphp
-    <div class="grid gap-6 lg:grid-cols-3">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3 [&>*]:min-w-0">
         <x-card title="Payment" class="lg:col-span-2">
-            <dl class="grid gap-3 text-sm sm:grid-cols-2">
+            <div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-canvas p-4"><div><p class="text-xs font-semibold tracking-wide text-slate-600 uppercase">Amount paid</p><p class="text-3xl font-extrabold text-navy-900 tabular-nums">{{ \App\Support\Money::format($payment->amount) }}</p></div><x-admin.status :value="$payment->status" /></div>
+            <dl class="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2 [&_dt]:text-xs [&_dt]:font-semibold [&_dt]:tracking-wide [&_dt]:uppercase [&_dt]:text-slate-600">
                 <div><dt class="text-slate-500">Status</dt><dd><x-admin.status :value="$payment->status" /></dd></div>
                 <div><dt class="text-slate-500">Gateway</dt><dd>{{ $payment->gateway->label() }}</dd></div>
                 <div><dt class="text-slate-500">Amount paid</dt><dd class="font-bold text-navy-900">{{ \App\Support\Money::format($payment->amount) }} {{ $payment->currency }}</dd></div>
@@ -28,20 +29,20 @@
 
         <div class="space-y-6">
             @if ($canApprove)
-                <x-card title="Approve">
+                <x-card title="Approve" class="ring-2 ring-emerald-500/40">
                     <form method="POST" action="{{ route('admin.payments.approve', $payment) }}" class="space-y-3" x-data x-on:submit="if (! confirm('Approve this payment and grant access?')) $event.preventDefault()">
                         @csrf
                         <x-textarea name="note" label="Note (optional)" rows="2" />
-                        <x-button type="submit" size="sm">Approve and grant access</x-button>
+                        <x-button type="submit" block class="!bg-none !bg-emerald-700 hover:!bg-emerald-800"><x-icon name="check" class="size-5" /> Approve and grant access</x-button>
                     </form>
                 </x-card>
             @endif
             @if ($canReject)
-                <x-card title="Reject">
+                <x-card title="Reject" class="ring-2 ring-red-500/30">
                     <form method="POST" action="{{ route('admin.payments.reject', $payment) }}" class="space-y-3" x-data x-on:submit="if (! confirm('Reject this payment? Nothing will be granted.')) $event.preventDefault()">
                         @csrf
                         <x-textarea name="note" label="Reason" rows="2" required hint="Kept on the payment and the order." />
-                        <x-button type="submit" variant="danger" size="sm">Reject payment</x-button>
+                        <x-button type="submit" variant="danger" block><x-icon name="x" class="size-5" /> Reject payment</x-button>
                     </form>
                 </x-card>
             @endif

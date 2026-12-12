@@ -37,6 +37,6 @@
                 </div>
             </x-card>
         @endforeach
-        <x-button type="submit">Save settings</x-button>
+        <x-admin.form-actions><x-button type="submit">Save settings</x-button></x-admin.form-actions>
     </form>
 @endsection

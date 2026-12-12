@@ -36,7 +36,7 @@
     @else
         <form method="POST" action="{{ route('admin.quizzes.questions.reorder', $quiz) }}">
             @csrf @method('PATCH')
-            <x-table>
+            <x-admin.table>
                 <x-slot:head><th class="w-24">Order</th><th>Question</th><th>Type</th><th>Topic</th><th>Marks</th><th>Status</th><th class="text-right">Actions</th></x-slot:head>
                 @foreach ($questions as $question)
                     <tr>
@@ -53,7 +53,7 @@
                         </td>
                     </tr>
                 @endforeach
-            </x-table>
+            </x-admin.table>
             <div class="mt-3"><x-button type="submit" variant="secondary" size="sm">Save order</x-button></div>
         </form>
         @foreach ($questions as $question)

@@ -10,7 +10,7 @@
         @if ($logs->isEmpty())
             <x-empty-state title="No activity yet" icon="clock" />
         @else
-            <x-table>
+            <x-admin.table>
                 <x-slot:head><th>When</th><th>Admin</th><th>Action</th><th>Details</th><th>IP</th></x-slot:head>
                 @foreach ($logs as $log)
                     <tr>
@@ -21,7 +21,7 @@
                         <td class="text-slate-500">{{ $log->ip }}</td>
                     </tr>
                 @endforeach
-            </x-table>
+            </x-admin.table>
             {{ $logs->links() }}
         @endif
     @endif

@@ -3,13 +3,13 @@
 @section('heading', 'Dashboard')
 
 @section('content')
-    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <x-stat-card label="Revenue (paid orders)" :value="$stats['revenue']" :hint="$stats['revenue30'].' in the last 30 days'" icon="credit-card" :href="route('admin.orders.index', ['status' => 'paid'])" />
-        <x-stat-card label="Orders" :value="$stats['orders']" :hint="$stats['paidOrders'].' paid'" icon="receipt" :href="route('admin.orders.index')" />
-        <x-stat-card label="Students" :value="$stats['students']" :hint="$stats['newStudents'].' new in 30 days'" icon="users" :href="route('admin.users.index', ['role' => 'student'])" />
-        <x-stat-card label="Premium users" :value="$stats['premium']" hint="with an active enrolment" icon="star" :href="route('admin.users.index', ['premium' => 'yes'])" />
-        <x-stat-card label="Quiz attempts" :value="$stats['attempts']" :hint="$stats['attempts7'].' in the last 7 days'" icon="clipboard" :href="route('admin.attempts.index')" />
-        <x-stat-card label="Manual payments to review" :value="$stats['pending']" hint="bKash / Nagad awaiting a decision" icon="clock" :href="route('admin.payments.index', ['view' => 'queue'])" />
+    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+        <x-admin.stat label="Revenue (paid orders)" :value="$stats['revenue']" :hint="$stats['revenue30'].' in the last 30 days'" icon="credit-card" :href="route('admin.orders.index', ['status' => 'paid'])" />
+        <x-admin.stat label="Orders" :value="$stats['orders']" :hint="$stats['paidOrders'].' paid'" icon="receipt" :href="route('admin.orders.index')" />
+        <x-admin.stat label="Students" :value="$stats['students']" :hint="$stats['newStudents'].' new in 30 days'" icon="users" :href="route('admin.users.index', ['role' => 'student'])" />
+        <x-admin.stat label="Premium users" :value="$stats['premium']" hint="with an active enrolment" icon="star" :href="route('admin.users.index', ['premium' => 'yes'])" />
+        <x-admin.stat label="Quiz attempts" :value="$stats['attempts']" :hint="$stats['attempts7'].' in the last 7 days'" icon="clipboard" :href="route('admin.attempts.index')" />
+        <x-admin.stat label="Manual payments to review" :tone="$stats['pending'] > 0 ? 'warn' : 'default'" :value="$stats['pending']" hint="bKash / Nagad awaiting a decision" icon="clock" :href="route('admin.payments.index', ['view' => 'queue'])" />
     </div>
 
     @if ($stats['pending'] > 0)
@@ -18,9 +18,9 @@
         </x-alert>
     @endif
 
-    <div class="grid gap-6 xl:grid-cols-3">
+    <div class="grid grid-cols-1 gap-6 xl:grid-cols-3 [&>*]:min-w-0">
         <x-card title="Revenue, last 14 days (BDT)" class="xl:col-span-2">
-            <x-admin.bars title="Paid orders per day" :items="$chart" empty="No paid orders yet." />
+            <x-admin.bars layout="columns" title="Paid orders per day" :items="$chart" empty="No paid orders yet." />
         </x-card>
         <x-card title="Pending manual payments" :padding="false">
             <ul class="divide-y divide-slate-100">
@@ -39,7 +39,7 @@
         </x-card>
     </div>
 
-    <div class="grid gap-6 lg:grid-cols-3">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3 [&>*]:min-w-0">
         <x-card title="Recent orders" :padding="false">
             <ul class="divide-y divide-slate-100 text-sm">
                 @forelse ($recentOrders as $o)

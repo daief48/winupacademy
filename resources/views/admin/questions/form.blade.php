@@ -24,7 +24,7 @@
             <div class="grid gap-5 md:grid-cols-3">
                 <div class="space-y-1.5">
                     <x-label for="type" required>Type</x-label>
-                    <select name="type" id="type" x-model="type" class="block w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm shadow-sm">
+                    <select name="type" id="type" x-model="type" class="block min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base shadow-sm focus:border-brand-600 focus:ring-4 focus:ring-brand-600/15 focus:outline-none">
                         <option value="single">Single answer</option>
                         <option value="multiple">Multiple answers</option>
                         <option value="true_false">True / false</option>
@@ -49,22 +49,23 @@
             <div x-show="type !== 'true_false'" class="space-y-3">
                 <p class="text-sm text-slate-600"><span x-show="type === 'single'">Tick the one correct option.</span><span x-show="type === 'multiple'">Tick every correct option (at least two, and at least one wrong option).</span> Empty options are ignored. Up to 8.</p>
                 <template x-for="(o, i) in options" :key="i">
-                    <div class="flex items-center gap-3">
-                        <input :type="type === 'multiple' ? 'checkbox' : 'radio'" name="correct[]" :value="i" :checked="o.correct" x-on:change="mark(i, $event.target.checked)" class="size-4 text-brand-600" :aria-label="'Option ' + (i + 1) + ' is correct'">
+                    <div class="flex items-center gap-3 rounded-xl border p-2.5 transition" :class="o.correct ? 'border-emerald-500 bg-emerald-50' : 'border-line bg-white'">
+                        <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-slate-100 text-sm font-bold text-navy-900" x-text="String.fromCharCode(65 + i)" aria-hidden="true"></span>
+                        <input :type="type === 'multiple' ? 'checkbox' : 'radio'" name="correct[]" :value="i" :checked="o.correct" x-on:change="mark(i, $event.target.checked)" class="size-5 text-emerald-700 focus:ring-emerald-600" :aria-label="'Option ' + (i + 1) + ' is correct'">
                         <input type="hidden" :name="'options[' + i + '][id]'" :value="o.id ?? ''">
-                        <input type="text" :name="'options[' + i + '][text]'" x-model="o.text" maxlength="500" :placeholder="'Option ' + (i + 1)" :aria-label="'Option ' + (i + 1) + ' text'" class="block w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm shadow-sm">
-                        <button type="button" x-on:click="remove(i)" class="rounded-lg px-2 py-1 text-sm text-red-700 hover:bg-red-50" :aria-label="'Remove option ' + (i + 1)">Remove</button>
+                        <input type="text" :name="'options[' + i + '][text]'" x-model="o.text" maxlength="500" :placeholder="'Option ' + (i + 1)" :aria-label="'Option ' + (i + 1) + ' text'" class="block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-base shadow-sm focus:border-brand-600 focus:ring-4 focus:ring-brand-600/15 focus:outline-none">
+                        <button type="button" x-on:click="remove(i)" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-red-700 hover:bg-red-50" :aria-label="'Remove option ' + (i + 1)">Remove</button>
                     </div>
                 </template>
-                <button type="button" x-on:click="add()" x-show="options.length < 8" class="text-sm font-semibold text-brand-700 hover:underline">+ Add option</button>
+                <button type="button" x-on:click="add()" x-show="options.length < 8" class="inline-flex min-h-11 items-center rounded-full border border-dashed border-brand-400 px-4 text-sm font-semibold text-brand-700 hover:bg-brand-50">+ Add option</button>
             </div>
             <x-error for="options" />
         </x-card>
 
-        <div class="flex flex-wrap gap-3">
+        <x-admin.form-actions>
             <x-button type="submit">{{ $isNew ? 'Save question' : 'Save changes' }}</x-button>
             @if ($isNew)<x-button type="submit" variant="secondary" name="add_another" value="1">Save and add another</x-button>@endif
             <x-button :href="route('admin.quizzes.questions.index', $quiz)" variant="ghost">Cancel</x-button>
-        </div>
+        </x-admin.form-actions>
     </form>
 @endsection

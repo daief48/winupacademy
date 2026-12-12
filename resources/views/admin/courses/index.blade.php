@@ -14,7 +14,7 @@
             <x-button :href="route('admin.courses.create')">New course</x-button>
         </x-empty-state>
     @else
-        <x-table>
+        <x-admin.table>
             <x-slot:head><th>Course</th><th>Price</th><th>Content</th><th>Students</th><th>Status</th><th class="text-right">Actions</th></x-slot:head>
             @foreach ($courses as $course)
                 <tr>
@@ -36,7 +36,7 @@
                     </td>
                 </tr>
             @endforeach
-        </x-table>
+        </x-admin.table>
         {{ $courses->links() }}
     @endif
 @endsection

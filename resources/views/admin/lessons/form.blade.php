@@ -18,6 +18,6 @@
                 <div class="self-end"><x-admin.toggle name="is_preview" label="Free preview (visible without premium)" :checked="$lesson->is_preview" /></div>
             </div>
         </x-card>
-        <x-button type="submit">{{ $isNew ? 'Create lesson' : 'Save lesson' }}</x-button>
+        <x-admin.form-actions><x-button type="submit">{{ $isNew ? 'Create lesson' : 'Save lesson' }}</x-button></x-admin.form-actions>
     </form>
 @endsection

@@ -4,9 +4,9 @@
 @section('actions')<x-button :href="route('admin.orders.index')" variant="outline" size="sm">All orders</x-button>@endsection
 
 @section('content')
-    <div class="grid gap-6 lg:grid-cols-3">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3 [&>*]:min-w-0">
         <x-card title="Order" class="lg:col-span-2">
-            <dl class="grid gap-3 text-sm sm:grid-cols-2">
+            <dl class="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2 [&_dt]:text-xs [&_dt]:font-semibold [&_dt]:tracking-wide [&_dt]:uppercase [&_dt]:text-slate-600">
                 <div><dt class="text-slate-500">Status</dt><dd><x-admin.status :value="$order->status" /></dd></div>
                 <div><dt class="text-slate-500">Placed</dt><dd>{{ $order->created_at->format('d M Y H:i') }}</dd></div>
                 <div><dt class="text-slate-500">Student</dt><dd><a class="font-medium text-brand-700 hover:underline" href="{{ route('admin.users.show', $order->user_id) }}">{{ $order->user?->name }}</a> ({{ $order->user?->email }})</dd></div>
@@ -37,7 +37,7 @@
     </div>
 
     <x-card title="Payments" :padding="false">
-        <x-table>
+        <x-admin.table>
             <x-slot:head><th>#</th><th>Gateway</th><th>Amount</th><th>TrxID</th><th>Sender</th><th>Status</th><th>Reason</th><th></th></x-slot:head>
             @forelse ($order->payments as $p)
                 <tr>
@@ -49,6 +49,6 @@
             @empty
                 <tr><td colspan="8" class="text-slate-500">No payment attempts.</td></tr>
             @endforelse
-        </x-table>
+        </x-admin.table>
     </x-card>
 @endsection

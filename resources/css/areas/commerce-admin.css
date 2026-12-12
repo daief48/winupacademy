@@ -1,0 +1,71 @@
+/* Commerce (checkout/orders/payment) + admin extras. Keep small; prefer Tailwind utilities in the views. */
+
+/* Admin filter bars: consistent, tappable controls with visible focus */
+.admin-filter input:not([type='hidden']):not([type='checkbox']),
+.admin-filter select {
+    min-height: 2.75rem;
+    border-radius: 0.75rem;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    padding: 0.5rem 0.875rem;
+    font-size: 0.875rem;
+}
+.admin-filter input:focus-visible,
+.admin-filter select:focus-visible {
+    outline: none;
+    border-color: #1363df;
+    box-shadow: 0 0 0 4px rgb(19 99 223 / 0.15);
+}
+
+/* Row action links inside admin tables: comfortable hit area without bloating row height */
+.admin-table td a.rounded-lg,
+.admin-table td button.rounded-lg {
+    display: inline-flex;
+    min-height: 2.25rem;
+    align-items: center;
+}
+
+/* Table scroll region keyboard focus */
+.admin-table-wrap:focus-visible {
+    outline: 3px solid #1363df;
+    outline-offset: 2px;
+}
+
+/* Mobile card-stack: add data-stack to <x-admin.table> consumers if a table should become cards (<640px).
+   Each <td data-label="..."> shows its label. Opt-in only. */
+@media (max-width: 639px) {
+    .admin-table[data-stack] thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+    }
+    .admin-table[data-stack] tr {
+        display: block;
+        padding: 0.5rem 0;
+    }
+    .admin-table[data-stack] td {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.375rem 1rem !important;
+        text-align: right;
+    }
+    .admin-table[data-stack] td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: #475569;
+        text-align: left;
+    }
+}
+
+/* Sticky save bar must not cover the last field on small screens */
+.admin-savebar + * { margin-top: 0; }
+
+@media print {
+    .admin-savebar { display: none; }
+}
+
+/* Identifiers (order numbers etc.) should not wrap mid-token in tables */
+.admin-table td a.font-medium { white-space: nowrap; }

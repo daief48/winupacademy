@@ -22,6 +22,6 @@
                 <div class="md:col-span-2"><x-admin.toggle name="is_active" label="Active" :checked="$coupon->is_active" /></div>
             </div>
         </x-card>
-        <x-button type="submit">{{ $isNew ? 'Create coupon' : 'Save coupon' }}</x-button>
+        <x-admin.form-actions><x-button type="submit">{{ $isNew ? 'Create coupon' : 'Save coupon' }}</x-button></x-admin.form-actions>
     </form>
 @endsection

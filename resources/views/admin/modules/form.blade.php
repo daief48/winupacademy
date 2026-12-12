@@ -14,6 +14,6 @@
                 <x-input name="sort" label="Order" type="number" min="0" :value="$module->sort" hint="Lower numbers appear first." />
             </div>
         </x-card>
-        <x-button type="submit">{{ $isNew ? 'Create module' : 'Save module' }}</x-button>
+        <x-admin.form-actions><x-button type="submit">{{ $isNew ? 'Create module' : 'Save module' }}</x-button></x-admin.form-actions>
     </form>
 @endsection
