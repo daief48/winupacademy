@@ -153,22 +153,53 @@ class CrudTest extends AdminTestCase
 
         $this->asAdmin()->put(route('admin.settings.update'), [
             'site__name' => 'Winup Academy', 'contact__phone' => '01711223344', 'payment__manual__bkash_number' => '01711223344',
-            'offer__enabled' => '1', 'quiz__guest_attempts_per_quiz' => 2, 'quiz__guest_quiz_limit' => 4, 'quiz__free_user_attempts_per_quiz' => 5,
-            'partners' => "NSDA | images/partners/nsda.png\nBTEB | images/partners/bteb.png", 'evil__key' => 'x', 'social__facebook' => 'https://facebook.com/winup',
+            'quiz__guest_attempts_per_quiz' => 2, 'quiz__guest_quiz_limit' => 4, 'quiz__free_user_attempts_per_quiz' => 5,
+            'evil__key' => 'x', 'social__facebook' => 'https://facebook.com/winup',
         ])->assertRedirect();
 
         $this->assertSame(2, Setting::get('quiz.guest_attempts_per_quiz'));
         $this->assertSame('01711223344', Setting::get('payment.manual.bkash_number'));
-        $this->assertTrue(Setting::get('offer.enabled'));
-        $this->assertSame([['name' => 'NSDA', 'logo' => 'images/partners/nsda.png'], ['name' => 'BTEB', 'logo' => 'images/partners/bteb.png']], Setting::get('partners'));
+        $this->assertSame('Winup Academy', Setting::get('site.name'));
         $this->assertNull(Setting::get('evil.key'));
 
         $this->asAdmin()->put(route('admin.settings.update'), [
-            'quiz__guest_attempts_per_quiz' => 1, 'quiz__guest_quiz_limit' => 3, 'quiz__free_user_attempts_per_quiz' => 3, 'partners' => 'X | ../../etc/passwd',
-        ])->assertSessionHasErrors('partners');
-        $this->asAdmin()->put(route('admin.settings.update'), [
             'quiz__guest_attempts_per_quiz' => 1, 'quiz__guest_quiz_limit' => 3, 'quiz__free_user_attempts_per_quiz' => 3, 'social__facebook' => 'javascript:alert(1)',
         ])->assertSessionHasErrors('social__facebook');
+    }
+
+    public function test_landing_studio_saves_panels_and_validates(): void
+    {
+        // Offer panel: toggle + text save together.
+        $this->asAdmin()->put(route('admin.landing.update'), ['panel' => 'offer', 'offer__enabled' => '1', 'offer__text' => 'Eid offer'])
+            ->assertRedirect();
+        $this->assertTrue(Setting::get('offer.enabled'));
+        $this->assertSame('Eid offer', Setting::get('offer.text'));
+
+        // Metrics panel: stats + partners parse into structured arrays.
+        $this->asAdmin()->put(route('admin.landing.update'), [
+            'panel' => 'metrics', 'stats__students' => '500+', 'stats__graduates' => '', 'stats__years' => '',
+            'partners' => "NSDA | images/partners/nsda.png\nBTEB | images/partners/bteb.png",
+        ])->assertRedirect();
+        $this->assertSame('500+', Setting::get('stats.students'));
+        $this->assertSame([['name' => 'NSDA', 'logo' => 'images/partners/nsda.png'], ['name' => 'BTEB', 'logo' => 'images/partners/bteb.png']], Setting::get('partners'));
+
+        // About panel: stat-card lines parse to label/value pairs (tokens kept verbatim).
+        $this->asAdmin()->put(route('admin.landing.update'), [
+            'panel' => 'about', 'about__show' => '1', 'about__title' => 'CBT&A Level 4',
+            'about__stats' => "Modules | {modules}\nLessons | {lessons}",
+        ])->assertRedirect();
+        $this->assertSame('CBT&A Level 4', Setting::get('about.title'));
+        $this->assertSame([['label' => 'Modules', 'value' => '{modules}'], ['label' => 'Lessons', 'value' => '{lessons}']], Setting::get('about.stats'));
+
+        // A settings-only key cannot be written through the landing endpoint.
+        $this->asAdmin()->put(route('admin.landing.update'), ['panel' => 'offer', 'offer__enabled' => '1', 'offer__text' => 'X', 'quiz__guest_quiz_limit' => 999])
+            ->assertRedirect();
+        $this->assertNull(Setting::get('quiz.guest_quiz_limit'));
+
+        // Partner path traversal is rejected; unknown panel 404s.
+        $this->asAdmin()->put(route('admin.landing.update'), ['panel' => 'metrics', 'partners' => 'X | ../../etc/passwd'])
+            ->assertSessionHasErrors('partners');
+        $this->asAdmin()->put(route('admin.landing.update'), ['panel' => 'does-not-exist'])->assertNotFound();
     }
 
     public function test_pricing_update(): void

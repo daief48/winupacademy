@@ -54,7 +54,8 @@ class FoundationTest extends TestCase
         'admin.coupons.edit', 'admin.coupons.update', 'admin.coupons.destroy', 'admin.testimonials.index',
         'admin.testimonials.create', 'admin.testimonials.store', 'admin.testimonials.edit', 'admin.testimonials.update',
         'admin.testimonials.destroy', 'admin.faqs.index', 'admin.faqs.create', 'admin.faqs.store', 'admin.faqs.edit',
-        'admin.faqs.update', 'admin.faqs.destroy', 'admin.settings.edit', 'admin.settings.update',
+        'admin.faqs.update', 'admin.faqs.destroy', 'admin.landing.index', 'admin.landing.update',
+        'admin.settings.edit', 'admin.settings.update',
         'admin.attempts.index', 'admin.attempts.show', 'admin.analytics',
     ];
 
@@ -94,8 +95,10 @@ class FoundationTest extends TestCase
 
     public function test_admin_area_requires_an_active_admin(): void
     {
-        $this->get(route('admin.dashboard'))->assertRedirect(route('login'));
+        $this->get(route('admin.dashboard'))->assertRedirect(route('admin.login'));
         $this->actingAs(User::factory()->create())->get(route('admin.dashboard'))->assertForbidden();
+        // A disabled (but authenticated) admin is signed out by EnsureUserIsActive, which sends every
+        // disabled account to the student login — not the guest redirect, so not admin.login.
         $this->actingAs(User::factory()->admin()->inactive()->create())->get(route('admin.dashboard'))->assertRedirect(route('login'));
         $this->actingAs(User::factory()->admin()->create())->get(route('admin.dashboard'))->assertOk();
     }

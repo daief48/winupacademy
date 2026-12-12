@@ -137,7 +137,7 @@ Order totals must come from `quote()` at order creation (never from the browser)
 ## 4. Middleware, rate limiters, auth defaults
 
 * Aliases: `admin` (`EnsureUserIsAdmin`: active admin else 403), `active` (`EnsureUserIsActive`; already appended to the whole `web` group, so disabled users are signed out on their next request). `SecurityHeaders` is also in the `web` group.
-* Guests are redirected to `route('login')`; logged-in users hitting `guest` routes go to `admin.dashboard` (admins) or `dashboard`.
+* Guests are redirected to `route('login')`, except guests hitting `/admin` or `/admin/*` which go to the dedicated `route('admin.login')` (separate admin login; path-aware `redirectGuestsTo` in `bootstrap/app.php`). Logged-in users hitting `guest` routes go to `admin.dashboard` (admins) or `dashboard`.
 * `Password::defaults()` = min 8, letters + numbers. Use `Password::defaults()` in validation.
 * Rate limiters (defined in `AppServiceProvider`, used as `throttle:<name>`): `login` (5/min per email+IP), `auth`, `password-reset`,
   `quiz-start`, `quiz-answer` (180/min), `quiz-submit`, `checkout`, `coupon`, `manual-payment`, `gateway-callback`. Tune numbers there (request a change) rather than inventing new names.

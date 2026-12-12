@@ -1,10 +1,10 @@
 @if ($testimonials->isNotEmpty())
-    <section class="relative bg-white py-16 sm:py-24">
+    <section id="testimonials" class="relative scroll-mt-20 bg-white py-16 sm:py-24">
         <div class="container-page">
             <x-public.section-heading eyebrow="Testimonials" bn="শিক্ষার্থীদের মতামত" title="What learners say" highlight="learners" />
             <ul class="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                 @foreach ($testimonials as $i => $t)
-                    <li class="lift relative flex flex-col overflow-hidden rounded-3xl border border-line bg-gradient-to-b from-white to-brand-50/50 p-7 shadow-card" data-reveal style="--reveal-delay: {{ min($i, 5) * 70 }}ms">
+                    <li class="relative flex flex-col overflow-hidden rounded-3xl border border-line bg-gradient-to-b from-white to-brand-50/50 p-7 shadow-card transition-shadow duration-300 hover:shadow-lift" data-reveal style="--reveal-delay: {{ min($i, 5) * 70 }}ms">
                         <span class="pointer-events-none absolute -top-2 right-5 font-serif text-9xl leading-none text-brand-600/10" aria-hidden="true">&rdquo;</span>
                         @if ($t->is_sample)<x-badge type="warning" class="mb-3 self-start">Sample testimonial (not a real review)</x-badge>@endif
                         @if ($t->rating)

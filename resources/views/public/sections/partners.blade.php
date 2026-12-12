@@ -8,7 +8,7 @@
 @endphp
 @if ($stats || $partners->isNotEmpty())
     {{-- Proof strip directly under the hero: real numbers + organisations referenced --}}
-    <section class="relative z-10 pt-10 pb-2 sm:pt-14" aria-label="Proof">
+    <section id="partners" class="relative z-10 scroll-mt-20 pt-10 pb-2 sm:pt-14" aria-label="Proof">
         <div class="container-page">
             @if ($stats)
                 <dl class="grid grid-cols-1 gap-3 rounded-3xl border border-line bg-white p-3 shadow-lift sm:grid-cols-{{ count($stats) }}" data-reveal>

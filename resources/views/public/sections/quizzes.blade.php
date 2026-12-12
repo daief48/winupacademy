@@ -9,7 +9,7 @@
         @else
             <ul class="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                 @foreach ($freeQuizzes as $i => $quiz)
-                    <li class="lift flex flex-col rounded-3xl border border-line bg-white p-6 shadow-card" data-reveal style="--reveal-delay: {{ min($i, 5) * 60 }}ms">
+                    <li class="flex flex-col rounded-3xl border border-line bg-white p-6 shadow-card transition-shadow duration-300 hover:shadow-lift" data-reveal style="--reveal-delay: {{ min($i, 5) * 60 }}ms">
                         <div class="flex items-center justify-between gap-2"><x-badge type="free" /><span class="text-xs font-medium text-slate-600">{{ $quiz->type->label() }}</span></div>
                         <h3 class="mt-4 text-lg font-extrabold text-navy-900"><a href="{{ route('quizzes.show', $quiz) }}" class="hover:text-brand-700">{{ $quiz->title }}</a></h3>
                         @if ($quiz->description)<p class="mt-2 flex-1 text-sm text-slate-600">{{ \Illuminate\Support\Str::limit($quiz->description, 120) }}</p>@else<span class="flex-1"></span>@endif

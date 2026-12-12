@@ -31,7 +31,7 @@ class TestimonialController extends AdminController
         $testimonial->save();
         $this->log('testimonial.created', $testimonial, "Created testimonial from {$testimonial->name}");
 
-        return redirect()->route('admin.testimonials.index')->with('success', 'Testimonial created.');
+        return $this->redirectAfter($request, 'Testimonial created.');
     }
 
     public function edit(Testimonial $testimonial)
@@ -51,13 +51,23 @@ class TestimonialController extends AdminController
         return redirect()->route('admin.testimonials.index')->with('success', 'Testimonial saved.');
     }
 
-    public function destroy(Testimonial $testimonial): RedirectResponse
+    public function destroy(Request $request, Testimonial $testimonial): RedirectResponse
     {
         ImageUploader::delete($testimonial->avatar);
         $testimonial->delete();
         $this->log('testimonial.deleted', null, "Deleted testimonial from {$testimonial->name}");
 
-        return redirect()->route('admin.testimonials.index')->with('success', 'Testimonial deleted.');
+        return $this->redirectAfter($request, 'Testimonial deleted.');
+    }
+
+    /** Stay inside the Landing studio when the action came from there; otherwise use the normal index. */
+    private function redirectAfter(Request $request, string $message): RedirectResponse
+    {
+        $target = $request->input('from') === 'studio'
+            ? route('admin.landing.index', ['panel' => 'testimonials'])
+            : route('admin.testimonials.index');
+
+        return redirect($target)->with('success', $message);
     }
 
     /** @return array<string, mixed> */

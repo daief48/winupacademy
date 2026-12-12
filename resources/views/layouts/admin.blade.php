@@ -23,10 +23,15 @@
             ['Coupons', 'admin.coupons.index', 'admin.coupons.*', 'tag'],
             ['Pricing', 'admin.pricing.index', 'admin.pricing.*', 'tag'],
         ],
+        'Customers' => [
+            ['Customers', 'admin.users.index', 'admin.users.*', 'users'],
+        ],
         'People & content' => [
-            ['Users', 'admin.users.index', 'admin.users.*', 'users'],
-            ['Testimonials', 'admin.testimonials.index', 'admin.testimonials.*', 'chat'],
-            ['FAQs', 'admin.faqs.index', 'admin.faqs.*', 'question'],
+            ['Landing content', null, 'admin.landing.*,admin.testimonials.*,admin.faqs.*', 'star', [
+                ['Page sections', 'admin.landing.index', 'admin.landing.*', 'sparkles'],
+                ['Testimonials', 'admin.testimonials.index', 'admin.testimonials.*', 'chat'],
+                ['FAQs', 'admin.faqs.index', 'admin.faqs.*', 'question'],
+            ]],
             ['Messages', 'admin.messages.index', 'admin.messages.*', 'chat'],
             ['Settings', 'admin.settings.edit', 'admin.settings.*', 'cog'],
             ['Activity log', 'admin.activity.index', 'admin.activity.*', 'clock'],
@@ -47,18 +52,39 @@
             @foreach ($groups as $group => $items)
                 <div>
                     <p class="px-3 pb-1.5 text-[11px] font-bold tracking-widest text-sky-glow/90 uppercase">{{ $group }}</p>
-                    @foreach ($items as [$label, $route, $patterns, $icon])
-                        @php $active = request()->routeIs(...explode(',', $patterns)); @endphp
-                        <a href="{{ route($route) }}" @if ($active) aria-current="page" @endif
-                            class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold transition {{ $active ? 'bg-gradient-to-r from-brand-600 to-brand-500 text-white shadow-glow' : 'hover:bg-white/10 hover:text-white' }}">
-                            <x-icon :name="$icon" class="size-5" /> <span class="flex-1">{{ $label }}</span>
-                            @if ($route === 'admin.payments.index' && $pendingPayments)
-                                <span class="rounded-full bg-gold-500 px-2 py-0.5 text-xs font-bold text-navy-950">{{ $pendingPayments }}</span>
-                            @endif
-                            @if ($route === 'admin.messages.index' && $unreadMessages)
-                                <span class="rounded-full bg-gold-500 px-2 py-0.5 text-xs font-bold text-navy-950">{{ $unreadMessages }}</span>
-                            @endif
-                        </a>
+                    @foreach ($items as $item)
+                        @if (count($item) === 5 && is_array($item[4]))
+                            {{-- Collapsible parent with sub-items (e.g. Landing content → Testimonials, FAQs) --}}
+                            @php [$label, , $patterns, $icon, $children] = $item; $groupActive = request()->routeIs(...explode(',', $patterns)); @endphp
+                            <div x-data="{ open: {{ $groupActive ? 'true' : 'false' }} }">
+                                <button type="button" x-on:click="open = !open" x-bind:aria-expanded="open"
+                                    class="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold transition {{ $groupActive ? 'bg-white/10 text-white' : 'hover:bg-white/10 hover:text-white' }}">
+                                    <x-icon :name="$icon" class="size-5" /> <span class="flex-1 text-left">{{ $label }}</span>
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" class="size-4 transition-transform duration-200" x-bind:class="open ? 'rotate-180' : ''" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
+                                </button>
+                                <div x-show="open" x-collapse x-cloak class="mt-1 ml-5 space-y-1 border-l border-white/10 pl-2">
+                                    @foreach ($children as [$cLabel, $cRoute, $cPatterns, $cIcon])
+                                        @php $cActive = request()->routeIs(...explode(',', $cPatterns)); @endphp
+                                        <a href="{{ route($cRoute) }}" @if ($cActive) aria-current="page" @endif
+                                            class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition {{ $cActive ? 'bg-gradient-to-r from-brand-600 to-brand-500 text-white shadow-glow' : 'text-slate-400 hover:bg-white/10 hover:text-white' }}">
+                                            <x-icon :name="$cIcon" class="size-4" /> <span class="flex-1">{{ $cLabel }}</span>
+                                        </a>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @else
+                            @php [$label, $route, $patterns, $icon] = $item; $active = request()->routeIs(...explode(',', $patterns)); @endphp
+                            <a href="{{ route($route) }}" @if ($active) aria-current="page" @endif
+                                class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold transition {{ $active ? 'bg-gradient-to-r from-brand-600 to-brand-500 text-white shadow-glow' : 'hover:bg-white/10 hover:text-white' }}">
+                                <x-icon :name="$icon" class="size-5" /> <span class="flex-1">{{ $label }}</span>
+                                @if ($route === 'admin.payments.index' && $pendingPayments)
+                                    <span class="rounded-full bg-gold-500 px-2 py-0.5 text-xs font-bold text-navy-950">{{ $pendingPayments }}</span>
+                                @endif
+                                @if ($route === 'admin.messages.index' && $unreadMessages)
+                                    <span class="rounded-full bg-gold-500 px-2 py-0.5 text-xs font-bold text-navy-950">{{ $unreadMessages }}</span>
+                                @endif
+                            </a>
+                        @endif
                     @endforeach
                 </div>
             @endforeach

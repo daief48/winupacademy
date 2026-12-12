@@ -4,6 +4,7 @@
 // Admin routes bind by numeric id, except attempts (uuid).
 
 use App\Http\Controllers\Admin\ActivityController;
+use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\AttemptController;
 use App\Http\Controllers\Admin\ContactMessageController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EnrollmentController;
 use App\Http\Controllers\Admin\FaqController;
+use App\Http\Controllers\Admin\LandingController;
 use App\Http\Controllers\Admin\LessonController;
 use App\Http\Controllers\Admin\ModuleController;
 use App\Http\Controllers\Admin\OrderController;
@@ -24,6 +26,12 @@ use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
+
+// Dedicated admin login, SEPARATE from the student /login. Guest-only (not behind auth/admin).
+Route::middleware('guest')->prefix('admin')->name('admin.')->group(function () {
+    Route::get('login', [AdminAuthController::class, 'create'])->name('login');
+    Route::post('login', [AdminAuthController::class, 'store'])->middleware('throttle:login')->name('login.store');
+});
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
@@ -69,7 +77,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     Route::resource('coupons', CouponController::class)->except('show');
 
-    // Content.
+    // Landing content studio (page sections + live preview) and its collections.
+    Route::get('landing', [LandingController::class, 'index'])->name('landing.index');
+    Route::put('landing', [LandingController::class, 'update'])->name('landing.update');
     Route::resource('testimonials', TestimonialController::class)->except('show');
     Route::resource('faqs', FaqController::class)->except('show');
 

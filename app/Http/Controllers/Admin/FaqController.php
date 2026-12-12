@@ -30,7 +30,7 @@ class FaqController extends AdminController
         $faq->save();
         $this->log('faq.created', $faq, 'Created FAQ');
 
-        return redirect()->route('admin.faqs.index')->with('success', 'FAQ created.');
+        return $this->redirectAfter($request, 'FAQ created.');
     }
 
     public function edit(Faq $faq)
@@ -46,12 +46,22 @@ class FaqController extends AdminController
         return redirect()->route('admin.faqs.index')->with('success', 'FAQ saved.');
     }
 
-    public function destroy(Faq $faq): RedirectResponse
+    public function destroy(Request $request, Faq $faq): RedirectResponse
     {
         $faq->delete();
         $this->log('faq.deleted', null, 'Deleted FAQ');
 
-        return redirect()->route('admin.faqs.index')->with('success', 'FAQ deleted.');
+        return $this->redirectAfter($request, 'FAQ deleted.');
+    }
+
+    /** Stay inside the Landing studio when the action came from there; otherwise use the normal index. */
+    private function redirectAfter(Request $request, string $message): RedirectResponse
+    {
+        $target = $request->input('from') === 'studio'
+            ? route('admin.landing.index', ['panel' => 'faqs'])
+            : route('admin.faqs.index');
+
+        return redirect($target)->with('success', $message);
     }
 
     /** @return array<string, mixed> */

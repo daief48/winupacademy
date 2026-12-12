@@ -51,6 +51,6 @@ class ExportTest extends AdminTestCase
         $this->actingAs(User::factory()->create())->get(route('admin.orders.export'))->assertForbidden();
         $this->actingAs(User::factory()->create())->get(route('admin.attempts.export'))->assertForbidden();
         $this->app['auth']->forgetGuards();
-        $this->get(route('admin.orders.export'))->assertRedirect(route('login'));
+        $this->get(route('admin.orders.export'))->assertRedirect(route('admin.login'));
     }
 }

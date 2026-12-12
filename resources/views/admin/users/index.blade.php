@@ -1,6 +1,6 @@
 @extends('layouts.admin')
-@section('title', 'Users')
-@section('heading', 'Users')
+@section('title', 'Customers')
+@section('heading', 'Customers')
 
 @section('content')
     <x-admin.search placeholder="Search name, email or phone" :filters="[
@@ -26,6 +26,17 @@
                     <td class="space-x-1 text-right whitespace-nowrap">
                         <a href="{{ route('admin.users.show', $u) }}" class="rounded-lg px-2.5 py-1 text-sm font-semibold text-brand-700 hover:bg-brand-50">View</a>
                         <a href="{{ route('admin.users.edit', $u) }}" class="rounded-lg px-2.5 py-1 text-sm font-semibold text-brand-700 hover:bg-brand-50">Edit</a>
+                        @unless ($u->id === auth()->id())
+                            <form method="POST" action="{{ route('admin.users.active', $u) }}" class="inline"
+                                @if ($u->is_active) onsubmit="return confirm('Deactivate this account? They will be signed out on their next request.')" @endif>
+                                @csrf @method('PATCH')
+                                @if ($u->is_active)
+                                    <button type="submit" class="rounded-lg px-2.5 py-1 text-sm font-semibold text-red-600 transition hover:bg-red-50">Deactivate</button>
+                                @else
+                                    <button type="submit" class="rounded-lg px-2.5 py-1 text-sm font-semibold text-emerald-600 transition hover:bg-emerald-50">Activate</button>
+                                @endif
+                            </form>
+                        @endunless
                     </td>
                 </tr>
             @endforeach

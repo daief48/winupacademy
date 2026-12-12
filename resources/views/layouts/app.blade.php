@@ -9,6 +9,13 @@
 <head>@include('layouts.partials.head')</head>
 @php
     $user = auth()->user();
+    $firstName = null;
+    $initials = '';
+    if ($user) {
+        $parts = preg_split('/\s+/', trim($user->name)) ?: [];
+        $firstName = $parts[0] ?? $user->name;
+        $initials = mb_strtoupper(mb_substr($parts[0] ?? '', 0, 1).(count($parts) > 1 ? mb_substr(end($parts), 0, 1) : ''));
+    }
     $nav = [
         ['Home', 'home', 'home'],
         ['Courses', 'courses.index', 'courses.*'],
@@ -17,10 +24,12 @@
         ['FAQ', 'faq', 'faq'],
         ['Contact', 'contact', 'contact'],
     ];
-    $dashboardRoute = $user?->isAdmin() ? 'admin.dashboard' : 'dashboard';
+    // Public (customer) navbar only ever links to the customer dashboard; admins reach their panel via /admin.
+    $isAdminUser = (bool) $user?->isAdmin();
     $showCta = request()->routeIs('home', 'courses.*', 'about', 'faq', 'contact', 'quizzes.index', 'privacy', 'terms', 'refund-policy');
 @endphp
 <body class="flex min-h-full flex-col">
+    <div class="scroll-progress" aria-hidden="true"></div>
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:shadow-pop">Skip to content</a>
 
     {{-- Fixed-height wrapper keeps the layout still; only the pill inside restyles on scroll. --}}
@@ -42,10 +51,32 @@
 
                 <div class="hidden items-center gap-1.5 lg:flex">
                     @auth
-                        <x-button :href="route($dashboardRoute)" variant="secondary" size="sm">{{ $user->isAdmin() ? 'Admin panel' : 'My dashboard' }}</x-button>
-                        <form method="POST" action="{{ route('logout') }}">@csrf
-                            <x-button type="submit" variant="ghost" size="sm">Log out</x-button>
-                        </form>
+                        <div class="relative" x-data="{ userMenu: false }" x-on:click.outside="userMenu = false" x-on:keydown.escape="userMenu = false">
+                            <button type="button" x-on:click="userMenu = !userMenu" x-bind:aria-expanded="userMenu" aria-haspopup="true"
+                                class="flex items-center gap-2 rounded-full border border-line bg-white py-1 pr-3 pl-1 text-sm font-semibold text-slate-700 transition hover:border-brand-300 hover:text-brand-700 hover:shadow-sm">
+                                <span class="grid size-8 place-items-center rounded-full bg-gradient-to-br from-brand-500 to-brand-600 text-xs font-bold text-white">{{ $initials }}</span>
+                                <span class="max-w-[9rem] truncate">{{ $firstName }}</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" class="size-4 text-slate-400 transition-transform duration-200" x-bind:class="userMenu ? 'rotate-180' : ''" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
+                            </button>
+                            <div x-show="userMenu" x-cloak x-transition.origin.top.right.duration.150ms
+                                class="absolute right-0 z-50 mt-2 w-60 origin-top-right rounded-2xl border border-line bg-white p-2 shadow-pop">
+                                <div class="px-3 py-2">
+                                    <p class="truncate text-sm font-bold text-navy-900">{{ $user->name }}</p>
+                                    <p class="truncate text-xs text-slate-500">{{ $user->email }}</p>
+                                </div>
+                                <div class="my-1 h-px bg-line"></div>
+                                @unless ($isAdminUser)
+                                    <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-brand-50 hover:text-brand-700">
+                                        <x-icon name="home" class="size-4" /> My dashboard
+                                    </a>
+                                @endunless
+                                <form method="POST" action="{{ route('logout') }}">@csrf
+                                    <button type="submit" class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-semibold text-slate-700 transition hover:bg-red-50 hover:text-red-600">
+                                        <x-icon name="logout" class="size-4" /> Log out
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
                     @else
                         <x-button :href="route('login')" variant="ghost" size="sm">Log in</x-button>
                         <x-button :href="route('register')" size="sm">Get started</x-button>
@@ -65,13 +96,24 @@
                             <a href="{{ route($route) }}" @if (request()->routeIs($pattern)) aria-current="page" @endif
                                 class="block rounded-2xl px-4 py-3 text-base font-semibold {{ request()->routeIs($pattern) ? 'bg-navy-900 text-white' : 'text-slate-700 hover:bg-brand-50' }}">{{ $label }}</a>
                         @endforeach
-                        <div class="flex flex-wrap gap-2 border-t border-line pt-3">
+                        <div class="space-y-2 border-t border-line pt-3">
                             @auth
-                                <x-button :href="route($dashboardRoute)" variant="secondary">{{ $user->isAdmin() ? 'Admin panel' : 'My dashboard' }}</x-button>
-                                <form method="POST" action="{{ route('logout') }}">@csrf<x-button type="submit" variant="outline">Log out</x-button></form>
+                                <div class="flex items-center gap-3 px-1 pb-1">
+                                    <span class="grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-500 to-brand-600 text-sm font-bold text-white">{{ $initials }}</span>
+                                    <div class="min-w-0">
+                                        <p class="truncate text-sm font-bold text-navy-900">{{ $user->name }}</p>
+                                        <p class="truncate text-xs text-slate-500">{{ $user->email }}</p>
+                                    </div>
+                                </div>
+                                @unless ($isAdminUser)
+                                    <x-button :href="route('dashboard')" variant="secondary" class="w-full justify-center">My dashboard</x-button>
+                                @endunless
+                                <form method="POST" action="{{ route('logout') }}">@csrf<x-button type="submit" variant="outline" class="w-full justify-center">Log out</x-button></form>
                             @else
-                                <x-button :href="route('login')" variant="outline">Log in</x-button>
-                                <x-button :href="route('register')">Get started</x-button>
+                                <div class="flex flex-wrap gap-2">
+                                    <x-button :href="route('login')" variant="outline" class="flex-1 justify-center">Log in</x-button>
+                                    <x-button :href="route('register')" class="flex-1 justify-center">Get started</x-button>
+                                </div>
                             @endauth
                         </div>
                     </nav>
@@ -100,7 +142,9 @@
                         </div>
                         <div class="flex flex-wrap gap-3">
                             @auth
-                                <x-button :href="route($dashboardRoute)" variant="amber" size="lg">{{ $user->isAdmin() ? 'Admin panel' : 'My dashboard' }} <x-icon name="arrow-right" class="size-5" /></x-button>
+                                @unless ($isAdminUser)
+                                    <x-button :href="route('dashboard')" variant="amber" size="lg">My dashboard <x-icon name="arrow-right" class="size-5" /></x-button>
+                                @endunless
                             @else
                                 <x-button :href="route('register')" variant="amber" size="lg">Create free account <x-icon name="arrow-right" class="size-5" /></x-button>
                             @endauth

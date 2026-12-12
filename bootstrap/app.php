@@ -29,7 +29,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [EnsureUserIsActive::class, SecurityHeaders::class]);
 
-        $middleware->redirectGuestsTo(fn () => route('login'));
+        // Guests hitting the admin area go to the dedicated admin login; everyone else to the student login.
+        $middleware->redirectGuestsTo(fn (\Illuminate\Http\Request $r) => $r->is('admin') || $r->is('admin/*') ? route('admin.login') : route('login'));
         $middleware->redirectUsersTo(fn () => auth()->user()?->isAdmin() ? route('admin.dashboard') : route('dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {

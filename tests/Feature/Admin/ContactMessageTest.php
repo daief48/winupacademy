@@ -40,7 +40,7 @@ class ContactMessageTest extends AdminTestCase
     public function test_non_admins_are_blocked(): void
     {
         $m = $this->message();
-        $this->get(route('admin.messages.index'))->assertRedirect(route('login'));
+        $this->get(route('admin.messages.index'))->assertRedirect(route('admin.login'));
         $student = User::factory()->create();
         $this->actingAs($student)->get(route('admin.messages.index'))->assertForbidden();
         $this->actingAs($student)->patch(route('admin.messages.read', $m))->assertForbidden();
