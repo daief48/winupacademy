@@ -42,12 +42,12 @@
                         @if ($owns)
                             <x-button :href="route('dashboard.course', $course)" variant="amber" size="xl">Go to course <x-icon name="arrow-right" class="size-5" /></x-button>
                         @else
-                            <x-button :href="route('checkout.show', $course)" variant="amber" size="xl">Enroll Now <x-icon name="arrow-right" class="size-5" /></x-button>
+                            <x-button :href="route('checkout.show', $course)" variant="amber" size="xl">{{ $S('hero.cta_text') ?: 'Enroll Now' }} <x-icon name="arrow-right" class="size-5" /></x-button>
                         @endif
                     @endif
-                    <x-button :href="route('quizzes.index')" variant="glass" size="xl">Try Free Quiz</x-button>
+                    <x-button :href="route('quizzes.index')" variant="glass" size="xl"><span data-preview-key="hero.cta_secondary">{{ $S('hero.cta_secondary') ?: 'Try Free Quiz' }}</span></x-button>
                     @if ($course)
-                        <a href="#curriculum" class="inline-flex items-center justify-center gap-2 rounded-full px-4 py-3.5 text-base font-semibold text-slate-200 underline-offset-4 transition hover:text-white hover:underline">View Course Curriculum</a>
+                        <a href="#curriculum" class="inline-flex items-center justify-center gap-2 rounded-full px-4 py-3.5 text-base font-semibold text-slate-200 underline-offset-4 transition hover:text-white hover:underline"><span data-preview-key="hero.curriculum_text">{{ $S('hero.curriculum_text') ?: 'View Course Curriculum' }}</span></a>
                     @endif
                 </div>
 
@@ -71,7 +71,7 @@
                         <div class="pointer-events-none absolute inset-1.5 rounded-[1.6rem] ring-1 ring-white/20"></div>
                     </div>
 
-                    <span class="absolute top-4 left-4 z-[2] rounded-full bg-gold-500 px-3 py-1 text-[0.7rem] font-bold text-navy-950 shadow-glow-amber" data-depth="130">Lead Instructor</span>
+                    <span class="absolute top-4 left-4 z-[2] rounded-full bg-gold-500 px-3 py-1 text-[0.7rem] font-bold text-navy-950 shadow-glow-amber" data-depth="130" data-preview-key="hero.badge_text">{{ $S('hero.badge_text') ?: 'Lead Instructor' }}</span>
 
                     {{-- floating chips pop furthest forward --}}
                     <div class="absolute top-16 -left-3 w-max sm:-left-9" data-depth="120">
@@ -79,7 +79,7 @@
                     </div>
                     @if (filled($students))
                         <div class="absolute top-1/2 -right-3 w-max sm:-right-9" data-depth="135">
-                            <x-public.chip class="winup-float [animation-delay:-2.5s]" icon="users" label="Learners" tone="light">
+                            <x-public.chip class="winup-float [animation-delay:-2.5s]" icon="users" :label="$S('hero.learners_label') ?: 'Learners'" tone="light">
                                 <x-slot:value><x-public.counter :value="$students" /></x-slot:value>
                             </x-public.chip>
                         </div>

@@ -1,7 +1,7 @@
 @if ($testimonials->isNotEmpty())
     <section id="testimonials" class="relative scroll-mt-20 bg-white py-16 sm:py-24">
         <div class="container-page">
-            <x-public.section-heading eyebrow="Testimonials" bn="শিক্ষার্থীদের মতামত" title="What learners say" highlight="learners" />
+            <x-public.section-heading eyebrow="Testimonials" title="What learners say" highlight="learners" />
             <ul class="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                 @foreach ($testimonials as $i => $t)
                     <li class="relative flex flex-col overflow-hidden rounded-3xl border border-line bg-gradient-to-b from-white to-brand-50/50 p-7 shadow-card transition-shadow duration-300 hover:shadow-lift" data-reveal style="--reveal-delay: {{ min($i, 5) * 70 }}ms">

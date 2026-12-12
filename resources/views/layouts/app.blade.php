@@ -158,7 +158,7 @@
             <div class="md:col-span-2">
                 <a href="{{ route('home') }}" class="inline-block rounded-xl bg-white px-3 py-2"><img src="{{ asset('images/brand/logo.png') }}" alt="{{ config('app.name') }}" class="h-9 w-auto" width="123" height="36" loading="lazy"></a>
                 <p class="mt-5 text-xl font-extrabold text-white">{{ \App\Models\Setting::get('site.tagline', 'Learn. Certify. Grow.') }}</p>
-                <p class="mt-2 max-w-md text-sm text-slate-300">Competency-based training and assessment preparation, with practice quizzes you can take any time.</p>
+                <p class="mt-2 max-w-md text-sm text-slate-300">{{ \App\Models\Setting::get('site.description', 'Competency-based training and assessment preparation, with practice quizzes you can take any time.') }}</p>
             </div>
             <div>
                 <h2 class="text-xs font-bold tracking-widest text-white uppercase">Explore</h2>

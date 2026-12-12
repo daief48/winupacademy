@@ -10,7 +10,7 @@
 <section id="pricing" class="on-dark bg-aurora relative scroll-mt-20 overflow-hidden py-16 sm:py-24">
     <x-aurora />
     <div class="container-page relative">
-        <x-public.section-heading dark center eyebrow="Pricing" bn="কোর্স ফি" title="Start learning today" highlight="today" />
+        <x-public.section-heading dark center eyebrow="Pricing" title="Start learning today" highlight="today" />
         <div class="mx-auto mt-12 max-w-lg" data-reveal="scale">
             <div class="gradient-border-spin relative rounded-[2rem] shadow-pop">
                 @if (! $owns && $discountActive)

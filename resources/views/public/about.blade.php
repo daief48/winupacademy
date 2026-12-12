@@ -7,7 +7,7 @@
 @section('meta_description', \Illuminate\Support\Str::limit(strip_tags((string) $S('about.body', '')), 160))
 @section('content')
     @include('public.partials.seo', ['seoTitle' => $aboutTitle, 'seoDescription' => $S('about.body')])
-    <x-public.page-hero eyebrow="About us" bn="আমাদের সম্পর্কে" :title="$aboutTitle" />
+    <x-public.page-hero eyebrow="About us" :title="$aboutTitle" />
     <div class="container-page grid grid-cols-1 gap-10 py-14 lg:grid-cols-12">
         <div class="lg:col-span-8" data-reveal>
             <div class="prose-winup mt-6 text-lg">{!! \Illuminate\Support\Str::markdown((string) $S('about.body', ''), ['html_input' => 'strip', 'allow_unsafe_links' => false]) !!}</div>

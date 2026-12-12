@@ -6,7 +6,7 @@
 <section id="curriculum" class="scroll-mt-20 py-16 sm:py-24">
     <div class="container-page grid grid-cols-1 gap-10 lg:grid-cols-12">
         <div class="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
-            <x-public.section-heading eyebrow="Curriculum" bn="কোর্স সিলেবাস" title="What is inside the course" highlight="inside" :subtitle="$curriculumSub" />
+            <x-public.section-heading eyebrow="Curriculum" title="What is inside the course" highlight="inside" :subtitle="$curriculumSub" />
             @if ($previewCount)
                 <p class="mt-5 flex flex-wrap items-center gap-2 text-sm text-slate-600"><x-badge type="free">Preview</x-badge> {{ $previewCount }} lesson{{ $previewCount === 1 ? '' : 's' }} can be opened before you enrol.</p>
             @endif

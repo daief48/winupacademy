@@ -1,8 +1,11 @@
 @if (! empty($course->outcomes))
-    <section class="relative bg-white py-16 sm:py-24">
+    <section id="outcomes" class="relative scroll-mt-20 bg-white py-16 sm:py-24">
         <div class="bg-grid-light absolute inset-0" aria-hidden="true"></div>
         <div class="container-page relative">
-            <x-public.section-heading eyebrow="What you will learn" bn="যা শিখবেন" title="Skills you will build in this course" highlight="Skills" />
+            <x-public.section-heading
+                :eyebrow="$S('outcomes.eyebrow') ?: 'What you will learn'"
+                :title="$S('outcomes.title') ?: 'Skills you will build in this course'"
+                :highlight="$S('outcomes.highlight') ?: 'Skills'" />
             {{-- Bento: first outcome is the oversized tile --}}
             <ul class="mt-10 grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach ($course->outcomes as $i => $o)

@@ -10,7 +10,7 @@
         ['Premium', 'premium'],
     ];
 @endphp
-<x-public.page-hero eyebrow="Quiz centre" bn="কুইজ সেন্টার" title="Practice quizzes and mock tests" highlight="mock tests" subtitle="Try the free quizzes right now, no account needed. Premium mock tests unlock detailed answer review, explanations and topic analysis with your course." />
+<x-public.page-hero eyebrow="Quiz centre" title="Practice quizzes and mock tests" highlight="mock tests" subtitle="Try the free quizzes right now, no account needed. Premium mock tests unlock detailed answer review, explanations and topic analysis with your course." />
 
 <div class="container-page py-8 sm:py-10">
     <div class="flex flex-col gap-4 rounded-3xl border border-line bg-white p-4 shadow-card md:flex-row md:items-center md:justify-between">

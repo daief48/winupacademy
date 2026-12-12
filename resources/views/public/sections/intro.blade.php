@@ -2,7 +2,6 @@
     $S = fn (string $k, $d = null) => \App\Models\Setting::get($k, $d);
 
     $eyebrow = $S('about.eyebrow') ?: 'About the course';
-    $eyebrowBn = $S('about.eyebrow_bn') ?: 'কোর্স পরিচিতি';
     $aboutTitle = $S('about.title') ?: $course->title;
     $aboutSub = $S('about.subtitle') ?: $course->subtitle;
     $aboutBody = $S('about.body') ?: $course->description;
@@ -36,7 +35,6 @@
             <div class="max-w-2xl lg:col-span-5" data-reveal>
                 <p class="inline-flex flex-wrap items-center gap-x-2 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold tracking-widest text-brand-700 uppercase ring-1 ring-brand-100">
                     <span data-preview-key="about.eyebrow">{{ $eyebrow }}</span>
-                    <span lang="bn" class="tracking-normal normal-case">&middot; <span data-preview-key="about.eyebrow_bn">{{ $eyebrowBn }}</span></span>
                 </p>
                 <h2 class="mt-4 text-3xl leading-[1.12] font-extrabold text-navy-900 sm:text-4xl lg:text-[2.75rem]" data-preview-key="about.title">{{ $aboutTitle }}</h2>
                 @if (filled($aboutSub))

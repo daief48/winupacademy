@@ -1,7 +1,7 @@
 <section id="free-quiz" class="scroll-mt-20 py-16 sm:py-24">
     <div class="container-page">
         <div class="flex flex-wrap items-end justify-between gap-4">
-            <x-public.section-heading eyebrow="Free quiz demo" bn="ফ্রি কুইজ" title="Try a practice quiz now" highlight="practice quiz" subtitle="No payment needed. See your score straight away." />
+            <x-public.section-heading eyebrow="Free quiz demo" title="Try a practice quiz now" highlight="practice quiz" subtitle="No payment needed. See your score straight away." />
             <x-button :href="route('quizzes.index')" variant="outline">All quizzes</x-button>
         </div>
         @if ($freeQuizzes->isEmpty())

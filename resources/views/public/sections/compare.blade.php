@@ -11,10 +11,18 @@
         ['Answer review and explanations', 'Locked', 'Yes'],
         ['Quiz history and progress analytics', 'Locked', 'Yes'],
     ];
+    // Admin-editable override: "Feature | Free | Premium" lines. Empty = the dynamic default above.
+    $configuredRows = \App\Services\Admin\SettingsSchema::parseCompareRows($S('compare.rows'));
+    if ($configuredRows) {
+        $rows = $configuredRows;
+    }
 @endphp
-<section class="py-16 sm:py-24">
+<section id="compare" class="scroll-mt-20 py-16 sm:py-24">
     <div class="container-page">
-        <x-public.section-heading center eyebrow="Free vs Premium" bn="ফ্রি ও প্রিমিয়াম" title="What you get with each" highlight="each" />
+        <x-public.section-heading center
+            :eyebrow="$S('compare.eyebrow') ?: 'Free vs Premium'"
+            :title="$S('compare.title') ?: 'What you get with each'"
+            :highlight="$S('compare.highlight') ?: 'each'" />
         <div class="mx-auto mt-8 max-w-4xl overflow-x-auto rounded-3xl border border-line bg-white shadow-lift" data-reveal>
             <table class="w-full min-w-[34rem] text-left text-sm">
                 <caption class="sr-only">Comparison of free and premium access</caption>
@@ -26,9 +34,10 @@
                         <tr>
                             <th scope="row" class="px-5 py-3 font-medium text-navy-900">{{ $feature }}</th>
                             @foreach ([$free, $premium] as $cell)
+                                @php $token = strtolower(trim((string) $cell)); @endphp
                                 <td class="px-5 py-3 text-slate-700 {{ $loop->last ? 'bg-brand-50/40' : '' }}">
-                                    @if ($cell === 'Yes')<span class="inline-flex items-center gap-1.5 font-medium text-emerald-700"><x-icon name="check" class="size-4" />Yes</span>
-                                    @elseif ($cell === 'Locked')<span class="inline-flex items-center gap-1.5 text-slate-500"><x-icon name="lock" class="size-4" />Premium only</span>
+                                    @if ($token === 'yes')<span class="inline-flex items-center gap-1.5 font-medium text-emerald-700"><x-icon name="check" class="size-4" />Yes</span>
+                                    @elseif (in_array($token, ['premium', 'no', 'lock', 'locked'], true))<span class="inline-flex items-center gap-1.5 text-slate-500"><x-icon name="lock" class="size-4" />Premium only</span>
                                     @else{{ $cell }}@endif
                                 </td>
                             @endforeach
@@ -38,7 +47,7 @@
             </table>
         </div>
         @if ($course && ! $owns)
-            <p class="mt-6 text-center"><x-button :href="route('checkout.show', $course)" variant="amber" size="lg">Unlock Premium</x-button></p>
+            <p class="mt-6 text-center"><x-button :href="route('checkout.show', $course)" variant="amber" size="lg">{{ $S('compare.cta_text') ?: 'Unlock Premium' }}</x-button></p>
         @endif
     </div>
 </section>

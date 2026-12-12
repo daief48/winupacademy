@@ -3,7 +3,7 @@
 @section('meta_description', 'Get in touch with '.config('app.name').' about courses, payment or access.')
 @section('content')
     @include('public.partials.seo', ['seoTitle' => 'Contact us', 'seoDescription' => 'Get in touch with '.config('app.name').' about courses, payment or access.', 'jsonLd' => [\App\Http\Controllers\Site\LandingViewData::organizationLd()]])
-    <x-public.page-hero eyebrow="Contact" bn="যোগাযোগ" title="We would love to hear from you" highlight="hear from you" subtitle="Send a message and we will reply by email or phone." />
+    <x-public.page-hero eyebrow="Contact" title="We would love to hear from you" highlight="hear from you" subtitle="Send a message and we will reply by email or phone." />
     <div class="container-page grid gap-10 py-14 lg:grid-cols-12">
         <div class="lg:col-span-5" data-reveal>
             <div>@include('public.partials.contact-details')</div>

@@ -13,17 +13,19 @@ class DemoUserSeeder extends Seeder
 {
     public function run(EnrollmentService $enrollments): void
     {
+        // The primary admin the owner signs in with, then the demo accounts (all others use "password").
         $accounts = [
-            ['admin@winupacademy.test', 'Demo Admin', UserRole::Admin],
-            ['student@winupacademy.test', 'Demo Student', UserRole::Student],
-            ['premium@winupacademy.test', 'Demo Premium Student', UserRole::Student],
+            ['admin@gmail.com', 'Admin', UserRole::Admin, '123456'],
+            ['admin@winupacademy.test', 'Demo Admin', UserRole::Admin, 'password'],
+            ['student@winupacademy.test', 'Demo Student', UserRole::Student, 'password'],
+            ['premium@winupacademy.test', 'Demo Premium Student', UserRole::Student, 'password'],
         ];
 
-        foreach ($accounts as [$email, $name, $role]) {
+        foreach ($accounts as [$email, $name, $role, $password]) {
             $user = User::where('email', $email)->first() ?? new User(['email' => $email]);
             $user->forceFill([
                 'name' => $name,
-                'password' => 'password',
+                'password' => $password,
                 'role' => $role,
                 'is_active' => true,
                 'email_verified_at' => now(),

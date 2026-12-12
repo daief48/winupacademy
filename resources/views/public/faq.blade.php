@@ -7,7 +7,7 @@
         'seoDescription' => 'Answers to common questions about courses, quizzes, payment and access.',
         'jsonLd' => array_values(array_filter([\App\Http\Controllers\Site\LandingViewData::faqLd($faqs)])),
     ])
-    <x-public.page-hero eyebrow="FAQ" bn="সাধারণ জিজ্ঞাসা" title="Frequently asked questions" highlight="questions" subtitle="Payment, access, quizzes and refunds, answered." />
+    <x-public.page-hero eyebrow="FAQ" title="Frequently asked questions" highlight="questions" subtitle="Payment, access, quizzes and refunds, answered." />
     <div class="container-page py-14">
         <div class="mx-auto max-w-3xl space-y-3">
             @forelse ($faqs as $faq)

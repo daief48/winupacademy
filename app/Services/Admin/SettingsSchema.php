@@ -33,6 +33,7 @@ class SettingsSchema
             'brand' => ['title' => 'Site and contact', 'context' => 'settings', 'fields' => [
                 $text('site.name', 'Site name'),
                 $text('site.tagline', 'Tagline'),
+                $text('site.description', 'Footer description', ['hint' => 'The short line under the tagline in the footer.']),
                 $text('contact.address', 'Address'),
                 $text('contact.phone', 'Contact phone', ['rules' => ['nullable', 'string', 'max:40', 'regex:/^[0-9+\-\s()]+$/'], 'hint' => 'Public contact number. Never used as a payment number.']),
                 $text('contact.email', 'Contact email', ['rules' => ['nullable', 'email:rfc', 'max:190']]),
@@ -63,15 +64,18 @@ class SettingsSchema
             // ---------------------------------------------------------------
             // Landing content studio (context: landing) — one panel per section
             // ---------------------------------------------------------------
-            'hero' => ['title' => 'Hero', 'context' => 'landing', 'section' => 'home-hero', 'icon' => 'sparkles', 'hint' => 'The first thing visitors see. Leave the title empty to fall back to the course title.', 'fields' => [
-                $text('hero.title', 'Hero title', ['live' => true]),
-                $area('hero.subtitle', 'Hero subtitle', 500, ['live' => true]),
-                $text('hero.cta_text', 'Hero button text', ['rules' => ['nullable', 'string', 'max:60']]),
+            'hero' => ['title' => 'Hero', 'context' => 'landing', 'section' => 'home-hero', 'icon' => 'sparkles', 'hint' => 'The first thing visitors see. Leave any field empty to use its default.', 'fields' => [
+                $text('hero.title', 'Hero title', ['live' => true, 'hint' => 'Empty = the course title.']),
+                $area('hero.subtitle', 'Hero subtitle', 500, ['live' => true, 'hint' => 'Empty = the course subtitle.']),
+                $text('hero.cta_text', 'Primary button text', ['rules' => ['nullable', 'string', 'max:60'], 'hint' => 'The enrol button. Empty = "Enroll Now".']),
+                $text('hero.cta_secondary', 'Secondary button text', ['rules' => ['nullable', 'string', 'max:60'], 'live' => true, 'hint' => 'Empty = "Try Free Quiz".']),
+                $text('hero.curriculum_text', 'Curriculum link text', ['rules' => ['nullable', 'string', 'max:60'], 'live' => true, 'hint' => 'Empty = "View Course Curriculum".']),
+                $text('hero.badge_text', 'Instructor photo badge', ['rules' => ['nullable', 'string', 'max:40'], 'live' => true, 'hint' => 'Empty = "Lead Instructor".']),
+                $text('hero.learners_label', 'Learners chip label', ['rules' => ['nullable', 'string', 'max:40'], 'hint' => 'Empty = "Learners".']),
             ]],
             'about' => ['title' => 'About the course', 'context' => 'landing', 'section' => 'about-course', 'icon' => 'book', 'hint' => 'The "About the course" block. Leave a field empty to fall back to the course record.', 'fields' => [
                 ['key' => 'about.show', 'label' => 'Show this section', 'type' => 'bool', 'default' => true, 'hint' => 'Turn the whole "About the course" section on or off.'],
                 $text('about.eyebrow', 'Eyebrow (English)', ['live' => true, 'hint' => 'Small label above the title. Empty = "About the course".']),
-                $text('about.eyebrow_bn', 'Eyebrow (Bangla)', ['live' => true]),
                 $text('about.title', 'Title', ['live' => true, 'hint' => 'Empty = the course title.']),
                 $text('about.subtitle', 'Subtitle', ['live' => true, 'hint' => 'Empty = the course subtitle.']),
                 $area('about.body', 'Description', 5000, ['hint' => 'Markdown supported. Empty = the course description.']),
@@ -92,6 +96,30 @@ class SettingsSchema
             'offer' => ['title' => 'Offer banner', 'context' => 'landing', 'section' => 'home-hero', 'icon' => 'tag', 'hint' => 'A small promo badge. The real price is still set on the course.', 'fields' => [
                 ['key' => 'offer.enabled', 'label' => 'Show the offer banner', 'type' => 'bool', 'hint' => 'Display text only. The real price is set on the course.'],
                 $text('offer.text', 'Offer text', ['live' => true]),
+            ]],
+            'outcomes' => ['title' => 'Outcomes', 'context' => 'landing', 'section' => 'outcomes', 'icon' => 'academic', 'hint' => 'The "What you will learn" section heading. The outcome tiles come from the course.', 'fields' => [
+                $text('outcomes.eyebrow', 'Eyebrow', ['hint' => 'Empty = "What you will learn".']),
+                $text('outcomes.title', 'Title', ['hint' => 'Empty = "Skills you will build in this course".']),
+                $text('outcomes.highlight', 'Highlighted word', ['hint' => 'A word from the title shown as a gradient. Empty = "Skills".']),
+            ]],
+            'benefits' => ['title' => 'Benefits', 'context' => 'landing', 'section' => 'benefits', 'icon' => 'star', 'hint' => 'The "Why learn with us" section heading. The benefit tiles come from the course.', 'fields' => [
+                $text('benefits.eyebrow', 'Eyebrow', ['hint' => 'Empty = "Benefits".']),
+                $text('benefits.title', 'Title', ['hint' => 'Empty = "Why learn with us".']),
+                $text('benefits.highlight', 'Highlighted word', ['hint' => 'A word from the title shown as a gradient. Empty = "learn".']),
+            ]],
+            'compare' => ['title' => 'Free vs Premium', 'context' => 'landing', 'section' => 'compare', 'icon' => 'clipboard', 'hint' => 'The free-versus-premium comparison section.', 'fields' => [
+                $text('compare.eyebrow', 'Eyebrow', ['hint' => 'Empty = "Free vs Premium".']),
+                $text('compare.title', 'Title', ['hint' => 'Empty = "What you get with each".']),
+                $text('compare.highlight', 'Highlighted word', ['hint' => 'A word from the title shown as a gradient. Empty = "each".']),
+                $text('compare.cta_text', 'Button text', ['rules' => ['nullable', 'string', 'max:60'], 'hint' => 'The unlock button. Empty = "Unlock Premium".']),
+                $area('compare.rows', 'Comparison rows', 3000, ['hint' => 'One row per line: Feature | Free | Premium. In the Free and Premium columns use "yes" for a green tick, "premium" (or "lock") for a lock, or any other text to show it as written. Leave empty to use the default comparison.']),
+            ]],
+            'contact' => ['title' => 'Contact', 'context' => 'landing', 'section' => 'contact', 'icon' => 'chat', 'hint' => 'The contact section heading and button. Address, phone and email come from Site settings.', 'fields' => [
+                $text('contact.eyebrow', 'Eyebrow', ['hint' => 'Empty = "Contact".']),
+                $text('contact.title', 'Title', ['hint' => 'Empty = "Questions? Talk to us".']),
+                $text('contact.highlight', 'Highlighted word', ['hint' => 'A word from the title shown as a gradient. Empty = "Talk to us".']),
+                $text('contact.subtitle', 'Subtitle', ['hint' => 'Empty = "Ask about the course, payment or access and we will help.".']),
+                $text('contact.cta_text', 'Button text', ['rules' => ['nullable', 'string', 'max:60'], 'hint' => 'The message button. Empty = "Send us a message".']),
             ]],
         ];
     }
@@ -169,5 +197,28 @@ class SettingsSchema
     public static function statsToText(mixed $stats): string
     {
         return collect(is_array($stats) ? $stats : [])->map(fn ($s) => ($s['label'] ?? '').' | '.($s['value'] ?? ''))->implode("\n");
+    }
+
+    /**
+     * Parse the "Feature | Free | Premium" lines of the compare.rows setting into table rows.
+     * Each row is list-indexed [feature, free, premium] to match the comparison blade's foreach.
+     *
+     * @return list<array{0: string, 1: string, 2: string}>
+     */
+    public static function parseCompareRows(?string $text): array
+    {
+        $out = [];
+        foreach (preg_split('/\R/u', (string) $text) ?: [] as $line) {
+            if (trim($line) === '') {
+                continue;
+            }
+            [$feature, $free, $premium] = array_pad(array_map('trim', explode('|', $line, 3)), 3, '');
+            if ($feature === '') {
+                continue;
+            }
+            $out[] = [mb_substr($feature, 0, 120), mb_substr($free, 0, 120), mb_substr($premium, 0, 120)];
+        }
+
+        return array_slice($out, 0, 20);
     }
 }

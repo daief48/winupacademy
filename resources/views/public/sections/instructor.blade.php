@@ -11,7 +11,7 @@
                     </div>
                 @endif
                 <div class="relative lg:col-span-8" data-reveal>
-                    <p class="inline-flex flex-wrap items-center gap-x-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold tracking-widest text-sky-glow uppercase ring-1 ring-white/15">Your instructor <span lang="bn" class="tracking-normal normal-case">&middot; প্রশিক্ষক</span></p>
+                    <p class="inline-flex flex-wrap items-center gap-x-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold tracking-widest text-sky-glow uppercase ring-1 ring-white/15">Your instructor</p>
                     <h2 class="mt-4 text-3xl font-extrabold text-white sm:text-4xl" data-preview-key="instructor.name">{{ $S('instructor.name') }}</h2>
                     @if ($S('instructor.title'))<p class="mt-2 text-lg font-semibold text-sky-glow" data-preview-key="instructor.title">{{ $S('instructor.title') }}</p>@endif
                     @if ($S('instructor.bio'))

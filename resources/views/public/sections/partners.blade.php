@@ -1,9 +1,9 @@
 @php
     $partners = collect($S('partners', []))->filter(fn ($p) => ! empty($p['logo']))->values();
     $stats = array_values(array_filter([
-        ['value' => $S('stats.students'), 'label' => 'Students', 'bn' => 'শিক্ষার্থী'],
-        ['value' => $S('stats.graduates'), 'label' => 'Graduates', 'bn' => 'গ্র্যাজুয়েট'],
-        ['value' => $S('stats.years'), 'label' => 'Years of experience', 'bn' => 'বছরের অভিজ্ঞতা'],
+        ['value' => $S('stats.students'), 'label' => 'Students'],
+        ['value' => $S('stats.graduates'), 'label' => 'Graduates'],
+        ['value' => $S('stats.years'), 'label' => 'Years of experience'],
     ], fn ($s) => filled($s['value'])));
 @endphp
 @if ($stats || $partners->isNotEmpty())
@@ -15,7 +15,7 @@
                     @foreach ($stats as $s)
                         <div class="rounded-2xl px-5 py-5 text-center {{ ! $loop->first ? 'sm:border-l sm:border-line' : '' }}">
                             <dd class="text-4xl font-extrabold tracking-tight text-navy-900 sm:text-5xl"><x-public.counter :value="$s['value']" class="text-gradient" /></dd>
-                            <dt class="mt-1 text-sm font-medium text-slate-600">{{ $s['label'] }} <span lang="bn">&middot; {{ $s['bn'] }}</span></dt>
+                            <dt class="mt-1 text-sm font-medium text-slate-600">{{ $s['label'] }}</dt>
                         </div>
                     @endforeach
                 </dl>

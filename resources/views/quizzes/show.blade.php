@@ -84,16 +84,21 @@
                         <x-button :href="route('attempts.show', $resumable)" size="lg" block class="mt-4">Resume attempt</x-button>
                     @elseif ($decision->allowed)
                         <h2 class="text-lg font-bold">Ready when you are</h2>
-                        <p class="mt-1 text-sm text-slate-600">
-                            @if ($left === null) Unlimited attempts. @else {{ $left }} of {{ $limit }} {{ \Illuminate\Support\Str::plural('attempt', $limit) }} left. @endif
-                        </p>
-                        <form method="POST" action="{{ route('quizzes.start', $quiz) }}" class="mt-4" x-data="{ busy: false }" x-on:submit="busy = true">
-                            @csrf
-                            <x-button type="submit" size="lg" block x-bind:disabled="busy">{{ $past->isEmpty() ? 'Start quiz' : 'Retake quiz' }} <x-icon name="arrow-right" class="size-4" /></x-button>
-                        </form>
-                        @guest
-                            <p class="mt-3 text-xs text-slate-600">No account needed. <a class="font-semibold text-brand-700 hover:underline" href="{{ route('register') }}">Create a free account</a> to keep your history.</p>
-                        @endguest
+                        @auth
+                            <p class="mt-1 text-sm text-slate-600">
+                                @if ($left === null) Unlimited attempts. @else {{ $left }} of {{ $limit }} {{ \Illuminate\Support\Str::plural('attempt', $limit) }} left. @endif
+                            </p>
+                            <form method="POST" action="{{ route('quizzes.start', $quiz) }}" class="mt-4" x-data="{ busy: false }" x-on:submit="busy = true">
+                                @csrf
+                                <x-button type="submit" size="lg" block x-bind:disabled="busy">{{ $past->isEmpty() ? 'Start quiz' : 'Retake quiz' }} <x-icon name="arrow-right" class="size-4" /></x-button>
+                            </form>
+                        @else
+                            <p class="mt-1 text-sm text-slate-600">Sign in or create a free account to take this quiz and keep your results.</p>
+                            <div class="mt-4 grid gap-2">
+                                <x-button :href="route('login')" size="lg" block>Log in to start</x-button>
+                                <x-button :href="route('register')" variant="outline" block>Create free account</x-button>
+                            </div>
+                        @endauth
                     @else
                         <h2 class="text-lg font-bold">Not available right now</h2>
                         <x-alert type="warning" class="mt-3">{{ $decision->message }}</x-alert>

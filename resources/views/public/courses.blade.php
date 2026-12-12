@@ -3,7 +3,7 @@
 @section('meta_description', 'Browse courses and practice quizzes from '.config('app.name').'.')
 @section('content')
     @include('public.partials.seo', ['seoTitle' => 'Courses', 'seoDescription' => 'Browse courses and practice quizzes from '.config('app.name').'.'])
-    <x-public.page-hero eyebrow="Courses" bn="কোর্সসমূহ" title="Choose your course" highlight="your course" subtitle="Guided lessons, practice quizzes and answer review in one place." />
+    <x-public.page-hero eyebrow="Courses" title="Choose your course" highlight="your course" subtitle="Guided lessons, practice quizzes and answer review in one place." />
     <div class="container-page py-14">
         @if ($courses->isEmpty())
             <x-empty-state title="No courses yet" description="Courses will appear here once they are published." icon="book" />
