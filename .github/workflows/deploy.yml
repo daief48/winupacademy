@@ -67,9 +67,14 @@ jobs:
       # public/setup.php refuses to do anything without APP_KEY, so nobody else can call it.
       # The root .htaccess blocks root-level *.php, hence the /public/ path.
       - name: Run live migrations
+        env:
+          SETUP_KEY: ${{ secrets.SETUP_KEY }}
         run: |
           sleep 15
-          curl -fsS --max-time 90 --retry 2 --retry-delay 10 \
-            "https://winupacademy.com/public/setup.php?key=${{ secrets.SETUP_KEY }}" \
+          # -G --data-urlencode: the key is the tail of a base64 APP_KEY and can hold + / =,
+          # which must be percent-encoded or the server reads the wrong key and returns 403.
+          curl -fsS --max-time 90 --retry 2 --retry-delay 10 -G \
+            --data-urlencode "key=$SETUP_KEY" \
+            "https://winupacademy.com/public/setup.php" \
             || { echo "::error::Live migration FAILED — the site will 500 if new columns are missing"; exit 1; }
           echo "== LIVE MIGRATIONS OK =="
