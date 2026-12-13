@@ -121,6 +121,45 @@ class SettingsSchema
                 $text('contact.subtitle', 'Subtitle', ['hint' => 'Empty = "Ask about the course, payment or access and we will help.".']),
                 $text('contact.cta_text', 'Button text', ['rules' => ['nullable', 'string', 'max:60'], 'hint' => 'The message button. Empty = "Send us a message".']),
             ]],
+
+            // ---------------------------------------------------------------
+            // SEO page (context: seo) — site-wide meta, read by layouts/partials/head
+            // and public/partials/seo. Every field is optional: empty falls back to a
+            // default built from the site name, tagline and logo.
+            // ---------------------------------------------------------------
+            'seo_meta' => ['title' => 'Search engines', 'context' => 'seo', 'hint' => 'How Winup Academy appears in Google. Pages that set their own title and description (courses, quizzes) keep them; these are the site-wide defaults.', 'fields' => [
+                $text('seo.title', 'Default meta title', ['rules' => ['nullable', 'string', 'max:150'], 'hint' => '50–60 characters. The title for pages that do not set their own. Empty = site name + tagline.']),
+                $area('seo.description', 'Default meta description', 400, ['hint' => '150–160 characters. The grey summary under the title in Google. Empty = your tagline.']),
+                $area('seo.keywords', 'Meta keywords', 500, ['hint' => 'Comma-separated, e.g. CBT&A, TVET, assessor training, Winup Academy. Minor ranking value — leave empty if unsure.']),
+                ['key' => 'seo.canonical', 'label' => 'Home canonical URL', 'type' => 'text', 'rules' => ['nullable', 'string', 'max:255', 'url:https,http'], 'hint' => 'Pins one address for the homepage (with or without www). Empty = the current URL.'],
+                $text('seo.gsc_verification', 'Google Search Console code', ['rules' => ['nullable', 'string', 'max:200'], 'hint' => 'Search Console → Settings → Ownership verification → HTML tag: paste only the content="..." value, not the whole tag.']),
+            ]],
+            'seo_social' => ['title' => 'Social sharing (Open Graph)', 'context' => 'seo', 'hint' => 'What shows when a link is shared on Facebook, WhatsApp or LinkedIn. Empty fields fall back to the meta title and description above.', 'fields' => [
+                $text('seo.og_title', 'Share title', ['rules' => ['nullable', 'string', 'max:150'], 'hint' => 'Empty = the meta title.']),
+                $area('seo.og_description', 'Share description', 300, ['hint' => 'Empty = the meta description.']),
+                ['key' => 'seo.og_image', 'label' => 'Share image', 'type' => 'image', 'dir' => 'seo', 'hint' => '1200×630 recommended. JPG, PNG or WebP up to 2 MB. Empty = the site logo.'],
+            ]],
+            // robots.txt — its own admin page (context: robots), served at /robots.txt.
+            'seo_robots' => ['title' => 'robots.txt', 'context' => 'robots', 'hint' => 'Served at /robots.txt. Leave empty for the safe default that allows the public site and blocks admin, dashboard, checkout and account pages. A "Sitemap:" line is added automatically if you leave it out.', 'fields' => [
+                $area('seo.robots', 'robots.txt contents', 3000, ['hint' => 'One directive per line, e.g. "Disallow: /private".']),
+            ]],
+
+            // ---------------------------------------------------------------
+            // Tracking & pixels (context: tracking) — injected into the public
+            // site by public/partials/tracking only when a provider is enabled
+            // AND its id is set. IDs are format-checked so a bad paste can never
+            // produce a broken script tag.
+            // ---------------------------------------------------------------
+            'tracking' => ['title' => 'Tracking & pixels', 'context' => 'tracking', 'hint' => 'Marketing and analytics tags for the public site. Each one loads only when it is enabled and its id is filled in.', 'fields' => [
+                ['key' => 'tracking.gtm_enabled', 'label' => 'Enable Google Tag Manager', 'type' => 'bool', 'hint' => 'Recommended if you manage several tags — GTM then controls the rest from its own dashboard.'],
+                ['key' => 'tracking.gtm_id', 'label' => 'GTM container ID', 'type' => 'text', 'rules' => ['nullable', 'string', 'max:20', 'regex:/^GTM-[A-Z0-9]+$/'], 'hint' => 'Looks like GTM-XXXXXXX.'],
+                ['key' => 'tracking.ga4_enabled', 'label' => 'Enable Google Analytics 4', 'type' => 'bool', 'hint' => 'Skip this if GA4 is already set up inside your Tag Manager container, or it will be counted twice.'],
+                ['key' => 'tracking.ga4_id', 'label' => 'GA4 measurement ID', 'type' => 'text', 'rules' => ['nullable', 'string', 'max:20', 'regex:/^G-[A-Z0-9]+$/'], 'hint' => 'Looks like G-XXXXXXXXXX.'],
+                ['key' => 'tracking.fb_pixel_enabled', 'label' => 'Enable Meta (Facebook) Pixel', 'type' => 'bool'],
+                ['key' => 'tracking.fb_pixel_id', 'label' => 'Meta Pixel ID', 'type' => 'text', 'rules' => ['nullable', 'string', 'max:32', 'regex:/^\d+$/'], 'hint' => 'The 15–16 digit number from Events Manager.'],
+                ['key' => 'tracking.tiktok_enabled', 'label' => 'Enable TikTok Pixel', 'type' => 'bool'],
+                ['key' => 'tracking.tiktok_id', 'label' => 'TikTok Pixel ID', 'type' => 'text', 'rules' => ['nullable', 'string', 'max:40', 'regex:/^[A-Z0-9]+$/i'], 'hint' => 'The pixel code from TikTok Events Manager.'],
+            ]],
         ];
     }
 

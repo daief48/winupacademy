@@ -2,39 +2,36 @@
 
 namespace App\Http\Controllers\Site;
 
-use App\Enums\QuizAccess;
 use App\Http\Controllers\Controller;
-use App\Models\Course;
-use App\Models\Quiz;
+use App\Models\Setting;
+use App\Services\SitemapBuilder;
 
 class SeoController extends Controller
 {
     public function sitemap()
     {
-        $urls = [
-            [route('home'), null, '1.0'],
-            [route('courses.index'), null, '0.9'],
-            [route('quizzes.index'), null, '0.7'],
-            [route('about'), null, '0.5'],
-            [route('faq'), null, '0.5'],
-            [route('contact'), null, '0.5'],
-            [route('terms'), null, '0.3'],
-            [route('privacy'), null, '0.3'],
-            [route('refund-policy'), null, '0.3'],
-        ];
-        foreach (Course::published()->get() as $c) {
-            $urls[] = [route('courses.show', $c), $c->updated_at, '0.9'];
-        }
-        foreach (Quiz::published()->where('access', QuizAccess::Free)->get() as $q) {
-            $urls[] = [route('quizzes.show', $q), $q->updated_at, '0.6'];
-        }
-
-        return response()->view('public.sitemap', ['urls' => $urls])->header('Content-Type', 'application/xml; charset=UTF-8');
+        return response(SitemapBuilder::xml(), 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
     }
 
     public function robots()
     {
-        $lines = [
+        // Admin-defined robots.txt (admin → SEO → robots.txt) wins; a Sitemap line is appended if missing.
+        $custom = trim((string) Setting::get('seo.robots', ''));
+        if ($custom !== '') {
+            if (! str_contains(strtolower($custom), 'sitemap:')) {
+                $custom .= "\n\nSitemap: ".route('sitemap');
+            }
+
+            return response($custom."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+
+        return response(self::defaultRobots()."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+    }
+
+    /** The default robots.txt: allow the public site, block admin and private areas, point at the sitemap. */
+    public static function defaultRobots(): string
+    {
+        return implode("\n", [
             'User-agent: *',
             'Disallow: /admin',
             'Disallow: /dashboard',
@@ -47,9 +44,6 @@ class SeoController extends Controller
             'Disallow: /register',
             '',
             'Sitemap: '.route('sitemap'),
-            '',
-        ];
-
-        return response(implode("\n", $lines), 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        ]);
     }
 }

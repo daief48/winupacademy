@@ -34,6 +34,13 @@
             ]],
             ['Messages', 'admin.messages.index', 'admin.messages.*', 'chat'],
             ['Settings', 'admin.settings.edit', 'admin.settings.*', 'cog'],
+            ['SEO', null, 'admin.seo.*,admin.redirects.*,admin.sitemap.*', 'search', [
+                ['SEO settings', 'admin.seo.edit', 'admin.seo.edit,admin.seo.update', 'info'],
+                ['robots.txt', 'admin.seo.robots', 'admin.seo.robots,admin.seo.robots.update', 'clipboard'],
+                ['301 Redirects', 'admin.redirects.index', 'admin.redirects.*', 'arrow-right'],
+                ['Sitemap', 'admin.sitemap.index', 'admin.sitemap.*', 'map-pin'],
+            ]],
+            ['Tracking & pixels', 'admin.tracking.edit', 'admin.tracking.*', 'chart'],
             ['Activity log', 'admin.activity.index', 'admin.activity.*', 'clock'],
         ],
     ];

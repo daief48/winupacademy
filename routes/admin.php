@@ -22,7 +22,9 @@ use App\Http\Controllers\Admin\PricingController;
 use App\Http\Controllers\Admin\QuestionController;
 use App\Http\Controllers\Admin\QuestionImportController;
 use App\Http\Controllers\Admin\QuizController;
+use App\Http\Controllers\Admin\RedirectController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\SitemapController;
 use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
@@ -91,6 +93,28 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Landing content, free-attempt limits and manual payment numbers (key/value settings).
     Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
     Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
+
+    // SEO: site-wide meta and Open Graph (key/value settings, "seo" context).
+    Route::get('seo', [SettingController::class, 'seo'])->name('seo.edit');
+    Route::put('seo', [SettingController::class, 'updateSeo'])->name('seo.update');
+    Route::get('seo/robots', [SettingController::class, 'robots'])->name('seo.robots');
+    Route::put('seo/robots', [SettingController::class, 'updateRobots'])->name('seo.robots.update');
+
+    // 301/302 redirects (applied on public requests by the ApplyRedirects middleware).
+    Route::get('redirects', [RedirectController::class, 'index'])->name('redirects.index');
+    Route::post('redirects', [RedirectController::class, 'store'])->name('redirects.store');
+    Route::patch('redirects/{redirect}/toggle', [RedirectController::class, 'toggle'])->name('redirects.toggle');
+    Route::delete('redirects/{redirect}', [RedirectController::class, 'destroy'])->name('redirects.destroy');
+
+    // Sitemap: manage custom URLs on top of the auto-generated entries.
+    Route::get('sitemap', [SitemapController::class, 'index'])->name('sitemap.index');
+    Route::post('sitemap', [SitemapController::class, 'store'])->name('sitemap.store');
+    Route::patch('sitemap/{sitemap_url}/toggle', [SitemapController::class, 'toggle'])->name('sitemap.toggle');
+    Route::delete('sitemap/{sitemap_url}', [SitemapController::class, 'destroy'])->name('sitemap.destroy');
+
+    // Tracking & pixels (key/value settings, "tracking" context).
+    Route::get('tracking', [SettingController::class, 'tracking'])->name('tracking.edit');
+    Route::put('tracking', [SettingController::class, 'updateTracking'])->name('tracking.update');
 
     // Attempts and analytics.
     Route::get('attempts', [AttemptController::class, 'index'])->name('attempts.index');

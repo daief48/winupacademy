@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ApplyRedirects;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\ForceAppUrl;
 use App\Http\Middleware\EnsureUserIsAdmin;
@@ -27,6 +28,9 @@ return Application::configure(basePath: dirname(__DIR__))
         );
         $middleware->append(ForceAppUrl::class);
 
+        // Apply admin-defined SEO redirects before routing, so even old URLs that no longer
+        // match a route are caught (the middleware itself skips /admin, /api and non-GET requests).
+        $middleware->prepend(ApplyRedirects::class);
         $middleware->web(append: [EnsureUserIsActive::class, SecurityHeaders::class]);
 
         // Guests hitting the admin area go to the dedicated admin login; everyone else to the student login.
