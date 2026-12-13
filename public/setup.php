@@ -63,4 +63,13 @@ if (($_GET['seed'] ?? '') === '1') {
     }
 }
 
+// Load the demo catalogue (3 courses + quizzes) on an existing live site, on request.
+// Unlike ?seed=1 this skips the demo/local gate and the fresh-install check, so it can
+// populate a running site; it is idempotent (keyed by slug) and only adds demo content.
+if (($_GET['catalog'] ?? '') === '1') {
+    echo "\n== DEMO CATALOGUE ==\n";
+    (new \Database\Seeders\SampleCatalogSeeder)->seedCatalog();
+    echo "demo catalogue seeded (courses & quizzes are published and idempotent by slug)\n";
+}
+
 echo "\n== DONE ==\n";

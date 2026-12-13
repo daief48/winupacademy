@@ -25,6 +25,16 @@ class SampleCatalogSeeder extends Seeder
             return;
         }
 
+        $this->seedCatalog();
+    }
+
+    /**
+     * Seed the demo catalogue regardless of environment. run() calls this only in
+     * local/testing; public/setup.php?catalog=1 calls it directly so the live site
+     * can be populated on request. Idempotent (keyed by slug), so it is safe to re-run.
+     */
+    public function seedCatalog(): void
+    {
         $sortBase = Course::max('id') ?? 0;
 
         foreach ($this->catalog() as $c) {
