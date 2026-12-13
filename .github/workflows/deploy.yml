@@ -1,0 +1,75 @@
+name: Deploy to Live (cPanel)
+
+# A push to main deploys to winupacademy.com. The workflow can also be run by hand
+# from the Actions tab, which is the only way to force a full re-upload:
+#   Actions -> Deploy to Live (cPanel) -> Run workflow -> tick "full_upload"
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      full_upload:
+        description: 'Upload every file (vendor included, slow) — normally off: only changed files go'
+        type: boolean
+        default: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # One upload at a time: a second run waits instead of interleaving files.
+    concurrency:
+      group: deploy-winupacademy
+      cancel-in-progress: false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # deploy/ftp-deploy.sh diffs the live commit against HEAD
+
+      - name: Stamp deploy version
+        run: git rev-parse --short HEAD > public/version.txt
+
+      # vendor/ is gitignored, so the runner installs it fresh and uploads it when
+      # composer.lock changed — otherwise a new package would never reach the server.
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, pdo_mysql, bcmath, intl, gd, exif, iconv
+          coverage: none
+
+      - name: Install composer dependencies
+        run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress
+
+      # public/build is gitignored too: Vite + Tailwind compile the CSS/JS here, and
+      # ftp-deploy.sh uploads the result on every release.
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Build frontend assets
+        run: |
+          npm ci
+          npm run build
+
+      - name: FTP upload (changed files only — full mirror if the live version is unknown)
+        env:
+          FTP_USER: ${{ secrets.FTP_USERNAME }}
+          FTP_PASS: ${{ secrets.FTP_PASSWORD }}
+          FULL_UPLOAD: ${{ inputs.full_upload }}
+        run: |
+          command -v lftp >/dev/null || sudo apt-get install -y -qq lftp
+          bash deploy/ftp-deploy.sh "ftp://${{ secrets.FTP_SERVER }}"
+
+      # Runs the new release's migrations and clears the previous release's caches.
+      # public/setup.php refuses to do anything without APP_KEY, so nobody else can call it.
+      # The root .htaccess blocks root-level *.php, hence the /public/ path.
+      - name: Run live migrations
+        run: |
+          sleep 15
+          curl -fsS --max-time 90 --retry 2 --retry-delay 10 \
+            "https://winupacademy.com/public/setup.php?key=${{ secrets.SETUP_KEY }}" \
+            || { echo "::error::Live migration FAILED — the site will 500 if new columns are missing"; exit 1; }
+          echo "== LIVE MIGRATIONS OK =="

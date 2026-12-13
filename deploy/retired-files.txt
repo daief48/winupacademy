@@ -1,0 +1,18 @@
+# Files and folders a release removed, deleted from the server by name after every upload.
+#
+# The deploy never mirrors deletions (a delete-enabled mirror on shared hosting is one
+# typo away from wiping the docroot), so anything a release drops has to be listed here
+# or it stays on the server forever — serving old routes, old assets, or old PHP.
+#
+# Format: one server path per line, relative to public_html/.
+#   path/to/file.php     -> rm -f
+#   tests/               -> rm -r -f   (only tests, docs, .git and .github may be folders)
+# Lines starting with # and blank lines are ignored. Missing files are not an error,
+# so entries are safe to keep for a few releases and then tidy up.
+#
+# Keep entries here for at least one release after the code stops shipping them,
+# so a server that skipped a deploy still gets them cleaned up.
+
+# Dev-only directories that must never live on the server (harmless if absent).
+tests/
+docs/

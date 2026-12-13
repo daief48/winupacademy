@@ -1,0 +1,100 @@
+# =====================================================================
+# WinUp Academy (Laravel) — ROOT .htaccess for cPanel shared hosting
+#
+# How it works:
+#   Upload the whole project AS IS into public_html/ — app/, bootstrap/,
+#   config/, vendor/, public/ ... nothing has to be restructured.
+#   This file forwards every request internally into public/, where
+#   Laravel's own public/.htaccess hands it to index.php.
+#
+# After the first upload:
+#   1. .env  -> APP_ENV=production, APP_DEBUG=false, APP_URL=https://yourdomain
+#   2. Make storage/ and bootstrap/cache/ writable (755, or 775 if needed)
+#   3. Run  php artisan storage:link  (cPanel Terminal), or just let the
+#      /storage fallback rule below serve uploaded files without a symlink
+# =====================================================================
+
+# Directory listing + MultiViews off.
+# (If the host does not allow this override and you get a 500, delete this line.)
+Options -MultiViews -Indexes
+
+# ---- Block direct URL reads of sensitive root-level FILES ----
+<FilesMatch "^(\.env.*|\.htaccess|\.git.*|\.editorconfig|\.phpunit\.result\.cache|artisan|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|vite\.config\.js)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # ---------------------------------------------------------------
+    # OPTIONAL: force HTTPS by uncommenting the two lines below.
+    # Only AFTER the SSL certificate is installed, or the site breaks.
+    # ---------------------------------------------------------------
+    # RewriteCond %{HTTPS} off
+    # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # ---------------------------------------------------------------
+    # 1) /storage/...  ->  storage/app/public/...
+    #    Serves uploaded files even when the public/storage symlink is
+    #    missing (shared hosting often cannot create it).
+    # ---------------------------------------------------------------
+    RewriteCond %{REQUEST_URI} !/storage/app/public/
+    RewriteRule ^storage/(.*)$ storage/app/public/$1 [L]
+
+    # ---------------------------------------------------------------
+    # 2) Block direct access to sensitive root FOLDERS and to root-level
+    #    .php scripts. Nothing inside public/ is blocked — the site runs
+    #    from there, and that is also why the deploy helper lives at
+    #    public/setup.php rather than in the project root.
+    # ---------------------------------------------------------------
+    RewriteCond %{REQUEST_URI} !/storage/app/public/
+    RewriteRule ^(app|bootstrap|config|database|docs|resources|routes|storage|tests|vendor|node_modules|deploy|\.git|\.github)(/.*)?$ - [F,L]
+    RewriteRule ^[^/]+\.php$ - [F,L]
+
+    # ---------------------------------------------------------------
+    # 3) Homepage (/)  ->  public/index.php
+    # ---------------------------------------------------------------
+    RewriteRule ^$ public/index.php [L]
+
+    # ---------------------------------------------------------------
+    # 4) Every other request -> public/
+    #    e.g. site.com/courses/1 -> public/.htaccess -> index.php
+    # ---------------------------------------------------------------
+    RewriteCond %{REQUEST_URI} !/public(/|$)
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# =====================================================================
+# PERFORMANCE: browser caching + gzip.
+# Vite writes content-hashed filenames into public/build, so these long
+# cache times are safe — a new build produces new filenames.
+# =====================================================================
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/webp "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/gif "access plus 1 month"
+    ExpiresByType image/svg+xml "access plus 1 month"
+    ExpiresByType image/x-icon "access plus 1 year"
+    ExpiresByType font/ttf "access plus 1 year"
+    ExpiresByType font/otf "access plus 1 year"
+    ExpiresByType font/woff "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType application/font-woff2 "access plus 1 year"
+    ExpiresByType text/css "access plus 7 days"
+    ExpiresByType application/javascript "access plus 7 days"
+</IfModule>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml
+    AddOutputFilterByType DEFLATE application/javascript application/x-javascript application/json
+    AddOutputFilterByType DEFLATE image/svg+xml application/xml
+    AddOutputFilterByType DEFLATE font/ttf font/otf application/font-woff
+</IfModule>
