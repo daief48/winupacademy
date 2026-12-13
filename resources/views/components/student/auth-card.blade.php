@@ -11,7 +11,7 @@
     <aside class="on-dark bg-aurora relative hidden overflow-hidden text-white lg:flex lg:flex-col lg:justify-center lg:px-12 lg:pt-[7.5rem] lg:pb-16 xl:px-16" aria-label="Why {{ config('app.name') }}">
         <x-aurora :grid="true" :blobs="true" :noise="true" />
         <div class="relative max-w-md">
-            <img src="{{ asset('images/brand/logo.png') }}" alt="" class="h-10 w-auto rounded-xl bg-white px-3 py-1.5 shadow-pop" width="137" height="40">
+            <img src="{{ \App\Support\Brand::logo() }}" alt="" class="h-10 w-auto rounded-xl bg-white px-3 py-1.5 shadow-pop" width="137" height="40">
             <p class="mt-8 text-sm font-bold tracking-widest text-sky-glow uppercase">{{ config('app.name') }}</p>
             <p class="mt-3 text-4xl leading-tight font-extrabold text-white xl:text-5xl">Learn it. <span class="text-gradient-light">Practise it.</span> Pass it.</p>
             <ul class="mt-10 space-y-5" role="list">

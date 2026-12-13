@@ -90,7 +90,7 @@
                     </figcaption>
                 @else
                     <div class="glass-strong grid aspect-[6/7] w-full place-items-center rounded-[2rem] bg-gradient-to-br from-brand-600/40 to-navy-900/40" data-depth="30">
-                        <img src="{{ asset('images/brand/logo.png') }}" alt="{{ config('app.name') }}" class="h-12 w-auto brightness-0 invert">
+                        <img src="{{ \App\Support\Brand::logo() }}" alt="{{ config('app.name') }}" class="h-12 w-auto brightness-0 invert">
                     </div>
                 @endif
             </figure>

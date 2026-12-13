@@ -13,7 +13,7 @@
             <x-aurora :grid="true" :blobs="true" :noise="true" />
 
             <a href="{{ route('home') }}" class="relative inline-flex w-fit items-center gap-3" aria-label="{{ config('app.name') }} home">
-                <img src="{{ asset('images/brand/logo.png') }}" alt="{{ config('app.name') }}" class="h-9 w-auto rounded-xl bg-white px-3 py-1.5 shadow-pop" width="123" height="36">
+                <img src="{{ \App\Support\Brand::logo() }}" alt="{{ config('app.name') }}" class="h-9 w-auto rounded-xl bg-white px-3 py-1.5 shadow-pop" width="123" height="36">
             </a>
 
             <div class="relative max-w-md">
@@ -45,7 +45,7 @@
             <div class="w-full max-w-md">
                 {{-- Compact brand for mobile --}}
                 <div class="mb-10 flex justify-center lg:hidden">
-                    <img src="{{ asset('images/brand/logo.png') }}" alt="{{ config('app.name') }}" class="h-9 w-auto rounded-xl bg-white px-3 py-1.5 shadow-card ring-1 ring-line" width="123" height="36">
+                    <img src="{{ \App\Support\Brand::logo() }}" alt="{{ config('app.name') }}" class="h-9 w-auto rounded-xl bg-white px-3 py-1.5 shadow-card ring-1 ring-line" width="123" height="36">
                 </div>
 
                 <div class="mb-6">

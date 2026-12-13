@@ -52,7 +52,7 @@
     <aside class="fixed inset-y-0 left-0 z-50 flex w-64 -translate-x-full flex-col on-dark bg-gradient-to-b from-navy-900 via-navy-950 to-navy-950 text-slate-300 shadow-pop transition-transform lg:translate-x-0"
         x-bind:class="sidebar ? 'translate-x-0' : ''" aria-label="Admin">
         <div class="flex h-16 items-center justify-between px-5">
-            <a href="{{ route('admin.dashboard') }}" class="rounded-xl bg-white px-2.5 py-1.5"><img src="{{ asset('images/brand/logo.png') }}" alt="{{ config('app.name') }} admin" class="h-8 w-auto" width="109" height="32"></a>
+            <a href="{{ route('admin.dashboard') }}" class="rounded-xl bg-white px-2.5 py-1.5"><img src="{{ \App\Support\Brand::logo() }}" alt="{{ config('app.name') }} admin" class="h-8 w-auto" width="109" height="32"></a>
             <button type="button" class="grid size-11 place-items-center rounded-full hover:bg-white/10 lg:hidden" x-on:click="sidebar = false" aria-label="Close menu"><x-icon name="x" /></button>
         </div>
         <nav class="flex-1 space-y-5 overflow-y-auto px-3 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">

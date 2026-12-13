@@ -39,7 +39,7 @@
             <div class="glass pointer-events-auto relative !bg-white/90 flex w-full items-center justify-between gap-4 rounded-full py-2 pr-2 pl-5 transition-all duration-300"
                 x-bind:class="scrolled ? 'shadow-lift' : 'shadow-card'">
                 <a href="{{ route('home') }}" class="flex shrink-0 items-center rounded-lg" aria-label="{{ config('app.name') }} home">
-                    <img src="{{ asset('images/brand/logo.png') }}" alt="{{ config('app.name') }}" class="h-9 w-auto origin-left transition-transform duration-300" x-bind:class="scrolled ? 'scale-90' : ''" width="137" height="40">
+                    <img src="{{ \App\Support\Brand::logo() }}" alt="{{ config('app.name') }}" class="h-9 w-auto origin-left transition-transform duration-300" x-bind:class="scrolled ? 'scale-90' : ''" width="137" height="40">
                 </a>
 
                 <nav class="hidden items-center gap-0.5 lg:flex" aria-label="Main">
@@ -156,7 +156,7 @@
         @endif
         <div class="container-page grid gap-10 py-14 md:grid-cols-4">
             <div class="md:col-span-2">
-                <a href="{{ route('home') }}" class="inline-block rounded-xl bg-white px-3 py-2"><img src="{{ asset('images/brand/logo.png') }}" alt="{{ config('app.name') }}" class="h-9 w-auto" width="123" height="36" loading="lazy"></a>
+                <a href="{{ route('home') }}" class="inline-block rounded-xl bg-white px-3 py-2"><img src="{{ \App\Support\Brand::logo() }}" alt="{{ config('app.name') }}" class="h-9 w-auto" width="123" height="36" loading="lazy"></a>
                 <p class="mt-5 text-xl font-extrabold text-white">{{ \App\Models\Setting::get('site.tagline', 'Learn. Certify. Grow.') }}</p>
                 <p class="mt-2 max-w-md text-sm text-slate-300">{{ \App\Models\Setting::get('site.description', 'Competency-based training and assessment preparation, with practice quizzes you can take any time.') }}</p>
             </div>

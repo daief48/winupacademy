@@ -31,6 +31,8 @@ class SettingsSchema
             // Site settings page (context: settings)
             // ---------------------------------------------------------------
             'brand' => ['title' => 'Site and contact', 'context' => 'settings', 'fields' => [
+                ['key' => 'brand.logo', 'label' => 'Site logo', 'type' => 'image', 'dir' => 'brand', 'hint' => 'Shown in the header, footer and on the sign-in screens. A wide PNG or WebP on a transparent background works best. Up to 2 MB; SVG is not accepted.'],
+                ['key' => 'brand.favicon', 'label' => 'Favicon (browser-tab icon)', 'type' => 'image', 'dir' => 'brand', 'hint' => 'The small icon shown on the browser tab. A square PNG (for example 32×32 or 512×512) works best. Empty = the site logo.'],
                 $text('site.name', 'Site name'),
                 $text('site.tagline', 'Tagline'),
                 $text('site.description', 'Footer description', ['hint' => 'The short line under the tagline in the footer.']),

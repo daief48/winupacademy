@@ -27,7 +27,7 @@
     <aside class="fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col border-r border-line bg-white shadow-card transition-transform lg:translate-x-0"
         x-bind:class="sidebar ? 'translate-x-0' : ''" aria-label="Dashboard">
         <div class="flex h-16 items-center justify-between border-b border-line px-5">
-            <a href="{{ route('home') }}" class="rounded-lg"><img src="{{ asset('images/brand/logo.png') }}" alt="{{ config('app.name') }}" class="h-9 w-auto" width="123" height="36"></a>
+            <a href="{{ route('home') }}" class="rounded-lg"><img src="{{ \App\Support\Brand::logo() }}" alt="{{ config('app.name') }}" class="h-9 w-auto" width="123" height="36"></a>
             <button type="button" class="grid size-11 place-items-center rounded-full hover:bg-slate-100 lg:hidden" x-on:click="sidebar = false" aria-label="Close menu"><x-icon name="x" /></button>
         </div>
         <nav class="flex-1 space-y-1 overflow-y-auto p-4" aria-label="Dashboard menu">

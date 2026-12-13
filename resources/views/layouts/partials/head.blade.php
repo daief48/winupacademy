@@ -17,7 +17,8 @@
 @if ($seoKeywords !== '')<meta name="keywords" content="{{ $seoKeywords }}">@endif
 @if ($seoVerification !== '')<meta name="google-site-verification" content="{{ $seoVerification }}">@endif
 <title>@hasSection('title')@yield('title') | {{ config('app.name') }}@else{{ $seoDefaultTitle ?: config('app.name') }}@endif</title>
-<link rel="icon" type="image/png" href="{{ asset('images/brand/logo.png') }}">
+@php $brandFavicon = \App\Support\Brand::favicon(); $brandFaviconType = \App\Support\Brand::faviconType(); @endphp
+<link rel="icon" href="{{ $brandFavicon }}"@if ($brandFaviconType) type="{{ $brandFaviconType }}"@endif>
 @vite(['resources/css/app.css', 'resources/js/app.js'])
 @include('public.partials.tracking')
 @stack('head')

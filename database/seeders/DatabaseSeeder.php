@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
             $this->call([
                 CourseSeeder::class,
                 QuizSeeder::class,
+                SampleCatalogSeeder::class,
                 CouponSeeder::class,
                 ContentSeeder::class,
                 DemoUserSeeder::class,
