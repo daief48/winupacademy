@@ -38,6 +38,21 @@ jobs:
           extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, pdo_mysql, bcmath, intl, gd, exif, iconv
           coverage: none
 
+      # Cache Composer's download folder so unchanged packages are not re-fetched.
+      # The path varies by runner, so ask Composer for it instead of hardcoding.
+      - name: Locate Composer cache
+        id: composer-cache
+        run: echo "dir=$(composer config --global cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      # Keyed on composer.lock: when it changes the key misses and the cache is rebuilt;
+      # restore-keys still seeds it from the last cache so only new packages download.
+      - name: Cache Composer downloads
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-${{ hashFiles('composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-
+
       - name: Install composer dependencies
         run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress
 
