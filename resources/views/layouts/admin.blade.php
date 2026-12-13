@@ -48,7 +48,7 @@
             <a href="{{ route('admin.dashboard') }}" class="rounded-xl bg-white px-2.5 py-1.5"><img src="{{ asset('images/brand/logo.png') }}" alt="{{ config('app.name') }} admin" class="h-8 w-auto" width="109" height="32"></a>
             <button type="button" class="grid size-11 place-items-center rounded-full hover:bg-white/10 lg:hidden" x-on:click="sidebar = false" aria-label="Close menu"><x-icon name="x" /></button>
         </div>
-        <nav class="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+        <nav class="flex-1 space-y-5 overflow-y-auto px-3 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             @foreach ($groups as $group => $items)
                 <div>
                     <p class="px-3 pb-1.5 text-[11px] font-bold tracking-widest text-sky-glow/90 uppercase">{{ $group }}</p>
