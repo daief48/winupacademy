@@ -52,6 +52,50 @@ class Order extends Model
         return $this->status === OrderStatus::Paid;
     }
 
+    /** A standalone-quiz purchase rather than a course purchase. */
+    public function isForQuiz(): bool
+    {
+        return $this->quiz_id !== null;
+    }
+
+    /** A quiz-bundle (package) purchase: unlocks several quizzes at once. */
+    public function isForBundle(): bool
+    {
+        return $this->quiz_bundle_id !== null;
+    }
+
+    /** A (no-login) course purchase. */
+    public function isForCourse(): bool
+    {
+        return $this->course_id !== null;
+    }
+
+    /** Buyer name for display: the account holder (quiz/bundle) or the guest buyer (course). */
+    public function buyerName(): ?string
+    {
+        return $this->user?->name ?? $this->buyer_name;
+    }
+
+    public function buyerPhone(): ?string
+    {
+        return $this->user?->phone ?? $this->buyer_phone;
+    }
+
+    public function buyerEmail(): ?string
+    {
+        return $this->user?->email ?? $this->buyer_email;
+    }
+
+    /** What the order bought, for display: the quiz, bundle or course title. */
+    public function itemTitle(): ?string
+    {
+        return match (true) {
+            $this->isForBundle() => $this->bundle?->title,
+            $this->isForQuiz() => $this->quiz?->title,
+            default => $this->course?->title,
+        };
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -60,6 +104,16 @@ class Order extends Model
     public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class);
+    }
+
+    public function quiz(): BelongsTo
+    {
+        return $this->belongsTo(Quiz::class);
+    }
+
+    public function bundle(): BelongsTo
+    {
+        return $this->belongsTo(QuizBundle::class, 'quiz_bundle_id');
     }
 
     public function coupon(): BelongsTo

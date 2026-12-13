@@ -14,8 +14,8 @@
             <div class="grid gap-5 md:grid-cols-2">
                 <x-input name="title" label="Title" :value="$quiz->title" required maxlength="190" />
                 <x-input name="slug" label="URL slug" :value="$quiz->slug" hint="Leave empty to generate from the title." />
-                <x-select name="course_id" label="Course" :options="$courses" :value="$quiz->course_id" placeholder="Choose a course" required />
-                <x-select name="module_id" label="Module (optional)" :options="$modules" :value="$quiz->module_id" placeholder="No module" hint="Must belong to the chosen course." />
+                <x-select name="course_id" label="Course (optional)" :options="$courses" :value="$quiz->course_id" placeholder="No course — standalone quiz" hint="Leave empty for a standalone quiz." />
+                <x-select name="module_id" label="Module (optional)" :options="$modules" :value="$quiz->module_id" placeholder="No module" hint="Only for a course quiz; must belong to the chosen course." />
                 <div class="md:col-span-2"><x-textarea name="description" label="Description" :value="$quiz->description" rows="3" /></div>
             </div>
         </x-card>
@@ -23,8 +23,9 @@
         <x-card title="Type and access">
             <div class="grid gap-5 md:grid-cols-3">
                 <x-select name="type" label="Type" :options="['practice' => 'Practice', 'mock' => 'Mock test']" :value="$quiz->type" required />
-                <x-select name="access" label="Access" :options="['free' => 'Free (anyone, with attempt limits)', 'premium' => 'Premium (enrolled students)']" :value="$quiz->access" required />
+                <x-select name="access" label="Access" :options="['free' => 'Free (name + phone gate, no login)', 'premium' => 'Premium (paid — buyers only)']" :value="$quiz->access" required />
                 <x-input name="duration_minutes" label="Time limit (minutes)" type="number" min="1" max="600" :value="$quiz->duration_minutes" hint="Empty = untimed." />
+                <x-input name="price" label="Price (৳)" type="number" step="0.01" min="0" :value="$quiz->price" hint="Required for Premium; ignored for Free." />
             </div>
         </x-card>
 

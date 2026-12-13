@@ -14,11 +14,11 @@
         <x-empty-state title="No attempts found" icon="clock" />
     @else
         <x-admin.table>
-            <x-slot:head><th>Quiz</th><th>Student</th><th>Started</th><th>Score</th><th>Result</th><th>Status</th><th></th></x-slot:head>
+            <x-slot:head><th>Quiz</th><th>Taker</th><th>Started</th><th>Score</th><th>Result</th><th>Status</th><th></th></x-slot:head>
             @foreach ($attempts as $a)
                 <tr>
                     <td class="font-medium text-navy-900">{{ $a->quiz?->title }}</td>
-                    <td>{{ $a->user?->name ?? 'Guest' }}<p class="text-xs text-slate-500">{{ $a->user?->email }}</p></td>
+                    <td>{{ $a->user?->name ?? $a->guest_name ?? 'Guest' }}<p class="text-xs text-slate-500">{{ $a->user?->email ?? $a->guest_phone }}</p></td>
                     <td class="whitespace-nowrap text-slate-600">{{ $a->started_at?->format('d M Y H:i') }}</td>
                     <td>@if ($a->percentage !== null){{ $a->score }} / {{ $a->max_score }} ({{ $a->percentage }}%)@else - @endif</td>
                     <td>@if ($a->passed === null)-@else<x-badge :variant="$a->passed ? 'success' : 'danger'">{{ $a->passed ? 'Passed' : 'Failed' }}</x-badge>@endif</td>

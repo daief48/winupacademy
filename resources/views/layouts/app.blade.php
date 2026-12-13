@@ -19,7 +19,8 @@
     $nav = [
         ['Home', 'home', 'home'],
         ['Courses', 'courses.index', 'courses.*'],
-        ['Free Quizzes', 'quizzes.index', 'quizzes.*'],
+        ['Quizzes', 'quizzes.index', 'quizzes.*'],
+        ['Track Order', 'courses.tracking', 'courses.tracking*'],
         ['About', 'about', 'about'],
         ['FAQ', 'faq', 'faq'],
         ['Contact', 'contact', 'contact'],
@@ -67,7 +68,7 @@
                                 <div class="my-1 h-px bg-line"></div>
                                 @unless ($isAdminUser)
                                     <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-brand-50 hover:text-brand-700">
-                                        <x-icon name="home" class="size-4" /> My dashboard
+                                        <x-icon name="home" class="size-4" /> My quizzes
                                     </a>
                                 @endunless
                                 <form method="POST" action="{{ route('logout') }}">@csrf
@@ -79,7 +80,7 @@
                         </div>
                     @else
                         <x-button :href="route('login')" variant="ghost" size="sm">Log in</x-button>
-                        <x-button :href="route('register')" size="sm">Get started</x-button>
+                        <x-button :href="route('quizzes.index')" size="sm">Browse quizzes</x-button>
                     @endauth
                 </div>
 
@@ -106,13 +107,13 @@
                                     </div>
                                 </div>
                                 @unless ($isAdminUser)
-                                    <x-button :href="route('dashboard')" variant="secondary" class="w-full justify-center">My dashboard</x-button>
+                                    <x-button :href="route('dashboard')" variant="secondary" class="w-full justify-center">My quizzes</x-button>
                                 @endunless
                                 <form method="POST" action="{{ route('logout') }}">@csrf<x-button type="submit" variant="outline" class="w-full justify-center">Log out</x-button></form>
                             @else
                                 <div class="flex flex-wrap gap-2">
                                     <x-button :href="route('login')" variant="outline" class="flex-1 justify-center">Log in</x-button>
-                                    <x-button :href="route('register')" class="flex-1 justify-center">Get started</x-button>
+                                    <x-button :href="route('quizzes.index')" class="flex-1 justify-center">Browse quizzes</x-button>
                                 </div>
                             @endauth
                         </div>
@@ -143,10 +144,8 @@
                         <div class="flex flex-wrap gap-3">
                             @auth
                                 @unless ($isAdminUser)
-                                    <x-button :href="route('dashboard')" variant="amber" size="lg">My dashboard <x-icon name="arrow-right" class="size-5" /></x-button>
+                                    <x-button :href="route('dashboard')" variant="amber" size="lg">My quizzes <x-icon name="arrow-right" class="size-5" /></x-button>
                                 @endunless
-                            @else
-                                <x-button :href="route('register')" variant="amber" size="lg">Create free account <x-icon name="arrow-right" class="size-5" /></x-button>
                             @endauth
                             <x-button :href="route('quizzes.index')" variant="glass" size="lg">Try a free quiz</x-button>
                         </div>

@@ -14,6 +14,7 @@
         'Learning' => [
             ['Courses', 'admin.courses.index', 'admin.courses.*,admin.modules.*', 'book'],
             ['Quizzes', 'admin.quizzes.index', 'admin.quizzes.*,admin.questions.*', 'clipboard'],
+            ['Packages', 'admin.bundles.index', 'admin.bundles.*', 'tag'],
             ['Attempts', 'admin.attempts.index', 'admin.attempts.*', 'clock'],
             ['Analytics', 'admin.analytics', 'admin.analytics', 'chart'],
         ],
@@ -100,7 +101,7 @@
             <p class="truncate font-semibold text-white">{{ $user->name }}</p>
             <div class="mt-2 flex gap-2">
                 <a href="{{ route('home') }}" class="flex-1 rounded-full bg-white/10 px-3 py-2 text-center transition hover:bg-white/20">View site</a>
-                <form method="POST" action="{{ route('logout') }}" class="flex-1">@csrf
+                <form method="POST" action="{{ route('admin.logout') }}" class="flex-1">@csrf
                     <button type="submit" class="w-full rounded-full bg-white/10 px-3 py-2 transition hover:bg-white/20">Log out</button>
                 </form>
             </div>

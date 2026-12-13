@@ -27,7 +27,7 @@
                 <tr>
                     <td>{{ $p->id }}</td>
                     <td><a href="{{ route('admin.orders.show', $p->order_id) }}" class="font-medium text-brand-700 hover:underline">{{ $p->order?->order_number }}</a></td>
-                    <td>{{ $p->order?->user?->name }}<p class="text-xs text-slate-500">{{ $p->order?->course?->title }}</p></td>
+                    <td>{{ $p->order?->buyerName() ?: '-' }}<p class="text-xs text-slate-500">{{ $p->order?->itemTitle() }}</p></td>
                     <td>{{ $p->gateway->label() }}</td>
                     <td class="whitespace-nowrap">{{ \App\Support\Money::format($p->amount) }}</td>
                     <td class="font-mono text-xs">{{ $p->transaction_id ?? '-' }}</td>

@@ -8,6 +8,7 @@ use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Lesson;
 use App\Models\Quiz;
+use App\Models\QuizAccess;
 use App\Models\QuizAttempt;
 use App\Models\Setting;
 use App\Models\User;
@@ -52,17 +53,55 @@ class AccessService
             || Enrollment::query()->where('user_id', $user->id)->where('status', EnrollmentStatus::Active)->exists();
     }
 
-    /** Free quizzes are open to everyone; premium quizzes need premium on the quiz's course. */
+    /**
+     * Entitlement to one quiz. Admins always; otherwise an active quiz_access row (bought a paid
+     * quiz), or — for a quiz that still belongs to a course — that course's enrollment (legacy).
+     */
+    public function hasQuizAccess(?User $user, Quiz $quiz): bool
+    {
+        if (! $user || ! $user->is_active) {
+            return false;
+        }
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        $entitled = QuizAccess::query()
+            ->where('user_id', $user->id)
+            ->where('quiz_id', $quiz->id)
+            ->where('status', 'active')
+            ->exists();
+
+        if ($entitled) {
+            return true;
+        }
+
+        return $quiz->course_id !== null && $this->hasPremium($user, $quiz->course);
+    }
+
+    /** Premium quiz features (on-screen detailed review, topic breakdown) for a single quiz. */
+    public function canUseQuizPremiumFeatures(?User $user, Quiz $quiz): bool
+    {
+        return $this->hasQuizAccess($user, $quiz);
+    }
+
+    /** Published, and — when still attached to a course — the course is published too. */
+    public function quizIsLive(Quiz $quiz): bool
+    {
+        return $quiz->is_published && ($quiz->course_id === null || $quiz->course?->is_published);
+    }
+
+    /** Free quizzes are open to everyone; paid quizzes need an entitlement (purchase or admin). */
     public function canViewQuiz(?User $user, Quiz $quiz): bool
     {
         if ($user?->isAdmin()) {
             return true;
         }
-        if (! $quiz->is_published || ! $quiz->course?->is_published) {
+        if (! $this->quizIsLive($quiz)) {
             return false;
         }
 
-        return $quiz->isFree() || $this->hasPremium($user, $quiz->course);
+        return $quiz->isFree() || $this->hasQuizAccess($user, $quiz);
     }
 
     /** Preview lessons are public; everything else needs premium on the lesson's course. */
@@ -101,10 +140,10 @@ class AccessService
             return AttemptDecision::deny('inactive', 'Your account is disabled.');
         }
         if (! $this->canViewQuiz($user, $quiz)) {
-            $reason = ($quiz->is_published && $quiz->course?->is_published) ? 'locked' : 'unavailable';
+            $reason = $this->quizIsLive($quiz) ? 'locked' : 'unavailable';
 
             return AttemptDecision::deny($reason, $reason === 'locked'
-                ? 'This quiz is part of the premium course.'
+                ? 'This is a paid quiz — please purchase it to start.'
                 : 'This quiz is not available.');
         }
 
@@ -132,7 +171,7 @@ class AccessService
         if ($limit !== null && $used >= $limit) {
             return AttemptDecision::deny('limit_reached', $user
                 ? 'You have used all your attempts for this quiz.'
-                : 'You have used your free attempts. Create an account to save progress and continue.');
+                : 'You have used all the attempts available for this quiz.');
         }
 
         if (! $user) {
@@ -142,7 +181,7 @@ class AccessService
             $max = $this->settingInt('quiz.guest_quiz_limit', self::DEFAULT_GUEST_QUIZ_LIMIT);
 
             if ($tried->count() >= $max && ! $tried->contains($quiz->id)) {
-                return AttemptDecision::deny('guest_quiz_limit', 'You have tried the free quizzes available without an account. Please register to continue.');
+                return AttemptDecision::deny('guest_quiz_limit', 'You have reached the number of free quizzes you can take right now. Please check back later.');
             }
         }
 
@@ -152,6 +191,14 @@ class AccessService
     /** Max attempts for this person on this quiz, or null for unlimited. */
     public function attemptLimit(?User $user, Quiz $quiz): ?int
     {
+        // Admins preview freely, and a buyer of a paid quiz may retake it as many times as they want.
+        if ($user?->isAdmin()) {
+            return null;
+        }
+        if ($user && $quiz->isPaid() && $this->hasQuizAccess($user, $quiz)) {
+            return null;
+        }
+
         $limits = [];
         if ($quiz->max_attempts !== null) {
             $limits[] = $quiz->max_attempts;
@@ -159,7 +206,7 @@ class AccessService
 
         if (! $user) {
             $limits[] = $this->settingInt('quiz.guest_attempts_per_quiz', self::DEFAULT_GUEST_ATTEMPTS_PER_QUIZ);
-        } elseif (! $this->hasPremium($user, $quiz->course)) {
+        } elseif (! $this->hasQuizAccess($user, $quiz)) {
             $limits[] = $this->settingInt('quiz.free_user_attempts_per_quiz', self::DEFAULT_FREE_USER_ATTEMPTS_PER_QUIZ);
         }
 

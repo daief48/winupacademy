@@ -22,6 +22,7 @@ class CourseSeeder extends Seeder
             'title' => 'CBT&A Level 4',
             'subtitle' => 'Competency-Based Training & Assessment',
             'description' => 'CBT&A Level 4 (Competency-Based Training & Assessment) prepares trainers and assessors to plan and deliver competency-based training and to assess learners against competency standards, in line with NSDA and national TVET standards.',
+            'duration_label' => '2 months', // DEMO: editable in admin
             'price' => 5000,          // DEMO: editable in admin
             'discount_price' => 2500, // DEMO: matches the "50% off for first 100 students" offer
             'discount_ends_at' => null,

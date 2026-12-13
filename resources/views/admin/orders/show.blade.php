@@ -9,8 +9,12 @@
             <dl class="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2 [&_dt]:text-xs [&_dt]:font-semibold [&_dt]:tracking-wide [&_dt]:uppercase [&_dt]:text-slate-600">
                 <div><dt class="text-slate-500">Status</dt><dd><x-admin.status :value="$order->status" /></dd></div>
                 <div><dt class="text-slate-500">Placed</dt><dd>{{ $order->created_at->format('d M Y H:i') }}</dd></div>
-                <div><dt class="text-slate-500">Student</dt><dd><a class="font-medium text-brand-700 hover:underline" href="{{ route('admin.users.show', $order->user_id) }}">{{ $order->user?->name }}</a> ({{ $order->user?->email }})</dd></div>
-                <div><dt class="text-slate-500">Course</dt><dd>{{ $order->course?->title }}</dd></div>
+                @if ($order->user_id)
+                    <div><dt class="text-slate-500">Student</dt><dd><a class="font-medium text-brand-700 hover:underline" href="{{ route('admin.users.show', $order->user_id) }}">{{ $order->user?->name }}</a> ({{ $order->user?->email }})</dd></div>
+                @else
+                    <div><dt class="text-slate-500">Buyer</dt><dd>{{ $order->buyerName() ?: '-' }}<br><span class="text-slate-600">{{ $order->buyerPhone() ?: '-' }}@if ($order->buyerEmail()) · {{ $order->buyerEmail() }}@endif</span></dd></div>
+                @endif
+                <div><dt class="text-slate-500">{{ $order->isForBundle() ? 'Package' : ($order->isForQuiz() ? 'Quiz' : 'Course') }}</dt><dd>{{ $order->itemTitle() }}@if ($order->isForCourse() && $order->course?->duration_label) <span class="text-slate-500">({{ $order->course->duration_label }})</span>@endif</dd></div>
                 <div><dt class="text-slate-500">Subtotal</dt><dd>{{ \App\Support\Money::format($order->subtotal) }}</dd></div>
                 <div><dt class="text-slate-500">Discount</dt><dd>{{ \App\Support\Money::format($order->discount) }}@if ($order->coupon_code) ({{ $order->coupon_code }})@endif</dd></div>
                 <div><dt class="text-slate-500">Total</dt><dd class="font-bold text-navy-900">{{ \App\Support\Money::format($order->total) }} {{ $order->currency }}</dd></div>

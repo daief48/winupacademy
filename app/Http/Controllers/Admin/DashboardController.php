@@ -29,7 +29,7 @@ class DashboardController extends AdminController
             return ['label' => $d->format('d M'), 'value' => $sum / 100, 'display' => Money::format(Money::fromPaisa($sum))];
         });
 
-        $pendingManual = Payment::with(['order.user:id,name', 'order.course:id,title'])
+        $pendingManual = Payment::with(['order.user:id,name', 'order.course:id,title', 'order.quiz:id,title', 'order.bundle:id,title'])
             ->whereIn('status', ['review', 'pending'])->whereIn('gateway', ['manual_bkash', 'manual_nagad'])->oldest('id')->limit(5)->get();
 
         $activity = ActivityLogger::available()
@@ -52,7 +52,7 @@ class DashboardController extends AdminController
             ],
             'chart' => $chart,
             'pendingManual' => $pendingManual,
-            'recentOrders' => Order::with(['user:id,name', 'course:id,title'])->latest('id')->limit(6)->get(),
+            'recentOrders' => Order::with(['user:id,name', 'course:id,title', 'quiz:id,title', 'bundle:id,title'])->latest('id')->limit(6)->get(),
             'recentUsers' => User::latest('id')->limit(6)->get(['id', 'name', 'email', 'role', 'created_at']),
             'activity' => $activity,
         ]);

@@ -159,7 +159,7 @@ class PaymentProcessor
     {
         try {
             $order->loadMissing('user', 'course');
-            $order->user->notify(new OrderPaid($order));
+            $order->user?->notify(new OrderPaid($order)); // no-login course orders have no user to email
         } catch (\Throwable $e) {
             Log::warning('Order confirmation email failed', ['order' => $order->order_number, 'error' => $e->getMessage()]);
         }

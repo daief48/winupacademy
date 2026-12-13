@@ -87,8 +87,9 @@ class QuizController extends AdminController
     private function validated(Request $request, ?Quiz $quiz): array
     {
         $data = $request->validate([
-            'course_id' => ['required', 'integer', 'exists:courses,id'],
+            'course_id' => ['nullable', 'integer', 'exists:courses,id'],
             'module_id' => ['nullable', 'integer', 'exists:modules,id'],
+            'price' => [Rule::requiredIf($request->input('access') === QuizAccess::Premium->value), 'nullable', 'numeric', 'min:0', 'max:1000000'],
             'title' => ['required', 'string', 'max:190'],
             'slug' => ['nullable', 'string', 'max:190', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::unique('quizzes', 'slug')->ignore($quiz?->id)],
             'description' => ['nullable', 'string', 'max:5000'],
@@ -102,7 +103,9 @@ class QuizController extends AdminController
             'sort' => ['nullable', 'integer', 'min:0', 'max:100000'],
         ]);
 
-        if (! empty($data['module_id']) && ! Module::whereKey($data['module_id'])->where('course_id', $data['course_id'])->exists()) {
+        if (empty($data['course_id'])) {
+            $data['module_id'] = null; // a standalone quiz belongs to no course, so it has no module
+        } elseif (! empty($data['module_id']) && ! Module::whereKey($data['module_id'])->where('course_id', $data['course_id'])->exists()) {
             throw ValidationException::withMessages(['module_id' => 'The module must belong to the selected course.']);
         }
 
@@ -119,8 +122,9 @@ class QuizController extends AdminController
         }
 
         return [
-            'course_id' => $data['course_id'],
+            'course_id' => $data['course_id'] ?? null,
             'module_id' => $data['module_id'] ?? null,
+            'price' => ($data['access'] === QuizAccess::Premium->value) ? ($data['price'] ?? null) : null,
             'title' => $data['title'],
             'slug' => $slug,
             'description' => $data['description'] ?? null,

@@ -20,7 +20,7 @@
                 <div><dt class="text-slate-500">Verified</dt><dd>{{ $payment->verified_at?->format('d M Y H:i') ?? '-' }}@if ($payment->verifier) by {{ $payment->verifier->name }}@endif</dd></div>
                 <div><dt class="text-slate-500">Reason / note</dt><dd>{{ $payment->failure_reason ?? '-' }}</dd></div>
                 <div><dt class="text-slate-500">Order</dt><dd><a class="font-medium text-brand-700 hover:underline" href="{{ route('admin.orders.show', $order) }}">{{ $order->order_number }}</a> <x-admin.status :value="$order->status" /></dd></div>
-                <div><dt class="text-slate-500">Student / course</dt><dd>{{ $order->user?->name }} ({{ $order->user?->email }})<br>{{ $order->course?->title }}</dd></div>
+                <div><dt class="text-slate-500">Customer / {{ $order->isForBundle() ? 'package' : ($order->isForQuiz() ? 'quiz' : 'course') }}</dt><dd>{{ $order->buyerName() ?: '-' }} ({{ $order->buyerEmail() ?: $order->buyerPhone() ?: '-' }})<br>{{ $order->itemTitle() }}</dd></div>
             </dl>
             @if (\App\Support\Money::toPaisa($payment->amount) < \App\Support\Money::toPaisa($order->total))
                 <x-alert type="warning" class="mt-4">The amount is lower than the order total. Approving will fail; reject it or ask the student to pay the difference.</x-alert>

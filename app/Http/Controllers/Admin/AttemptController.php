@@ -30,7 +30,7 @@ class AttemptController extends AdminController
         $rows = (function () use ($query) {
             foreach ($query->lazyById(500) as $a) {
                 yield [
-                    $a->uuid, $a->quiz?->title, $a->user?->name ?? 'Guest', $a->user?->email, $a->status->value,
+                    $a->uuid, $a->quiz?->title, $a->user?->name ?? $a->guest_name ?? 'Guest', $a->user?->email ?? $a->guest_email, $a->guest_phone, $a->status->value,
                     $a->started_at?->toDateTimeString(), $a->submitted_at?->toDateTimeString(),
                     $a->score, $a->max_score, $a->percentage, $a->correct_count, $a->wrong_count, $a->skipped_count,
                     $a->passed === null ? '' : ($a->passed ? 'yes' : 'no'),
@@ -41,7 +41,7 @@ class AttemptController extends AdminController
         $this->log('attempts.exported', null, 'Exported quiz attempts to CSV');
 
         return CsvExport::download('attempts-'.now()->format('Ymd-His').'.csv', [
-            'attempt', 'quiz', 'student', 'email', 'status', 'started_at', 'submitted_at', 'score', 'max_score', 'percentage', 'correct', 'wrong', 'skipped', 'passed',
+            'attempt', 'quiz', 'taker', 'email', 'phone', 'status', 'started_at', 'submitted_at', 'score', 'max_score', 'percentage', 'correct', 'wrong', 'skipped', 'passed',
         ], $rows);
     }
 

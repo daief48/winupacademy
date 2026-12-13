@@ -16,7 +16,7 @@ class Quiz extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'course_id', 'module_id', 'slug', 'title', 'description', 'type', 'access', 'duration_minutes',
+        'course_id', 'module_id', 'slug', 'title', 'description', 'type', 'access', 'price', 'duration_minutes',
         'pass_mark', 'negative_mark', 'randomize_questions', 'randomize_options', 'max_attempts',
         'question_limit', 'leaderboard_enabled', 'is_published', 'sort',
     ];
@@ -26,6 +26,7 @@ class Quiz extends Model
         return [
             'type' => QuizType::class,
             'access' => QuizAccess::class,
+            'price' => 'decimal:2',
             'duration_minutes' => 'integer',
             'pass_mark' => 'decimal:2',
             'negative_mark' => 'decimal:2',
@@ -38,15 +39,24 @@ class Quiz extends Model
         ];
     }
 
-    /** Quiz and its course are both published. */
+    /** Published, and — if it still belongs to a course — the course is published too. Standalone quizzes publish on their own. */
     public function scopePublished(Builder $query): void
     {
-        $query->where('is_published', true)->whereHas('course', fn (Builder $q) => $q->where('is_published', true));
+        $query->where('is_published', true)
+            ->where(function (Builder $q) {
+                $q->whereNull('course_id')
+                    ->orWhereHas('course', fn (Builder $c) => $c->where('is_published', true));
+            });
     }
 
     public function isFree(): bool
     {
         return $this->access === QuizAccess::Free;
+    }
+
+    public function isPaid(): bool
+    {
+        return $this->access === QuizAccess::Premium;
     }
 
     public function course(): BelongsTo
@@ -72,5 +82,10 @@ class Quiz extends Model
     public function attempts(): HasMany
     {
         return $this->hasMany(QuizAttempt::class);
+    }
+
+    public function accessGrants(): HasMany
+    {
+        return $this->hasMany(QuizAccess::class);
     }
 }

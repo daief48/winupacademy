@@ -25,7 +25,7 @@ class CheckoutController extends Controller
         abort_unless($course->is_published, 404);
 
         if ($this->checkout->hasActiveEnrollment($request->user(), $course)) {
-            return redirect()->route('dashboard.course', $course)->with('info', 'You already have premium access to this course.');
+            return redirect()->route('courses.show', $course)->with('info', 'You already have premium access to this course.');
         }
 
         $quote = $this->quote($request, $course);
@@ -71,7 +71,7 @@ class CheckoutController extends Controller
         $user = $request->user();
 
         if ($this->checkout->hasActiveEnrollment($user, $course)) {
-            return redirect()->route('dashboard.course', $course)->with('info', 'You already have premium access to this course.');
+            return redirect()->route('courses.show', $course)->with('info', 'You already have premium access to this course.');
         }
 
         // Amounts are always recomputed here; nothing price-related is read from the request.

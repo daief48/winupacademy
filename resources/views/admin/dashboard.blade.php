@@ -28,7 +28,7 @@
                     <li class="flex items-center justify-between gap-3 px-5 py-3 text-sm">
                         <div class="min-w-0">
                             <p class="truncate font-medium text-navy-900">{{ $p->order->user->name }}</p>
-                            <p class="truncate text-slate-500">{{ $p->order->course->title }} &middot; {{ $p->transaction_id }}</p>
+                            <p class="truncate text-slate-500">{{ $p->order?->itemTitle() }} &middot; {{ $p->transaction_id }}</p>
                         </div>
                         <a href="{{ route('admin.payments.show', $p) }}" class="shrink-0 font-semibold text-brand-700 hover:underline">Review</a>
                     </li>

@@ -40,9 +40,9 @@
                 <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center" data-reveal>
                     @if ($course)
                         @if ($owns)
-                            <x-button :href="route('dashboard.course', $course)" variant="amber" size="xl">Go to course <x-icon name="arrow-right" class="size-5" /></x-button>
+                            <x-button :href="route('courses.show', $course)" variant="amber" size="xl">Go to course <x-icon name="arrow-right" class="size-5" /></x-button>
                         @else
-                            <x-button :href="route('checkout.show', $course)" variant="amber" size="xl">{{ $S('hero.cta_text') ?: 'Enroll Now' }} <x-icon name="arrow-right" class="size-5" /></x-button>
+                            <x-button :href="route('courses.enroll', $course)" variant="amber" size="xl">{{ $S('hero.cta_text') ?: 'Enroll Now' }} <x-icon name="arrow-right" class="size-5" /></x-button>
                         @endif
                     @endif
                     <x-button :href="route('quizzes.index')" variant="glass" size="xl"><span data-preview-key="hero.cta_secondary">{{ $S('hero.cta_secondary') ?: 'Try Free Quiz' }}</span></x-button>

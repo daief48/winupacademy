@@ -13,7 +13,7 @@
 
         <div>
             <h1 class="flex items-center gap-3 text-2xl font-extrabold text-navy-900 sm:text-3xl"><span class="size-3 rounded-full {{ $dot }}" aria-hidden="true"></span> Pay with {{ $brand }} (Send Money)</h1>
-            <p class="mt-1 text-slate-600">{{ $order->course->title }} &middot; Order {{ $order->order_number }}</p>
+            <p class="mt-1 text-slate-600">{{ $order->course?->title }} &middot; Order {{ $order->order_number }}</p>
         </div>
 
         <section class="rounded-3xl border border-line bg-white p-5 shadow-card sm:p-6" aria-labelledby="how-h">

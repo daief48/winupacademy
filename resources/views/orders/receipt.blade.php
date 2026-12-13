@@ -55,7 +55,7 @@
             <tr><th scope="row">Order number</th><td>{{ $order->order_number }}</td></tr>
             <tr><th scope="row">Date</th><td>{{ ($order->paid_at ?? $order->created_at)->format('d M Y, h:i A') }}</td></tr>
             <tr><th scope="row">Billed to</th><td>{{ $order->user->name }}<br><span class="muted">{{ $order->user->email }}</span></td></tr>
-            <tr><th scope="row">Course</th><td>{{ $order->course->title }}</td></tr>
+            <tr><th scope="row">Course</th><td>{{ $order->course?->title }}</td></tr>
             <tr><th scope="row">Payment method</th><td>{{ $payment?->gateway->label() ?? '-' }}</td></tr>
             @if ($payment?->transaction_id)
                 <tr><th scope="row">Transaction ID</th><td>{{ $payment->transaction_id }}</td></tr>

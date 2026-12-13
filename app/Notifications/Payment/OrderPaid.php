@@ -19,13 +19,22 @@ class OrderPaid extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage)
-            ->subject('Your enrolment is confirmed ('.$this->order->order_number.')')
+        $title = $this->order->itemTitle() ?? 'your order';
+
+        $mail = (new MailMessage)
+            ->subject('Your purchase is confirmed ('.$this->order->order_number.')')
             ->greeting('Hello '.$notifiable->name.',')
-            ->line('Thank you. We received your payment of '.Money::format($this->order->total).' for "'.$this->order->course->title.'".')
-            ->line('Order number: '.$this->order->order_number)
-            ->line('Your premium access is now active.')
-            ->action('View your receipt', route('orders.receipt', $this->order))
-            ->line('Keep this email for your records.');
+            ->line('Thank you. We received your payment of '.Money::format($this->order->total).' for "'.$title.'".')
+            ->line('Order number: '.$this->order->order_number);
+
+        if ($this->order->isForQuiz()) {
+            $mail->line('Your account is now active. Log in to take your quiz — as many times as you like.')
+                ->action('Log in', route('login'));
+        } else {
+            $mail->line('Your premium access is now active.')
+                ->action('View your receipt', route('orders.receipt', $this->order));
+        }
+
+        return $mail->line('Keep this email for your records.');
     }
 }

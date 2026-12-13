@@ -67,13 +67,16 @@
             @if (! $canView)
                 <x-card class="!rounded-3xl border-amber-300 bg-gradient-to-b from-gold-50 to-white">
                     <x-icon-tile name="lock" tone="amber" size="lg" />
-                    <h2 class="mt-4 text-lg font-bold">Premium quiz</h2>
-                    <p class="mt-1 text-sm text-slate-600">This mock test is included with <strong>{{ $quiz->course?->title }}</strong>. Enrol to unlock it with unlimited retakes, answer review and explanations.</p>
-                    @if ($quiz->course)
-                        <x-button :href="route('courses.show', $quiz->course)" variant="amber" size="lg" block class="mt-5">Unlock with the course</x-button>
+                    <h2 class="mt-4 text-lg font-bold">Paid quiz</h2>
+                    @if ($quiz->price)
+                        <p class="mt-2 text-2xl font-extrabold text-slate-900">{{ \App\Support\Money::format($quiz->price) }}</p>
+                    @endif
+                    <p class="mt-1 text-sm text-slate-600">Buy this quiz to take it, with unlimited retakes, answer review and explanations.</p>
+                    @if (Route::has('quizzes.buy'))
+                        <x-button :href="route('quizzes.buy', $quiz)" variant="amber" size="lg" block class="mt-5">Buy this quiz <x-icon name="arrow-right" class="size-4" /></x-button>
                     @endif
                     @guest
-                        <p class="mt-3 text-center text-sm text-slate-600">Already enrolled? <a class="font-semibold text-brand-700 hover:underline" href="{{ route('login') }}">Sign in</a></p>
+                        <p class="mt-3 text-center text-sm text-slate-600">Already bought and approved? <a class="font-semibold text-brand-700 hover:underline" href="{{ route('login') }}">Log in</a></p>
                     @endguest
                 </x-card>
             @else
@@ -93,21 +96,12 @@
                                 <x-button type="submit" size="lg" block x-bind:disabled="busy">{{ $past->isEmpty() ? 'Start quiz' : 'Retake quiz' }} <x-icon name="arrow-right" class="size-4" /></x-button>
                             </form>
                         @else
-                            <p class="mt-1 text-sm text-slate-600">Sign in or create a free account to take this quiz and keep your results.</p>
-                            <div class="mt-4 grid gap-2">
-                                <x-button :href="route('login')" size="lg" block>Log in to start</x-button>
-                                <x-button :href="route('register')" variant="outline" block>Create free account</x-button>
-                            </div>
+                            <p class="mt-1 text-sm text-slate-600">No account needed — just your name and phone number to begin.</p>
+                            <x-button :href="route('quizzes.start.form', $quiz)" size="lg" block class="mt-4">Start free quiz <x-icon name="arrow-right" class="size-4" /></x-button>
                         @endauth
                     @else
                         <h2 class="text-lg font-bold">Not available right now</h2>
                         <x-alert type="warning" class="mt-3">{{ $decision->message }}</x-alert>
-                        @guest
-                            <div class="mt-4 grid gap-2">
-                                <x-button :href="route('register')" block>Create free account</x-button>
-                                <x-button :href="route('login')" variant="outline" block>Sign in</x-button>
-                            </div>
-                        @endguest
                         @if ($past->isNotEmpty())
                             <x-button :href="route('attempts.result', $past->first())" variant="outline" block class="mt-3">View your last result</x-button>
                         @endif

@@ -21,6 +21,7 @@ use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\PricingController;
 use App\Http\Controllers\Admin\QuestionController;
 use App\Http\Controllers\Admin\QuestionImportController;
+use App\Http\Controllers\Admin\QuizBundleController;
 use App\Http\Controllers\Admin\QuizController;
 use App\Http\Controllers\Admin\RedirectController;
 use App\Http\Controllers\Admin\SettingController;
@@ -35,8 +36,9 @@ Route::middleware('guest')->prefix('admin')->name('admin.')->group(function () {
     Route::post('login', [AdminAuthController::class, 'store'])->middleware('throttle:login')->name('login.store');
 });
 
-Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth:admin', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::post('logout', [AdminAuthController::class, 'destroy'])->name('logout');
 
     // Pricing overview, audit log.
     Route::get('pricing', [PricingController::class, 'index'])->name('pricing.index');
@@ -56,6 +58,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('questions-import-template.csv', [QuestionImportController::class, 'template'])->name('questions.template');
     Route::patch('quizzes/{quiz}/questions/reorder', [QuestionController::class, 'reorder'])->name('quizzes.questions.reorder');
     Route::resource('quizzes', QuizController::class)->except('show');
+    Route::resource('bundles', QuizBundleController::class)->except('show');
     Route::resource('quizzes.questions', QuestionController::class)->shallow()->except('show');
 
     // Users and enrollments.

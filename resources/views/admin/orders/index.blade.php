@@ -21,8 +21,8 @@
             @foreach ($orders as $o)
                 <tr>
                     <td class="font-medium text-navy-900">{{ $o->order_number }}</td>
-                    <td>{{ $o->user?->name }}<p class="text-xs text-slate-500">{{ $o->user?->email }}</p></td>
-                    <td>{{ $o->course?->title }}</td>
+                    <td>{{ $o->buyerName() ?: '-' }}<p class="text-xs text-slate-500">{{ $o->buyerEmail() ?: $o->buyerPhone() }}</p></td>
+                    <td>{{ $o->itemTitle() }}</td>
                     <td class="whitespace-nowrap">{{ \App\Support\Money::format($o->total) }}@if ($o->coupon_code)<p class="text-xs text-slate-500">{{ $o->coupon_code }}</p>@endif</td>
                     <td>{{ $o->payments->first()?->gateway->label() ?? '-' }}</td>
                     <td><x-admin.status :value="$o->status" /></td>

@@ -17,7 +17,7 @@
         <x-badge variant="neutral">{{ $quiz->type->label() }}</x-badge>
     </div>
     <h3 class="mt-3 text-lg font-extrabold leading-snug text-navy-900">
-        <a href="{{ route('quizzes.show', $quiz) }}" class="after:absolute after:inset-0 relative focus-visible:outline-none">{{ $quiz->title }}</a>
+        <a href="{{ route('quizzes.show', $quiz) }}" class="after:absolute after:inset-0 focus-visible:outline-none">{{ $quiz->title }}</a>
     </h3>
     <p class="mt-1 text-xs font-semibold text-slate-600">{{ $quiz->course?->title }}</p>
     @if ($quiz->description)<p class="mt-2 line-clamp-2 text-sm text-slate-600">{{ $quiz->description }}</p>@endif
@@ -31,7 +31,7 @@
     <div class="mt-5 flex-1"></div>
     <div class="flex items-center justify-between gap-2 border-t border-line pt-4 text-sm font-bold {{ $locked ? 'text-slate-600' : 'text-brand-700' }}">
         @if ($locked)
-            <span class="inline-flex items-center gap-1.5"><x-icon name="lock" class="size-4" /> Unlock with the course</span>
+            <span class="inline-flex items-center gap-1.5"><x-icon name="lock" class="size-4" /> Buy to unlock{{ $quiz->price ? ' · '.\App\Support\Money::format($quiz->price) : '' }}</span>
         @else
             <span>{{ $quiz->isFree() ? 'Start free quiz' : 'Open quiz' }}</span>
         @endif

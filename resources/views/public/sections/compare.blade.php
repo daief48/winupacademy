@@ -47,7 +47,7 @@
             </table>
         </div>
         @if ($course && ! $owns)
-            <p class="mt-6 text-center"><x-button :href="route('checkout.show', $course)" variant="amber" size="lg">{{ $S('compare.cta_text') ?: 'Unlock Premium' }}</x-button></p>
+            <p class="mt-6 text-center"><x-button :href="route('courses.enroll', $course)" variant="amber" size="lg">{{ $S('compare.cta_text') ?: 'Unlock Premium' }}</x-button></p>
         @endif
     </div>
 </section>

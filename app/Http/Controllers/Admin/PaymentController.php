@@ -20,7 +20,7 @@ class PaymentController extends AdminController
     {
         $queue = $request->query('view') === 'queue';
 
-        $payments = Payment::query()->with(['order.user:id,name,email', 'order.course:id,title'])
+        $payments = Payment::query()->with(['order.user:id,name,email', 'order.course:id,title', 'order.quiz:id,title', 'order.bundle:id,title'])
             ->when($queue, fn ($q) => $q->where(fn ($w) => $w->where(fn ($m) => $m->whereIn('status', ['review', 'pending'])->whereIn('gateway', self::MANUAL))
                 ->orWhere('status', 'review')))
             ->when($request->string('q')->trim()->value(), function ($q, $term) {
@@ -42,7 +42,7 @@ class PaymentController extends AdminController
 
     public function show(Payment $payment)
     {
-        $payment->load(['order.user', 'order.course', 'order.payments', 'verifier:id,name']);
+        $payment->load(['order.user', 'order.course', 'order.quiz', 'order.bundle', 'order.payments', 'verifier:id,name']);
 
         return view('admin.payments.show', [
             'payment' => $payment,

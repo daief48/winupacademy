@@ -13,7 +13,7 @@ class Course extends Model
     use HasFactory;
 
     protected $fillable = [
-        'slug', 'title', 'subtitle', 'description', 'price', 'discount_price', 'discount_ends_at',
+        'slug', 'title', 'subtitle', 'description', 'duration_label', 'price', 'discount_price', 'discount_ends_at',
         'thumbnail', 'outcomes', 'benefits', 'is_published',
     ];
 

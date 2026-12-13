@@ -36,6 +36,12 @@ class LandingViewData
             ? Quiz::query()->published()->where('course_id', $course->id)->where('access', QuizAccess::Premium)->count()
             : 0;
 
+        // The landing "quizzes" teaser shows free AND paid quizzes (quiz/course are decoupled).
+        $homeQuizzes = Quiz::query()->published()
+            ->when($course, fn ($q) => $q->where('course_id', $course->id))
+            ->withCount(['activeQuestions as questions_count'])
+            ->orderBy('sort')->orderBy('id')->limit(6)->get();
+
         $discountActive = $course ? $this->pricing->isDiscountActive($course) : false;
 
         $faqs = Faq::visible()->get();
@@ -52,6 +58,7 @@ class LandingViewData
             'previewCount' => $lessons->where('is_preview', true)->count(),
             'totalMinutes' => (int) $lessons->sum('duration_minutes'),
             'freeQuizzes' => $quizzes,
+            'homeQuizzes' => $homeQuizzes,
             'premiumQuizCount' => $premiumQuizCount,
             'testimonials' => Testimonial::visible()->limit(6)->get(),
             'faqs' => $faqs,

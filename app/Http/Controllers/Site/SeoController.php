@@ -39,9 +39,9 @@ class SeoController extends Controller
             'Disallow: /orders',
             'Disallow: /payment',
             'Disallow: /attempts',
-            'Disallow: /profile',
+            'Disallow: /dashboard',
+            'Disallow: /quiz-orders',
             'Disallow: /login',
-            'Disallow: /register',
             '',
             'Sitemap: '.route('sitemap'),
         ]);

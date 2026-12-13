@@ -11,6 +11,7 @@ use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\QuizAccess;
 use App\Models\User;
 use App\Support\Money;
 use Illuminate\Support\Facades\DB;
@@ -36,11 +37,11 @@ class EnrollmentService
      *
      * @throws FulfilmentException
      */
-    public function fulfilOrder(Order $order, Payment $payment, ?User $verifiedBy = null): Enrollment
+    public function fulfilOrder(Order $order, Payment $payment, ?User $verifiedBy = null): void
     {
         $problem = null;
 
-        $enrollment = DB::transaction(function () use ($order, $payment, $verifiedBy, &$problem) {
+        DB::transaction(function () use ($order, $payment, $verifiedBy, &$problem) {
             $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
             $pay = Payment::query()->lockForUpdate()->findOrFail($payment->id);
 
@@ -52,7 +53,10 @@ class EnrollmentService
             }
 
             // Serialise all fulfilments for one buyer so the unique (user, course) row cannot race.
-            User::query()->lockForUpdate()->findOrFail($locked->user_id);
+            // A no-login course order has no user; there is nothing to lock or enrol for it.
+            if ($locked->user_id !== null) {
+                User::query()->lockForUpdate()->findOrFail($locked->user_id);
+            }
 
             if ($locked->isPaid()) {
                 if ($pay->status !== PaymentStatus::Success) {
@@ -62,8 +66,10 @@ class EnrollmentService
                     ])->save();
                 }
 
-                return Enrollment::query()->where('user_id', $locked->user_id)->where('course_id', $locked->course_id)->first()
-                    ?? $this->activate($locked);
+                // Do not revive access an admin may have revoked; just ensure it exists.
+                $this->grantForOrder($locked, allowReactivate: false);
+
+                return;
             }
 
             if (Money::toPaisa($pay->amount) < Money::toPaisa($locked->total) || $pay->currency !== $locked->currency) {
@@ -71,7 +77,7 @@ class EnrollmentService
                 $locked->forceFill(['status' => OrderStatus::Review])->save();
                 $problem = FulfilmentException::amountMismatch();
 
-                return null;
+                return;
             }
 
             // Coupon limits were only checked at quote time; re-check under a row lock so concurrent payments of
@@ -85,7 +91,7 @@ class EnrollmentService
                     $locked->forceFill(['status' => OrderStatus::Review])->save();
                     $problem = FulfilmentException::couponLimitReached();
 
-                    return null;
+                    return;
                 }
             }
 
@@ -103,7 +109,7 @@ class EnrollmentService
                 $locked->forceFill(['coupon_counted_at' => now()])->save();
             }
 
-            return $this->activate($locked);
+            $this->grantForOrder($locked, allowReactivate: true);
         }, 3);
 
         $order->refresh();
@@ -112,8 +118,6 @@ class EnrollmentService
         if ($problem) {
             throw $problem;
         }
-
-        return $enrollment;
     }
 
     private function couponLimitReason(Coupon $coupon, Order $order): ?string
@@ -217,9 +221,73 @@ class EnrollmentService
         $payment->refresh();
     }
 
-    private function activate(Order $order): Enrollment
+    /** Grant access for a settled order: a course Enrollment, or (for a quiz order) activate the buyer + a QuizAccess row. */
+    private function grantForOrder(Order $order, bool $allowReactivate): void
     {
-        return $this->upsertActive($order->user_id, $order->course_id, $order->id);
+        if ($order->isForBundle()) {
+            $user = User::query()->find($order->user_id);
+            if ($user && ! $user->is_active) {
+                $user->forceFill(['is_active' => true])->save();
+            }
+            $bundle = $order->bundle()->with('quizzes:id')->first();
+            foreach (($bundle?->quizzes ?? collect()) as $quiz) {
+                $this->upsertQuizAccess($order->user_id, (int) $quiz->id, $order->id, $allowReactivate);
+            }
+
+            return;
+        }
+
+        if ($order->isForQuiz()) {
+            $user = User::query()->find($order->user_id);
+            if ($user && ! $user->is_active) {
+                $user->forceFill(['is_active' => true])->save();
+            }
+            $this->upsertQuizAccess($order->user_id, (int) $order->quiz_id, $order->id, $allowReactivate);
+
+            return;
+        }
+
+        // A no-login course purchase has no account to enrol: the paid order itself is the record
+        // (course delivery is handled off-site). Nothing to grant here.
+        if ($order->user_id === null) {
+            return;
+        }
+
+        if ($allowReactivate) {
+            $this->upsertActive($order->user_id, (int) $order->course_id, $order->id);
+
+            return;
+        }
+
+        // Already-paid course order: keep whatever enrollment exists (don't revive a revoked one).
+        Enrollment::query()->where('user_id', $order->user_id)->where('course_id', $order->course_id)->first()
+            ?? $this->upsertActive($order->user_id, (int) $order->course_id, $order->id);
+    }
+
+    private function upsertQuizAccess(int $userId, int $quizId, ?int $orderId, bool $allowReactivate): QuizAccess
+    {
+        $access = QuizAccess::query()->where('user_id', $userId)->where('quiz_id', $quizId)->first();
+
+        if (! $access) {
+            return QuizAccess::query()->forceCreate([
+                'user_id' => $userId,
+                'quiz_id' => $quizId,
+                'order_id' => $orderId,
+                'status' => 'active',
+                'granted_at' => now(),
+            ]);
+        }
+
+        if ($allowReactivate && $access->status !== 'active') {
+            $access->forceFill([
+                'status' => 'active',
+                'revoked_at' => null,
+                'granted_at' => now(),
+                'order_id' => $orderId ?? $access->order_id,
+            ])->save();
+        }
+
+        return $access;
     }
 
     private function upsertActive(int $userId, int $courseId, ?int $orderId): Enrollment

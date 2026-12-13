@@ -31,12 +31,18 @@ class QuizController extends Controller
             ->orderBy('course_id')->orderBy('sort')->orderBy('id')
             ->get();
 
-        $premiumCourses = $quizzes->pluck('course')->unique('id')
-            ->filter(fn ($course) => $this->access->hasPremium($user, $course))->pluck('id')->all();
+        // Quiz IDs this viewer already owns (bought the paid quiz, or admin, or a course enrolment).
+        $ownedQuizzes = $quizzes->filter(fn (Quiz $q) => $this->access->hasQuizAccess($user, $q))->pluck('id')->all();
+
+        // Packages: shown only on the unfiltered / premium views (a bundle is a group of paid quizzes).
+        $bundles = $access === QuizAccess::Free
+            ? collect()
+            : \App\Models\QuizBundle::query()->published()->with('quizzes:id,title')->orderBy('sort')->orderBy('id')->get();
 
         return view('quizzes.index', [
             'quizzes' => $quizzes,
-            'premiumCourses' => $premiumCourses,
+            'ownedQuizzes' => $ownedQuizzes,
+            'bundles' => $bundles,
             'access' => $access,
             'type' => $type,
         ]);
@@ -50,7 +56,7 @@ class QuizController extends Controller
 
         $token = GuestToken::peek();
         $canView = $this->access->canViewQuiz($user, $quiz);
-        $premium = $this->access->hasPremium($user, $quiz->course);
+        $premium = $this->access->hasQuizAccess($user, $quiz);
 
         $decision = $canView ? $this->access->attemptDecision($user, $quiz, $token) : null;
         $limit = $canView ? $this->access->attemptLimit($user, $quiz) : null;
@@ -79,7 +85,7 @@ class QuizController extends Controller
         $quiz->load('course');
 
         if (! $this->access->canViewQuiz($user, $quiz)) {
-            return redirect()->route('quizzes.show', $quiz)->with('warning', 'The leaderboard of a premium quiz is available to enrolled students.');
+            return redirect()->route('quizzes.show', $quiz)->with('warning', 'The leaderboard of a paid quiz is available to those who bought it.');
         }
 
         // Best submitted attempt per signed-in user (highest percentage, then score, then earliest).
@@ -123,7 +129,7 @@ class QuizController extends Controller
             return true;
         }
 
-        return $quiz->is_published && (bool) $quiz->course?->is_published;
+        return $this->access->quizIsLive($quiz);
     }
 
     private function questionCount(Quiz $quiz): int

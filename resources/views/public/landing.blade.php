@@ -36,9 +36,9 @@
                 </p>
             @endunless
             @if ($owns)
-                <x-button :href="route('dashboard.course', $course)" size="lg" class="flex-1">Go to course</x-button>
+                <x-button :href="route('courses.show', $course)" size="lg" class="flex-1">Go to course</x-button>
             @else
-                <x-button :href="route('checkout.show', $course)" variant="amber" size="lg" class="flex-1">Enroll Now</x-button>
+                <x-button :href="route('courses.enroll', $course)" variant="amber" size="lg" class="flex-1">Enroll Now</x-button>
             @endif
         </div>
     </div>

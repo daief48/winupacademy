@@ -6,7 +6,15 @@
 @section('content')
     <x-card>
         <dl class="grid gap-3 text-sm sm:grid-cols-4">
-            <div><dt class="text-slate-500">Student</dt><dd class="font-medium">{{ $attempt->user?->name ?? 'Guest' }}</dd></div>
+            <div>
+                <dt class="text-slate-500">Taker</dt>
+                <dd class="font-medium">{{ $attempt->user?->name ?? $attempt->guest_name ?? 'Guest' }}</dd>
+                @if ($attempt->user)
+                    <dd class="text-xs text-slate-500">{{ $attempt->user->email }}</dd>
+                @else
+                    <dd class="text-xs text-slate-500">{{ $attempt->guest_phone }}@if ($attempt->guest_email) · {{ $attempt->guest_email }}@endif</dd>
+                @endif
+            </div>
             <div><dt class="text-slate-500">Status</dt><dd><x-admin.status :value="$attempt->status" /></dd></div>
             <div><dt class="text-slate-500">Score</dt><dd>@if ($attempt->percentage !== null){{ $attempt->score }} / {{ $attempt->max_score }} ({{ $attempt->percentage }}%)@else - @endif</dd></div>
             <div><dt class="text-slate-500">Result</dt><dd>@if ($attempt->passed === null)-@else{{ $attempt->passed ? 'Passed' : 'Failed' }}@endif</dd></div>

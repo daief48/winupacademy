@@ -18,7 +18,7 @@ class OrderController extends AdminController
 {
     public function index(Request $request)
     {
-        $orders = $this->filtered($request)->with(['user:id,name,email', 'course:id,title', 'payments'])
+        $orders = $this->filtered($request)->with(['user:id,name,email', 'course:id,title', 'quiz:id,title', 'bundle:id,title', 'payments'])
             ->latest('id')->paginate(self::PER_PAGE)->withQueryString();
 
         return view('admin.orders.index', [
@@ -29,7 +29,7 @@ class OrderController extends AdminController
 
     public function export(Request $request)
     {
-        $query = $this->filtered($request)->with(['user:id,name,email', 'course:id,title', 'payments'])->latest('id');
+        $query = $this->filtered($request)->with(['user:id,name,email', 'course:id,title', 'quiz:id,title', 'bundle:id,title', 'payments'])->latest('id');
 
         $rows = (function () use ($query) {
             foreach ($query->lazyById(500) as $o) {
@@ -51,7 +51,7 @@ class OrderController extends AdminController
 
     public function show(Order $order)
     {
-        $order->load(['user', 'course', 'coupon', 'payments.verifier:id,name']);
+        $order->load(['user', 'course', 'quiz', 'bundle', 'coupon', 'payments.verifier:id,name']);
         $enrollment = Enrollment::where('user_id', $order->user_id)->where('course_id', $order->course_id)->first();
 
         return view('admin.orders.show', compact('order', 'enrollment'));

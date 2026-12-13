@@ -13,7 +13,7 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware('auth')->group(function () {
     Route::get('/checkout/{course:slug}', [CheckoutController::class, 'show'])->name('checkout.show');
     Route::post('/checkout/{course:slug}/coupon', [CheckoutController::class, 'applyCoupon'])->middleware('throttle:coupon')->name('checkout.coupon');
     Route::post('/checkout/{course:slug}', [CheckoutController::class, 'store'])->middleware('throttle:checkout')->name('checkout.store');

@@ -15,7 +15,7 @@
 
         <div>
             <h1 class="text-2xl font-extrabold text-navy-900 sm:text-3xl">Order {{ $order->order_number }}</h1>
-            <p class="mt-1 text-slate-600">{{ $order->course->title }} &middot; placed {{ $order->created_at->format('d M Y, h:i A') }}</p>
+            <p class="mt-1 text-slate-600">{{ $order->course?->title }} &middot; placed {{ $order->created_at->format('d M Y, h:i A') }}</p>
         </div>
 
         @if ($status === S::Paid)
@@ -34,7 +34,7 @@
 
         @if ($status === S::Paid)
             <div class="flex flex-wrap gap-3">
-                <x-button :href="route('dashboard.course', $order->course)" variant="amber" size="lg">Start learning <x-icon name="arrow-right" class="size-5" /></x-button>
+                <x-button :href="route('courses.show', $order->course)" variant="amber" size="lg">Start learning <x-icon name="arrow-right" class="size-5" /></x-button>
                 <x-button :href="route('orders.receipt', $order)" variant="outline" size="lg">View receipt</x-button>
             </div>
         @elseif ($status === S::Review)

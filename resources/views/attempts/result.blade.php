@@ -63,35 +63,36 @@
                 </div>
             </x-card>
         @else
-            <div class="relative overflow-hidden rounded-3xl border border-amber-300 bg-gradient-to-br from-gold-50 to-white p-6 shadow-card sm:p-8 md:col-span-2">
+            <div class="relative overflow-hidden rounded-3xl border border-brand-200 bg-gradient-to-br from-brand-50 to-white p-6 shadow-card sm:p-8 md:col-span-2">
                 <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                     <div class="flex gap-4">
-                        <x-icon-tile name="lock" tone="amber" size="lg" />
+                        <x-icon-tile name="download" tone="brand" size="lg" />
                         <div>
-                            <h2 class="text-lg font-extrabold text-navy-900">Detailed review is premium</h2>
-                            <p class="mt-1 text-sm text-slate-700">See which answers were right, the correct answers with explanations, and a topic-wise breakdown of your weak areas.</p>
+                            <h2 class="text-lg font-extrabold text-navy-900">Download your detailed result</h2>
+                            <p class="mt-1 text-sm text-slate-700">Get a PDF with your score and, for every question, your answer, the correct answer and the explanation.</p>
                         </div>
                     </div>
-                    @if ($quiz->course)<x-button :href="route('courses.show', $quiz->course)" variant="amber" size="lg" class="shrink-0">Unlock review</x-button>@endif
+                    <x-button :href="route('attempts.pdf', $attempt)" variant="primary" size="lg" class="shrink-0"><x-icon name="download" class="size-4" /> Download PDF</x-button>
                 </div>
             </div>
         @endif
 
         <x-card title="What next?" class="!rounded-3xl md:col-span-2">
             <div class="flex flex-wrap gap-2">
+                <x-button :href="route('attempts.pdf', $attempt)"><x-icon name="download" class="size-4" /> Download PDF</x-button>
                 @if ($canView && $decision->allowed)
-                    <form method="POST" action="{{ route('quizzes.start', $quiz) }}">@csrf<x-button type="submit">Retake quiz</x-button></form>
+                    @auth
+                        <form method="POST" action="{{ route('quizzes.start', $quiz) }}">@csrf<x-button type="submit" variant="outline">Retake quiz</x-button></form>
+                    @else
+                        <x-button :href="route('quizzes.start.form', $quiz)" variant="outline">Retake quiz</x-button>
+                    @endauth
                 @endif
                 <x-button :href="route('quizzes.index')" variant="outline">More quizzes</x-button>
                 @if ($quiz->leaderboard_enabled && $canView)<x-button :href="route('quizzes.leaderboard', $quiz)" variant="outline">Leaderboard</x-button>@endif
-                @auth<x-button :href="route('dashboard.history')" variant="ghost">My history</x-button>@endauth
             </div>
             @if ($canView && ! $decision->allowed && $decision->reason === 'limit_reached')
                 <p class="mt-3 text-sm text-slate-600">{{ $decision->message }}</p>
             @endif
-            @guest
-                <p class="mt-4 rounded-2xl bg-brand-50 p-4 text-sm text-brand-900">Create a free account to save this result and track your progress. <a class="font-semibold underline" href="{{ route('register') }}">Sign up</a> or <a class="font-semibold underline" href="{{ route('login') }}">sign in</a>; your attempt will be attached automatically.</p>
-            @endguest
         </x-card>
     </div>
 </div>

@@ -23,15 +23,64 @@ class AttemptController extends Controller
         private AttemptReviewService $review,
     ) {}
 
+    /** The "begin" page: for a guest on a free quiz it carries the name/phone lead gate. */
+    public function startForm(Request $request, Quiz $quiz)
+    {
+        abort_unless($this->access->quizIsLive($quiz) || $request->user()?->isAdmin(), 404);
+
+        $user = $request->user();
+
+        // Guests cannot take a paid quiz; send them to the quiz page (which shows the buy CTA).
+        if (! $user && ! $quiz->isFree()) {
+            return redirect()->route('quizzes.show', $quiz);
+        }
+
+        $decision = $this->access->attemptDecision($user, $quiz, $user ? null : GuestToken::peek());
+
+        if ($decision->reason === 'in_progress' && $decision->resumable) {
+            return redirect()->route('attempts.show', $decision->resumable);
+        }
+        if (! $decision->allowed) {
+            return redirect()->route('quizzes.show', $quiz)
+                ->with($decision->reason === 'unavailable' ? 'error' : 'warning', $decision->message ?: 'You cannot start this quiz right now.');
+        }
+
+        return view('quizzes.start', [
+            'quiz' => $quiz,
+            'needsLead' => ! $user && $quiz->isFree(),
+        ]);
+    }
+
     public function start(Request $request, Quiz $quiz)
     {
         abort_unless($quiz->is_published || $request->user()?->isAdmin(), 404);
 
         $user = $request->user();
+
+        // Free quizzes are taken without an account, but the taker must leave a name + phone (email optional).
+        $lead = null;
+        if (! $user && $quiz->isFree()) {
+            $lead = $request->validate([
+                'name' => ['required', 'string', 'max:120'],
+                'phone' => ['required', 'string', 'max:20', 'regex:/^(?:\+?88)?01[3-9]\d{8}$/'],
+                'email' => ['nullable', 'email', 'max:190'],
+            ], [
+                'phone.regex' => 'Enter a valid Bangladeshi mobile number, e.g. 01712345678.',
+            ]);
+        }
+
         $outcome = $this->attempts->start($user, $quiz, $user ? null : GuestToken::current());
         $decision = $outcome->decision;
 
         if ($outcome->attempt) {
+            if ($lead && $outcome->created) {
+                $outcome->attempt->forceFill([
+                    'guest_name' => $lead['name'],
+                    'guest_phone' => $lead['phone'],
+                    'guest_email' => $lead['email'] ?? null,
+                ])->save();
+            }
+
             return redirect()->route('attempts.show', $outcome->attempt)
                 ->with($outcome->created ? 'success' : 'info', $outcome->created ? ($quiz->duration_minutes ? 'Good luck! Your timer has started.' : 'Good luck!') : 'Welcome back. You can continue your attempt.');
         }
@@ -142,7 +191,7 @@ class AttemptController extends Controller
 
         $attempt->load('quiz.course');
         $quiz = $attempt->quiz;
-        $premium = $this->access->canUsePremiumFeatures($request->user(), $quiz->course);
+        $premium = $this->access->canUseQuizPremiumFeatures($request->user(), $quiz);
 
         $topics = [];
         if ($premium) {
@@ -161,6 +210,35 @@ class AttemptController extends Controller
         ]);
     }
 
+    /**
+     * Detailed result PDF — available to whoever owns the attempt (user or guest via cookie token),
+     * including free-quiz takers. Not premium-gated, unlike the on-screen review.
+     */
+    public function pdf(Request $request, QuizAttempt $attempt)
+    {
+        $this->authorizeAttempt($request, $attempt);
+
+        if ($attempt->isInProgress()) {
+            if (! $this->attempts->pastGrace($attempt)) {
+                return redirect()->route('attempts.show', $attempt);
+            }
+            $attempt = $this->attempts->finalise($attempt, true);
+        }
+
+        $attempt->load('quiz');
+        $items = $this->review->items($attempt);
+
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('attempts.pdf', [
+            'attempt' => $attempt,
+            'quiz' => $attempt->quiz,
+            'items' => $items,
+            'takerName' => $attempt->user?->name ?? $attempt->guest_name ?? 'Guest',
+            'brandName' => \App\Models\Setting::get('brand.name') ?: config('app.name', 'WinUp Academy'),
+        ])->setPaper('a4');
+
+        return $pdf->download(\Illuminate\Support\Str::slug($attempt->quiz->title ?: 'quiz').'-result.pdf');
+    }
+
     public function review(Request $request, QuizAttempt $attempt)
     {
         $this->authorizeAttempt($request, $attempt);
@@ -171,7 +249,7 @@ class AttemptController extends Controller
 
         $attempt->load('quiz.course');
         $quiz = $attempt->quiz;
-        if (! $this->access->canUsePremiumFeatures($request->user(), $quiz->course)) {
+        if (! $this->access->canUseQuizPremiumFeatures($request->user(), $quiz)) {
             return redirect()->route('attempts.result', $attempt)
                 ->with('warning', 'Detailed answer review is a premium feature.');
         }

@@ -42,6 +42,13 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // Separate session guard for the admin panel so that signing into /admin never signs the
+        // same browser into the customer site (and vice versa). Same users table, independent session.
+        'admin' => [
+            'driver' => 'session',
+            'provider' => 'users',
+        ],
     ],
 
     /*

@@ -42,6 +42,7 @@ class SampleCatalogSeeder extends Seeder
                 'title' => $c['title'],
                 'subtitle' => $c['subtitle'],
                 'description' => $c['description'],
+                'duration_label' => $c['duration_label'] ?? null,
                 'price' => $c['price'],
                 'discount_price' => $c['discount_price'],
                 'discount_ends_at' => null,
@@ -148,6 +149,7 @@ class SampleCatalogSeeder extends Seeder
             // ----------------------------------------------------------------
             [
                 'slug' => 'osh-essentials',
+                'duration_label' => '1 month',
                 'title' => 'Occupational Health & Safety Essentials',
                 'subtitle' => 'Stay safe and keep others safe at work',
                 'description' => 'A practical introduction to workplace health and safety: spotting hazards, controlling risk, using protective equipment and responding to emergencies. Suitable for workers, supervisors and trainers in any industry.',
@@ -208,6 +210,7 @@ class SampleCatalogSeeder extends Seeder
             // ----------------------------------------------------------------
             [
                 'slug' => 'digital-skills-workplace',
+                'duration_label' => '6 weeks',
                 'title' => 'Digital Skills for the Workplace',
                 'subtitle' => 'Everyday computer skills for modern jobs',
                 'description' => 'Build the everyday digital skills employers expect: using a computer and the internet confidently, creating documents and spreadsheets, sending professional email and staying safe online.',
@@ -267,6 +270,7 @@ class SampleCatalogSeeder extends Seeder
             // ----------------------------------------------------------------
             [
                 'slug' => 'workplace-communication',
+                'duration_label' => '1 month',
                 'title' => 'Workplace Communication & Spoken English',
                 'subtitle' => 'Communicate clearly and professionally at work',
                 'description' => 'Improve how you speak, listen and behave at work. Covers the basics of clear communication, everyday spoken English for the workplace and professional etiquette for meetings, calls and teamwork.',

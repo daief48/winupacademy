@@ -1,21 +1,20 @@
-@extends($user ? 'layouts.dashboard' : 'layouts.app')
+@extends('layouts.app')
 @section('title', $lesson->title)
-@section('heading', $lesson->title)
 
 @section('content')
 @php
-    $wrap = $user ? '' : 'container-page py-8';
+    $wrap = 'container-page py-8';
     $accessSvc = app(\App\Services\AccessService::class);
     $outline = $course->modules()->with('lessons')->get();
     $doneIds = $user ? $user->progress()->pluck('lesson_id')->all() : [];
 @endphp
 <div class="{{ $wrap }} space-y-6">
     <nav aria-label="Breadcrumb" class="text-sm text-slate-600">
-        <a class="font-medium text-brand-700 hover:underline" href="{{ $user ? route('dashboard.course', $course) : route('courses.show', $course) }}">{{ $course->title }}</a>
+        <a class="font-medium text-brand-700 hover:underline" href="{{ route('courses.show', $course) }}">{{ $course->title }}</a>
         <span aria-hidden="true">/</span> {{ $lesson->module->title }}
     </nav>
 
-    @unless ($user)<h1 class="text-2xl font-extrabold text-navy-900 sm:text-3xl">{{ $lesson->title }}</h1>@endunless
+    <h1 class="text-2xl font-extrabold text-navy-900 sm:text-3xl">{{ $lesson->title }}</h1>
 
     <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div class="min-w-0 space-y-6">
@@ -37,7 +36,7 @@
                             </x-button>
                         </form>
                     @elseif (! $premium)
-                        <x-button :href="route('checkout.show', $course)" variant="amber">Upgrade to unlock all lessons</x-button>
+                        <x-button :href="route('courses.enroll', $course)" variant="amber">Upgrade to unlock all lessons</x-button>
                     @endif
                 </div>
             </article>

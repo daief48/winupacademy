@@ -50,9 +50,9 @@
                         </ul>
                         <div class="mt-7">
                             @if ($owns)
-                                <x-button :href="route('dashboard.course', $course)" size="xl" block>Go to course</x-button>
+                                <x-button :href="route('courses.show', $course)" size="xl" block>Go to course</x-button>
                             @else
-                                <x-button :href="route('checkout.show', $course)" variant="amber" size="xl" block>Enroll Now <x-icon name="arrow-right" class="size-5" /></x-button>
+                                <x-button :href="route('courses.enroll', $course)" variant="amber" size="xl" block>Enroll Now <x-icon name="arrow-right" class="size-5" /></x-button>
                                 <p class="mt-4 text-center text-sm text-slate-600">Refunds are handled under our <a class="font-semibold text-brand-700 underline underline-offset-2" href="{{ route('refund-policy') }}">refund policy</a>.</p>
                                 @if ($gateways->isNotEmpty())
                                     <ul class="mt-4 flex flex-wrap items-center justify-center gap-2" aria-label="Payment methods">

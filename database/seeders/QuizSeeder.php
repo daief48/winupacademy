@@ -7,6 +7,7 @@ use App\Enums\QuizAccess;
 use App\Enums\QuizType;
 use App\Models\Course;
 use App\Models\Quiz;
+use App\Models\QuizBundle;
 use Illuminate\Database\Seeder;
 
 /**
@@ -30,10 +31,10 @@ class QuizSeeder extends Seeder
         $defs = [
             ['cbta-fundamentals-quiz', 'CBT&A Fundamentals', 'Core ideas of competency-based training and assessment.', 'free', 'practice', 0, [], $this->fundamentals()],
             ['competency-standards-quiz', 'Understanding Competency Standards', 'Units of competency, elements, performance criteria and evidence guides.', 'free', 'practice', 1, [], $this->standards()],
-            ['training-planning-quiz', 'Planning Competency-Based Training', 'Needs analysis, learning outcomes and session planning.', 'premium', 'practice', 2, [], $this->planning()],
-            ['training-delivery-quiz', 'Delivering Training Sessions', 'Facilitation, demonstration, feedback and workshop safety.', 'premium', 'practice', 3, [], $this->delivery()],
-            ['assessment-methods-quiz', 'Assessment Principles, Evidence and Methods', 'Principles of assessment, rules of evidence and assessment methods.', 'premium', 'practice', 4, ['leaderboard_enabled' => true], $this->assessment()],
-            ['cbta-level-4-mock-test', 'CBT&A Level 4 Mock Test', 'A timed mock test across the whole course, with negative marking (0.25 per wrong answer). Unanswered questions score zero.', 'premium', 'mock', null, ['duration_minutes' => 30, 'negative_mark' => 0.25, 'pass_mark' => 60, 'max_attempts' => 3, 'leaderboard_enabled' => true], $this->mock()],
+            ['training-planning-quiz', 'Planning Competency-Based Training', 'Needs analysis, learning outcomes and session planning.', 'premium', 'practice', 2, ['price' => 300], $this->planning()],
+            ['training-delivery-quiz', 'Delivering Training Sessions', 'Facilitation, demonstration, feedback and workshop safety.', 'premium', 'practice', 3, ['price' => 300], $this->delivery()],
+            ['assessment-methods-quiz', 'Assessment Principles, Evidence and Methods', 'Principles of assessment, rules of evidence and assessment methods.', 'premium', 'practice', 4, ['leaderboard_enabled' => true, 'price' => 400], $this->assessment()],
+            ['cbta-level-4-mock-test', 'CBT&A Level 4 Mock Test', 'A timed mock test across the whole course, with negative marking (0.25 per wrong answer). Unanswered questions score zero.', 'premium', 'mock', null, ['duration_minutes' => 30, 'negative_mark' => 0.25, 'pass_mark' => 60, 'max_attempts' => 3, 'leaderboard_enabled' => true, 'price' => 500], $this->mock()],
         ];
 
         foreach ($defs as $sort => [$slug, $title, $description, $access, $type, $moduleIndex, $extra, $questions]) {
@@ -82,6 +83,18 @@ class QuizSeeder extends Seeder
                 }
             }
         }
+
+        // A demo package: three premium quizzes sold together for one price.
+        $bundle = QuizBundle::firstOrCreate(['slug' => 'cbta-starter-pack'], [
+            'title' => 'CBT&A Starter Pack',
+            'description' => 'Three premium quizzes to kick-start your competency-based assessment prep.',
+            'price' => 700,
+            'is_published' => true,
+            'sort' => 1,
+        ]);
+        $bundle->quizzes()->sync(
+            Quiz::whereIn('slug', ['training-planning-quiz', 'training-delivery-quiz', 'assessment-methods-quiz'])->pluck('id')->all()
+        );
     }
 
     /** Single choice: one correct answer plus distractors. */
