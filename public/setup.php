@@ -24,7 +24,9 @@ $app = require __DIR__ . '/../bootstrap/app.php';
 $console = $app->make(Illuminate\Contracts\Console\Kernel::class);
 $console->bootstrap();
 
-$appKey = (string) env('APP_KEY');
+// config(), not env(): once `config:cache` has run Laravel no longer loads .env,
+// so env('APP_KEY') is empty and every call would be refused.
+$appKey = (string) config('app.key');
 $given = (string) ($_GET['key'] ?? '');
 
 if ($appKey === '' || $given === '' || ! hash_equals(substr($appKey, -16), $given)) {

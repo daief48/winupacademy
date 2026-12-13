@@ -28,3 +28,28 @@
 12. Optional: `PAYMENT_ORDER_EXPIRY_DAYS` (default 7): unpaid orders older than this must be restarted from the course page.
 
 Known follow-up: no Content-Security-Policy is sent because the UI uses inline Alpine; adding a nonce-based CSP is future work.
+
+## Auto-deploy (GitHub Actions)
+
+A push to `main` runs `.github/workflows/deploy.yml`: composer install, `npm run build`, FTP upload of the files that
+changed since the live version, then `public/setup.php` (clears caches, `migrate --force`, `storage:link`).
+
+One-time setup:
+
+1. The domain's DNS record must point at the hosting server, and `https://` must work for it.
+2. The server needs PHP 8.2+, a database, and a production `.env` in `public_html/` (steps 1 and 2 above). `.env` is never uploaded.
+3. cPanel → FTP Accounts: create an account whose directory is `public_html`.
+4. GitHub → Settings → Secrets and variables → Actions (repository admins only):
+
+   | Secret | Value |
+   |---|---|
+   | `FTP_SERVER` | The hosting server's own hostname. Not the site's domain (behind Cloudflare it has no FTP) and not an IP: the certificate is checked against this name. |
+   | `FTP_USERNAME` | Full FTP account name, e.g. `deploy@your-domain` |
+   | `FTP_PASSWORD` | Its password |
+   | `SETUP_KEY` | Last 16 characters of `APP_KEY` in the server's `.env` |
+
+5. The first run uploads everything, `vendor/` included, and is slow. Later runs send only changed files. To force a full
+   upload: Actions → Deploy to Live (cPanel) → Run workflow → `full_upload`.
+
+Each deploy clears the caches from step 6; re-run that step afterwards if you want them cached.
+Files deleted from the repo stay on the server until they are listed in `deploy/retired-files.txt`.

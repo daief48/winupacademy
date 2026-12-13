@@ -28,7 +28,6 @@
 set -euo pipefail
 
 URL=${1:?usage: ftp-deploy.sh <ftp-url>}
-ROOT=/public_html
 T=${DEPLOY_TMP:-/tmp}
 STAGE=$T/deploy-stage
 : "${FTP_USER:?FTP_USER missing}" "${FTP_PASS:?FTP_PASS missing}"
@@ -36,11 +35,13 @@ STAGE=$T/deploy-stage
 [ -d public/build ] || { echo "::error::public/build missing — run npm run build first"; exit 1; }
 HEAD_SHA=$(tr -d '[:space:]' < public/version.txt)
 
-# Shared-hosting FTP certificates do not match the hostname/IP. Encryption stays on;
-# only the identity check is off.
+# TLS is mandatory and the certificate is checked, so the password never travels in the clear
+# or to another machine. That needs FTP_SERVER to be the hosting server's own hostname (the
+# name on its certificate) — not the site's domain, which may sit behind a CDN, and not an IP.
 SETTINGS='set ftp:ssl-allow yes
+set ftp:ssl-force yes
 set ftp:ssl-protect-data yes
-set ssl:verify-certificate no
+set ssl:verify-certificate yes
 set net:max-retries 3
 set net:timeout 30'
 ftp() { lftp -u "$FTP_USER","$FTP_PASS" "$URL"; }   # lftp commands on stdin
@@ -52,6 +53,15 @@ deployable() {
     | awk -F/ '{ for (i = 1; i <= NF; i++) if ($i ~ /^\.git/) next; print }' || true
 }
 valid() { [[ $1 =~ ^[0-9a-f]{7,40}$ ]] && git cat-file -e "$1^{commit}" 2>/dev/null; }
+
+# Where is the docroot? The main cPanel login starts in the home folder (docroot /public_html);
+# an FTP account whose directory is public_html starts inside it (docroot /). Guessing wrong
+# would put the site in public_html/public_html, so look — and stop if the login fails.
+LISTING=$(printf '%s\nset cmd:fail-exit yes\ncls -1 /\nbye\n' "$SETTINGS" | ftp) \
+  || { echo "::error::FTP login or listing failed — check FTP_SERVER, FTP_USERNAME and FTP_PASSWORD"; exit 1; }
+ROOT=''
+if printf '%s\n' "$LISTING" | grep -qE '^/?public_html[/@]?$'; then ROOT=/public_html; fi
+echo "== docroot over FTP: ${ROOT:-/}"
 
 # 1. What is live?
 STATE=''
@@ -148,13 +158,13 @@ sed -e '/^[[:space:]]*#/d' -e '/^[[:space:]]*$/d' \
   # replace the newer one; unchanged vendor files keep identical archive times and are
   # still skipped.
   if [ "$MODE" = diff ]; then
-    echo "mirror -R --verbose --overwrite --upload-older \"$STAGE\" \"$ROOT\""
+    echo "mirror -R --verbose --overwrite --upload-older \"$STAGE\" \"${ROOT:-/}\""
   else
     printf '%s \\\n' "mirror -R --verbose --overwrite --upload-older" \
       "--exclude-glob .git*" "--exclude '^\.git/'" "--exclude '^\.github/'" "--exclude '^\.env'" \
       "--exclude '^node_modules/'" "--exclude '^tests/'" "--exclude '^docs/'" \
       "--exclude '^deploy/'" "--exclude '^public/robots\.txt$'" "--exclude '^public/version\.txt$'"
-    echo ". $ROOT"
+    echo ". ${ROOT:-/}"
   fi
   echo "put \"public/version.txt\" -o \"$ROOT/public/version.txt\""
   echo "source \"$T/retired.lftp\""
