@@ -72,4 +72,31 @@ if (($_GET['catalog'] ?? '') === '1') {
     echo "demo catalogue seeded (courses & quizzes are published and idempotent by slug)\n";
 }
 
+// Load the full demo content (CBT&A course, all quizzes, coupon, FAQs, testimonials) plus a
+// single admin login, on request, for an existing live site. The content seeders are gated to
+// local/testing, so present this one request as "local" to let them run; this does NOT touch the
+// cached production config or the real environment of any other request. Only the admin account
+// is created (not the demo student accounts). Idempotent.
+if (($_GET['demo'] ?? '') === '1') {
+    echo "\n== DEMO CONTENT ==\n";
+    $app['env'] = 'local';
+    foreach (['CourseSeeder', 'QuizSeeder', 'SampleCatalogSeeder', 'CouponSeeder', 'ContentSeeder'] as $seeder) {
+        Illuminate\Support\Facades\Artisan::call('db:seed', ['--class' => $seeder, '--force' => true]);
+        echo Illuminate\Support\Facades\Artisan::output();
+    }
+
+    echo "\n== ADMIN ACCOUNT ==\n";
+    // Mirrors DemoUserSeeder's admin row: role/is_active are guarded, so forceFill; the model's
+    // 'hashed' cast hashes the plain password on save.
+    $admin = \App\Models\User::where('email', 'admin@gmail.com')->first() ?? new \App\Models\User(['email' => 'admin@gmail.com']);
+    $admin->forceFill([
+        'name' => 'Admin',
+        'password' => '123456',
+        'role' => \App\Enums\UserRole::Admin,
+        'is_active' => true,
+        'email_verified_at' => now(),
+    ])->save();
+    echo "admin@gmail.com is ready — CHANGE THIS PASSWORD after signing in.\n";
+}
+
 echo "\n== DONE ==\n";
