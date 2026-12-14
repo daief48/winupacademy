@@ -75,7 +75,8 @@
                                  },
                                  clear() { this.appliedCode = ''; this.discount = 0; this.total = this.base; },
                              }"
-                             x-init="if (appliedCode) apply()">
+                             x-init="if (appliedCode) apply()"
+                             x-on:coupon-pick.window="code = $event.detail.code; apply(); $el.scrollIntoView({ behavior: 'smooth', block: 'center' })">
                             <h2 class="text-sm font-bold text-navy-900">Have a coupon?</h2>
                             <div class="flex gap-2">
                                 <input type="text" x-model="code" x-on:keydown.enter.prevent="apply()" placeholder="Coupon code" autocomplete="off"
@@ -145,6 +146,37 @@
                     <li><strong>4.</strong> We verify your payment and confirm your enrollment.</li>
                 </ol>
             </x-card>
+            @if ($coupons->isNotEmpty())
+                @php $money = fn ($n) => '৳'.rtrim(rtrim(number_format((float) $n, 2), '0'), '.'); @endphp
+                <x-card class="!rounded-3xl">
+                    <h2 class="text-sm font-bold text-navy-900">Available coupons</h2>
+                    <p class="mt-1 text-xs text-slate-500">Tap a coupon to apply it to your order.</p>
+                    <ul class="mt-3 space-y-2">
+                        @foreach ($coupons as $c)
+                            @php
+                                $off = $c->type === \App\Enums\CouponType::Percent
+                                    ? rtrim(rtrim(number_format((float) $c->value, 2), '0'), '.').'% off'
+                                    : $money($c->value).' off';
+                                $notes = [];
+                                if ($c->type === \App\Enums\CouponType::Percent && $c->max_discount) { $notes[] = 'up to '.$money($c->max_discount); }
+                                if ($c->min_amount) { $notes[] = 'on orders over '.$money($c->min_amount); }
+                                if ($c->expires_at) { $notes[] = 'till '.$c->expires_at->format('d M Y'); }
+                            @endphp
+                            <li>
+                                <button type="button"
+                                        onclick='window.dispatchEvent(new CustomEvent("coupon-pick", { detail: { code: @js($c->code) } }))'
+                                        class="group flex w-full items-center justify-between gap-3 rounded-xl border border-dashed border-brand-300 bg-brand-50/60 px-3 py-2 text-left transition hover:border-brand-500 hover:bg-brand-50">
+                                    <span class="min-w-0">
+                                        <span class="block font-mono text-sm font-bold tracking-wide text-brand-700">{{ $c->code }}</span>
+                                        <span class="block text-xs text-slate-600">{{ $off }}@if ($notes) · {{ implode(' · ', $notes) }}@endif</span>
+                                    </span>
+                                    <span class="shrink-0 rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-brand-700 ring-1 ring-brand-200 transition group-hover:bg-brand-600 group-hover:text-white">Apply</span>
+                                </button>
+                            </li>
+                        @endforeach
+                    </ul>
+                </x-card>
+            @endif
             <x-card class="!rounded-3xl">
                 <h2 class="text-sm font-bold text-navy-900">Already enrolled?</h2>
                 <p class="mt-2 text-sm text-slate-600">Check your payment status and download your receipt with your phone and tracking number.</p>

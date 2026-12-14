@@ -41,7 +41,27 @@ class CoursePurchaseController extends Controller
             'price' => $this->pricing->currentPrice($course),
             'methods' => $this->availableMethods(),
             'instructions' => Setting::get('payment.manual.instructions'),
+            'coupons' => $this->activeCoupons($course),
         ]);
+    }
+
+    /**
+     * Active, currently-valid coupons the buyer can use on this course: admin-enabled, inside their
+     * date window, not exhausted, and either global or tied to this course. Shown on the enrol page so
+     * buyers can see and apply available offers. store()/coupon() still re-validate on use.
+     *
+     * @return \Illuminate\Support\Collection<int, \App\Models\Coupon>
+     */
+    private function activeCoupons(Course $course): \Illuminate\Support\Collection
+    {
+        return \App\Models\Coupon::query()
+            ->where('is_active', true)
+            ->where(fn ($q) => $q->whereNull('course_id')->orWhere('course_id', $course->id))
+            ->where(fn ($q) => $q->whereNull('starts_at')->orWhere('starts_at', '<=', now()))
+            ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>=', now()))
+            ->where(fn ($q) => $q->whereNull('usage_limit')->orWhereColumn('used_count', '<', 'usage_limit'))
+            ->orderBy('code')
+            ->get();
     }
 
     /**
