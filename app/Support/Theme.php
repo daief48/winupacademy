@@ -23,7 +23,11 @@ class Theme
     /** Setting key holding the active theme key. */
     public const SETTING_KEY = 'theme.active';
 
-    public const DEFAULT = 'ocean';
+    /** The theme that is active when nothing is saved yet (the owner wants Crimson out of the box). */
+    public const DEFAULT = 'crimson';
+
+    /** The theme the compiled CSS is built in; it needs no runtime override. */
+    public const BASELINE = 'ocean';
 
     /**
      * Full var→hex map for every theme, including Ocean's compiled defaults.
@@ -163,12 +167,12 @@ class Theme
     }
 
     /**
-     * The var→hex override map for a theme. Empty for Ocean (keeps the compiled defaults),
-     * so no runtime override is emitted when Ocean is active.
+     * The var→hex override map for a theme. Empty for the BASELINE (Ocean) theme the CSS is compiled
+     * in, so no runtime override is emitted when Ocean is active; every other theme emits its palette.
      */
     public static function cssVars(string $key): array
     {
-        return $key === self::DEFAULT ? [] : (self::palettes()[$key] ?? []);
+        return $key === self::BASELINE ? [] : (self::palettes()[$key] ?? []);
     }
 
     /** Render a var→hex map as a `:root{ --color-...:#...; }` CSS string. */
