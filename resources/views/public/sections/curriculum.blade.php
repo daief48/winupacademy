@@ -6,6 +6,9 @@
 <section id="curriculum" class="scroll-mt-20 py-16 sm:py-24">
     <div class="container-page grid grid-cols-1 gap-10 lg:grid-cols-12">
         <div class="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
+            @if ($course->thumbnail)
+                <img src="{{ asset($course->thumbnail) }}" alt="{{ $course->title }}" class="mb-6 aspect-video w-full rounded-2xl object-cover shadow-card" width="480" height="270">
+            @endif
             <x-public.section-heading eyebrow="Curriculum" title="What is inside the course" highlight="inside" :subtitle="$curriculumSub" />
             <p class="mt-5 text-sm text-slate-600">A complete breakdown of the modules and lessons you get when you enrol.</p>
         </div>

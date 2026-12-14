@@ -12,13 +12,20 @@
                 @foreach ($courses as $c)
                     @php $active = $pricing->isDiscountActive($c); @endphp
                     <li class="lift flex flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-card" data-reveal>
-                        <div class="on-dark bg-aurora-soft relative overflow-hidden p-6 text-white">
-                            <x-aurora :blobs="false" :grid="false" />
-                            <x-icon-tile name="academic" tone="cyan" class="relative" />
-                            <h2 class="relative mt-4 text-xl font-extrabold text-white"><a href="{{ route('courses.show', $c) }}" class="hover:underline">{{ $c->title }}</a></h2>
-                            @if ($label = $c->batchLabel())
-                                <span class="relative mt-2 inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-xs font-bold text-white ring-1 ring-white/25">{{ $label }}</span>
+                        <div class="on-dark relative aspect-[16/10] overflow-hidden text-white {{ $c->thumbnail ? 'bg-navy-800' : 'bg-aurora-soft' }}">
+                            @if ($c->thumbnail)
+                                <img src="{{ asset($c->thumbnail) }}" alt="{{ $c->title }}" class="absolute inset-0 size-full object-cover" loading="lazy" width="480" height="300">
+                                <div class="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/35 to-transparent"></div>
+                            @else
+                                <x-aurora :blobs="false" :grid="false" />
+                                <x-icon-tile name="academic" tone="cyan" class="absolute top-5 left-5" />
                             @endif
+                            <div class="absolute inset-x-0 bottom-0 p-5">
+                                <h2 class="text-xl font-extrabold text-white"><a href="{{ route('courses.show', $c) }}" class="hover:underline">{{ $c->title }}</a></h2>
+                                @if ($label = $c->batchLabel())
+                                    <span class="mt-2 inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-xs font-bold text-white ring-1 ring-white/25">{{ $label }}</span>
+                                @endif
+                            </div>
                         </div>
                         <div class="flex flex-1 flex-col p-6">
                             @if ($c->subtitle)<p class="text-slate-600">{{ $c->subtitle }}</p>@endif

@@ -5,30 +5,21 @@
 @endphp
 <div class="pb-24 md:pb-0">
     @include('public.sections.hero')
-    @include('public.sections.partners')
-    {{-- A single course's deep-dive (about, outcomes, modules/syllabus, benefits) belongs on that
-         course's own detail page — never on home, where we instead list every course. --}}
-    @if ($course && ! $isHome)
-        @include('public.sections.intro')
-        @include('public.sections.outcomes')
-        @include('public.sections.curriculum')
-        @include('public.sections.benefits')
-    @endif
-    @include('public.sections.instructor')
-    @include('public.sections.testimonials')
-    {{-- Home lists every course (pick one → its own detail page to buy); a course page shows its own price. --}}
     @if ($isHome)
+        {{-- Home: marketing bands, every course, quizzes and support. --}}
+        @include('public.sections.partners')
+        @include('public.sections.instructor')
+        @include('public.sections.testimonials')
         @include('public.sections.courses-list')
-    @elseif ($course)
-        @include('public.sections.pricing')
-    @endif
-    {{-- Quizzes are a separate product: only advertise them on the home page, never inside a course. --}}
-    @if ($isHome)
         @include('public.sections.quizzes')
+        @include('public.sections.compare')
+        @include('public.sections.faq')
+        @include('public.sections.contact')
+    @elseif ($course)
+        {{-- A course's own page stays lean: just what's inside the course and a compact buy card. --}}
+        @include('public.sections.curriculum')
+        @include('public.sections.course-buy')
     @endif
-    @include('public.sections.compare')
-    @include('public.sections.faq')
-    @include('public.sections.contact')
 </div>
 
 @if ($course && ! $isHome)
