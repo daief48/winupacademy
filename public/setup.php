@@ -99,4 +99,13 @@ if (($_GET['demo'] ?? '') === '1') {
     echo "admin@gmail.com is ready — CHANGE THIS PASSWORD after signing in.\n";
 }
 
+// Fill the admin reports (Analytics, Orders, Payments, Dashboard) with lifelike demo activity so a
+// fresh live site does not read as empty. Idempotent; every order is tagged admin_note='DEMO'.
+if (($_GET['activity'] ?? '') === '1') {
+    echo "\n== DEMO ACTIVITY ==\n";
+    $app['env'] = 'local';
+    Illuminate\Support\Facades\Artisan::call('db:seed', ['--class' => 'DemoActivitySeeder', '--force' => true]);
+    echo Illuminate\Support\Facades\Artisan::output();
+}
+
 echo "\n== DONE ==\n";

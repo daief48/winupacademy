@@ -27,7 +27,7 @@
                 @forelse ($pendingManual as $p)
                     <li class="flex items-center justify-between gap-3 px-5 py-3 text-sm">
                         <div class="min-w-0">
-                            <p class="truncate font-medium text-navy-900">{{ $p->order->user->name }}</p>
+                            <p class="truncate font-medium text-navy-900">{{ $p->order?->buyerName() ?: '—' }}</p>
                             <p class="truncate text-slate-500">{{ $p->order?->itemTitle() }} &middot; {{ $p->transaction_id }}</p>
                         </div>
                         <a href="{{ route('admin.payments.show', $p) }}" class="shrink-0 font-semibold text-brand-700 hover:underline">Review</a>
@@ -46,7 +46,7 @@
                     <li class="flex items-center justify-between gap-3 px-5 py-3">
                         <div class="min-w-0">
                             <a href="{{ route('admin.orders.show', $o) }}" class="font-medium text-brand-700 hover:underline">{{ $o->order_number }}</a>
-                            <p class="truncate text-slate-500">{{ $o->user?->name }} &middot; {{ \App\Support\Money::format($o->total) }}</p>
+                            <p class="truncate text-slate-500">{{ $o->buyerName() ?: '—' }} &middot; {{ \App\Support\Money::format($o->total) }}</p>
                         </div>
                         <x-admin.status :value="$o->status" />
                     </li>
