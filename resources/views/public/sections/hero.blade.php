@@ -75,16 +75,16 @@
 
                     {{-- floating chips pop furthest forward --}}
                     <div class="absolute top-16 -left-3 w-max sm:-left-9" data-depth="120">
-                        <x-public.chip class="winup-float max-w-[14rem]" icon="check" :label="$instructorTitle" tone="light" />
+                        <x-public.chip class="winup-float max-w-[14rem] !bg-white" icon="check" :label="$instructorTitle" tone="light" />
                     </div>
                     @if (filled($students))
                         <div class="absolute top-1/2 -right-3 w-max sm:-right-9" data-depth="135">
-                            <x-public.chip class="winup-float [animation-delay:-2.5s]" icon="users" :label="$S('hero.learners_label') ?: 'Learners'" tone="light">
+                            <x-public.chip class="winup-float [animation-delay:-2.5s] !bg-white" icon="users" :label="$S('hero.learners_label') ?: 'Learners'" tone="light">
                                 <x-slot:value><x-public.counter :value="$students" /></x-slot:value>
                             </x-public.chip>
                         </div>
                     @endif
-                    <figcaption class="glass absolute -bottom-5 left-5 rounded-2xl px-4 py-3 text-navy-900 shadow-pop" data-depth="100">
+                    <figcaption class="glass !bg-white absolute -bottom-5 left-5 rounded-2xl px-4 py-3 text-navy-900 shadow-pop" data-depth="100">
                         <span class="block text-sm font-extrabold">{{ $instructorName }}</span>
                         <span class="block text-xs text-slate-600">{{ $instructorTitle }}</span>
                     </figcaption>

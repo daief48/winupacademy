@@ -13,14 +13,13 @@
         <form method="POST" action="{{ route('admin.courses.modules.reorder', $course) }}">
             @csrf @method('PATCH')
             <x-admin.table>
-                <x-slot:head><th class="w-24">Order</th><th>Module</th><th>Lessons</th><th>Quizzes</th><th class="text-right">Actions</th></x-slot:head>
+                <x-slot:head><th class="w-24">Order</th><th>Module</th><th>Lessons</th><th class="text-right">Actions</th></x-slot:head>
                 @foreach ($modules as $module)
                     <tr>
                         <td><label class="sr-only" for="order-{{ $module->id }}">Order for {{ $module->title }}</label>
                             <input id="order-{{ $module->id }}" type="number" min="0" name="order[{{ $module->id }}]" value="{{ $module->sort }}" class="w-20 rounded-lg border border-slate-300 px-2 py-1 text-sm"></td>
                         <td class="font-medium text-navy-900">{{ $module->title }}</td>
                         <td>{{ $module->lessons_count }}</td>
-                        <td>{{ $module->quizzes_count }}</td>
                         <td class="space-x-1 text-right whitespace-nowrap">
                             <a href="{{ route('admin.modules.lessons.index', $module) }}" class="rounded-lg px-2.5 py-1 text-sm font-semibold text-brand-700 hover:bg-brand-50">Lessons</a>
                             <a href="{{ route('admin.modules.edit', $module) }}" class="rounded-lg px-2.5 py-1 text-sm font-semibold text-brand-700 hover:bg-brand-50">Edit</a>

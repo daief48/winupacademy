@@ -16,7 +16,7 @@
             @forelse ($perQuiz as $row)
                 <tr>
                     <td class="font-medium text-navy-900">{{ $row->title }}</td><td>{{ $row->attempts }}</td><td>{{ $row->average }}%</td><td>{{ $row->pass_rate }}%</td>
-                    <td class="text-right"><a href="{{ route('admin.analytics', ['quiz' => $row->id]) }}" class="font-semibold text-brand-700 hover:underline">Details</a></td>
+                    <td class="text-right"><a href="{{ route('admin.analytics', ['quiz' => $row->id]) }}#focus" class="font-semibold text-brand-700 hover:underline">Details</a></td>
                 </tr>
             @empty
                 <tr><td colspan="5" class="text-slate-500">No quizzes yet.</td></tr>
@@ -24,7 +24,7 @@
         </x-admin.table>
     </x-card>
 
-    <x-card title="Focus on one quiz">
+    <x-card id="focus" title="Focus on one quiz" class="scroll-mt-24">
         <form method="GET" class="flex flex-wrap items-end gap-3">
             <div class="min-w-64"><x-select name="quiz" label="Quiz" :options="$quizzes" :value="$quiz?->id" placeholder="All quizzes (topics only)" /></div>
             <x-button type="submit" variant="navy">Show</x-button>

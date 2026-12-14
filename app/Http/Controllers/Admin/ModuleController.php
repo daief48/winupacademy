@@ -11,7 +11,7 @@ class ModuleController extends AdminController
 {
     public function index(Course $course)
     {
-        $modules = $course->modules()->withCount(['lessons', 'quizzes'])->get();
+        $modules = $course->modules()->withCount('lessons')->get();
 
         return view('admin.modules.index', compact('course', 'modules'));
     }
