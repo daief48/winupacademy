@@ -20,5 +20,9 @@
 @php $brandFavicon = \App\Support\Brand::favicon(); $brandFaviconType = \App\Support\Brand::faviconType(); @endphp
 <link rel="icon" href="{{ $brandFavicon }}"@if ($brandFaviconType) type="{{ $brandFaviconType }}"@endif>
 @vite(['resources/css/app.css', 'resources/js/app.js'])
+{{-- Runtime theme-colour override: redefines the @theme CSS variables AFTER the compiled
+     stylesheet so the chosen palette wins. Empty (nothing emitted) for the default Ocean theme. --}}
+@php $themeCss = \App\Support\Theme::activeCss(); @endphp
+@if ($themeCss !== '')<style id="theme-vars">{!! $themeCss !!}</style>@endif
 @include('public.partials.tracking')
 @stack('head')
