@@ -8,9 +8,7 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Models\QuizAttempt;
 use App\Models\User;
-use App\Services\Admin\ActivityLogger;
 use App\Support\Money;
-use Illuminate\Support\Facades\DB;
 
 class DashboardController extends AdminController
 {
@@ -32,11 +30,6 @@ class DashboardController extends AdminController
         $pendingManual = Payment::with(['order.user:id,name', 'order.course:id,title', 'order.quiz:id,title', 'order.bundle:id,title'])
             ->whereIn('status', ['review', 'pending'])->whereIn('gateway', ['manual_bkash', 'manual_nagad'])->oldest('id')->limit(5)->get();
 
-        $activity = ActivityLogger::available()
-            ? DB::table('admin_activity_logs')->leftJoin('users', 'users.id', '=', 'admin_activity_logs.user_id')
-                ->select('admin_activity_logs.*', 'users.name as actor')->latest('admin_activity_logs.id')->limit(8)->get()
-            : collect();
-
         return view('admin.dashboard', [
             'stats' => [
                 'revenue' => Money::format(Money::fromPaisa($revenuePaisa)),
@@ -54,7 +47,6 @@ class DashboardController extends AdminController
             'pendingManual' => $pendingManual,
             'recentOrders' => Order::with(['user:id,name', 'course:id,title', 'quiz:id,title', 'bundle:id,title'])->latest('id')->limit(6)->get(),
             'recentUsers' => User::latest('id')->limit(6)->get(['id', 'name', 'email', 'role', 'created_at']),
-            'activity' => $activity,
         ]);
     }
 }

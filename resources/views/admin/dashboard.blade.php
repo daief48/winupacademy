@@ -39,7 +39,7 @@
         </x-card>
     </div>
 
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3 [&>*]:min-w-0">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 [&>*]:min-w-0">
         <x-card title="Recent orders" :padding="false">
             <ul class="divide-y divide-slate-100 text-sm">
                 @forelse ($recentOrders as $o)
@@ -66,19 +66,6 @@
                     <li class="px-5 py-6 text-slate-500">No users yet.</li>
                 @endforelse
             </ul>
-        </x-card>
-        <x-card title="Recent admin activity" :padding="false">
-            <ul class="divide-y divide-slate-100 text-sm">
-                @forelse ($activity as $a)
-                    <li class="px-5 py-3">
-                        <p class="text-navy-900">{{ $a->description ?? $a->action }}</p>
-                        <p class="text-slate-500">{{ $a->actor ?? 'System' }} &middot; {{ \Illuminate\Support\Carbon::parse($a->created_at)->diffForHumans() }}</p>
-                    </li>
-                @empty
-                    <li class="px-5 py-6 text-slate-500">No activity recorded yet.</li>
-                @endforelse
-            </ul>
-            <div class="border-t border-slate-100 px-5 py-3 text-sm"><a href="{{ route('admin.activity.index') }}" class="font-semibold text-brand-700 hover:underline">Full activity log</a></div>
         </x-card>
     </div>
 @endsection

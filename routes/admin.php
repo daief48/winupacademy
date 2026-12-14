@@ -3,7 +3,6 @@
 // OWNER: Agent E (admin panel). Names are a contract; all are prefixed `admin.`.
 // Admin routes bind by numeric id, except attempts (uuid).
 
-use App\Http\Controllers\Admin\ActivityController;
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\AttemptController;
@@ -43,10 +42,9 @@ Route::middleware(['auth:admin', 'admin'])->prefix('admin')->name('admin.')->gro
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('logout', [AdminAuthController::class, 'destroy'])->name('logout');
 
-    // Pricing overview, audit log.
+    // Pricing overview.
     Route::get('pricing', [PricingController::class, 'index'])->name('pricing.index');
     Route::patch('pricing/{course}', [PricingController::class, 'update'])->name('pricing.update');
-    Route::get('activity', [ActivityController::class, 'index'])->name('activity.index');
 
     // Courses (pricing and discounts live on the course form) with nested modules and lessons.
     Route::resource('courses', CourseController::class)->except('show');

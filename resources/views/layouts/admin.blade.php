@@ -49,7 +49,6 @@
                 ['Sitemap', 'admin.sitemap.index', 'admin.sitemap.*', 'map-pin'],
             ]],
             ['Tracking & pixels', 'admin.tracking.edit', 'admin.tracking.*', 'chart'],
-            ['Activity log', 'admin.activity.index', 'admin.activity.*', 'clock'],
         ],
     ];
 @endphp
