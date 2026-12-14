@@ -5,8 +5,6 @@
         ['Free practice quizzes', 'Yes', 'Yes'],
         ['Attempts per free quiz', ($L['guest_attempts'] > 0 ? $plural($L['guest_attempts'], 'attempt').' without an account (up to '.$plural($L['guest_quizzes'], 'quiz').')' : 'Account required').'; '.$plural($L['free_attempts'], 'attempt').' with a free account', 'Unlimited, unless a quiz sets its own limit'],
         ['Premium quizzes and mock tests', 'Locked', 'Yes'],
-        ['Preview lessons', 'Yes', 'Yes'],
-        ['All course lessons', 'Locked', 'Yes'],
         ['Score and pass/fail result', 'Yes', 'Yes'],
         ['Answer review and explanations', 'Locked', 'Yes'],
         ['Quiz history and progress analytics', 'Locked', 'Yes'],

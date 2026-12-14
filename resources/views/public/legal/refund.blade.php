@@ -2,7 +2,7 @@
 
 <h2>Before you buy</h2>
 <ul>
-    <li>Try the free quizzes and preview lessons to see whether the course suits you.</li>
+    <li>Try the free quizzes and review each course's details before you enrol.</li>
     <li>Read the curriculum and course description on the course page.</li>
 </ul>
 

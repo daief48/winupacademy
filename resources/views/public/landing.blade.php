@@ -6,7 +6,9 @@
 <div class="pb-24 md:pb-0">
     @include('public.sections.hero')
     @include('public.sections.partners')
-    @if ($course)
+    {{-- A single course's deep-dive (about, outcomes, modules/syllabus, benefits) belongs on that
+         course's own detail page — never on home, where we instead list every course. --}}
+    @if ($course && ! $isHome)
         @include('public.sections.intro')
         @include('public.sections.outcomes')
         @include('public.sections.curriculum')
@@ -14,7 +16,10 @@
     @endif
     @include('public.sections.instructor')
     @include('public.sections.testimonials')
-    @if ($course)
+    {{-- Home lists every course (pick one → its own detail page to buy); a course page shows its own price. --}}
+    @if ($isHome)
+        @include('public.sections.courses-list')
+    @elseif ($course)
         @include('public.sections.pricing')
     @endif
     {{-- Quizzes are a separate product: only advertise them on the home page, never inside a course. --}}
@@ -26,7 +31,7 @@
     @include('public.sections.contact')
 </div>
 
-@if ($course)
+@if ($course && ! $isHome)
     {{-- Mobile conversion bar (hidden once the pricing card is on screen; 48px target, safe-area padding) --}}
     <div x-data="{ hide: false }" x-init="const p = document.getElementById('pricing'); if (p && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => hide = e.isIntersecting, { threshold: 0.2 }).observe(p)"
         x-bind:class="hide ? 'translate-y-full opacity-0' : ''"

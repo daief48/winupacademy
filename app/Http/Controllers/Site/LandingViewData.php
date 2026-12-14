@@ -49,6 +49,8 @@ class LandingViewData
         return [
             'jsonLd' => array_values(array_filter([self::organizationLd(), $course ? $this->courseLd($course) : null, self::faqLd($faqs)])),
             'course' => $course,
+            'pricing' => $this->pricing,
+            'allCourses' => Course::published()->withCount(['modules', 'lessons'])->orderBy('id')->get(),
             'owns' => $course ? $this->access->hasPremium($user, $course) : false,
             'discountActive' => $discountActive,
             'discountPercent' => $course ? $this->pricing->discountPercent($course) : 0,

@@ -9,7 +9,7 @@
 
 <h2>Courses and quizzes</h2>
 <ul>
-    <li>Free quizzes and preview lessons are available with the limits shown on our website.</li>
+    <li>Free quizzes are available with the limits shown on our website.</li>
     <li>Paid access applies to the course you bought and is for your personal learning.</li>
     <li>Quizzes are practice material to help you prepare. They are not official examinations and a good score does not guarantee any result or certificate.</li>
     <li>Course content may be updated, reordered or corrected over time.</li>

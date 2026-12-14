@@ -41,7 +41,6 @@
                         <ul class="space-y-3.5 text-sm text-slate-700">
                             @foreach (array_filter([
                                 $lessonCount ? $lessonCount.' lessons in '.$moduleCount.' modules' : null,
-                                $previewCount ? $previewCount.' free preview lesson'.($previewCount === 1 ? '' : 's') : null,
                                 $course->duration_label ? 'Course access for '.$course->duration_label : null,
                                 'Certificate-focused, job-ready curriculum',
                             ]) as $line)

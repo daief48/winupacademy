@@ -3,7 +3,6 @@
 // OWNER: Agent B (auth, paid-quiz login, lessons). Names are a contract.
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\Student\LessonController;
 use App\Http\Controllers\Student\MyQuizzesController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,9 +21,5 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [MyQuizzesController::class, 'index'])->name('dashboard');
 });
 
-// Lessons: preview lessons are public, so no auth middleware here; AccessService::canViewLesson decides.
-Route::prefix('learn/{course:slug}')->scopeBindings()->group(function () {
-    Route::get('/lessons/{lesson}', [LessonController::class, 'show'])->name('lessons.show');
-    Route::post('/lessons/{lesson}/complete', [LessonController::class, 'complete'])
-        ->middleware('auth')->name('lessons.complete');
-});
+// The in-site lesson viewer has been removed: a course's details live on its public detail page
+// (courses.show) and course delivery is handled off-site. No /learn lesson reader.

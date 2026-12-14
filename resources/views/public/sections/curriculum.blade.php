@@ -7,9 +7,7 @@
     <div class="container-page grid grid-cols-1 gap-10 lg:grid-cols-12">
         <div class="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
             <x-public.section-heading eyebrow="Curriculum" title="What is inside the course" highlight="inside" :subtitle="$curriculumSub" />
-            @if ($previewCount)
-                <p class="mt-5 flex flex-wrap items-center gap-2 text-sm text-slate-600"><x-badge type="free">Preview</x-badge> {{ $previewCount }} lesson{{ $previewCount === 1 ? '' : 's' }} can be opened before you enrol.</p>
-            @endif
+            <p class="mt-5 text-sm text-slate-600">A complete breakdown of the modules and lessons you get when you enrol.</p>
         </div>
         <div class="relative lg:col-span-8" data-timeline>
             <div class="timeline-rail" aria-hidden="true"><div class="timeline-fill"></div></div>
@@ -31,20 +29,12 @@
                             <ul class="divide-y divide-slate-100 border-t border-line">
                                 @if (filled($module->description))<li class="px-5 py-3 text-sm text-slate-600">{{ $module->description }}</li>@endif
                                 @foreach ($module->lessons as $lesson)
-                                    @php $open = $lesson->is_preview || $owns; @endphp
                                     <li class="flex items-center justify-between gap-3 px-5 py-3 text-sm">
                                         <span class="flex min-w-0 items-center gap-3">
-                                            <x-icon :name="$open ? 'book' : 'lock'" class="size-4 shrink-0 {{ $open ? 'text-brand-600' : 'text-slate-500' }}" />
-                                            @if ($open)
-                                                <a href="{{ route('lessons.show', [$course, $lesson]) }}" class="truncate font-semibold text-brand-700 hover:underline">{{ $lesson->title }}</a>
-                                            @else
-                                                <span class="truncate text-slate-700">{{ $lesson->title }}<span class="sr-only"> (locked)</span></span>
-                                            @endif
+                                            <x-icon name="book" class="size-4 shrink-0 text-brand-600" />
+                                            <span class="truncate font-medium text-navy-900">{{ $lesson->title }}</span>
                                         </span>
-                                        <span class="flex shrink-0 items-center gap-2">
-                                            @if ($lesson->is_preview)<x-badge type="free">Preview</x-badge>@endif
-                                            @if ($lesson->duration_minutes)<span class="text-xs text-slate-600">{{ $lesson->duration_minutes }} min</span>@endif
-                                        </span>
+                                        @if ($lesson->duration_minutes)<span class="shrink-0 text-xs text-slate-600">{{ $lesson->duration_minutes }} min</span>@endif
                                     </li>
                                 @endforeach
                             </ul>
