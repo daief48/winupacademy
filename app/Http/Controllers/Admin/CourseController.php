@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\Course;
 use App\Models\Quiz;
+use App\Services\Admin\FileUploader;
 use App\Services\Admin\ImageUploader;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,7 +16,7 @@ class CourseController extends AdminController
     public function index(Request $request)
     {
         $courses = Course::query()
-            ->withCount(['modules', 'lessons', 'quizzes', 'enrollments as active_enrollments_count' => fn ($q) => $q->where('status', 'active')])
+            ->withCount(['modules', 'lessons', 'enrollments as active_enrollments_count' => fn ($q) => $q->where('status', 'active')])
             ->when($request->string('q')->trim()->value(), fn ($q, $term) => $q->where('title', 'like', $this->like($term)))
             ->when($request->query('status') === 'published', fn ($q) => $q->where('is_published', true))
             ->when($request->query('status') === 'draft', fn ($q) => $q->where('is_published', false))
@@ -85,6 +86,8 @@ class CourseController extends AdminController
             'is_published' => ['sometimes', 'boolean'],
             'thumbnail' => ['nullable', ...ImageUploader::RULES],
             'remove_thumbnail' => ['sometimes', 'boolean'],
+            'brochure' => ['nullable', ...FileUploader::PDF_RULES],
+            'remove_brochure' => ['sometimes', 'boolean'],
         ]);
 
         $slug = $data['slug'] ?? null;
@@ -104,6 +107,15 @@ class CourseController extends AdminController
             $thumbnail = null;
         }
 
+        $brochure = $course?->brochure;
+        if ($request->hasFile('brochure')) {
+            FileUploader::delete($course?->brochure);
+            $brochure = FileUploader::storePdf($request->file('brochure'), 'course-docs');
+        } elseif ($request->boolean('remove_brochure')) {
+            FileUploader::delete($course?->brochure);
+            $brochure = null;
+        }
+
         return [
             'title' => $data['title'],
             'slug' => $slug,
@@ -117,6 +129,7 @@ class CourseController extends AdminController
             'benefits' => $this->lines($data['benefits_text'] ?? null),
             'is_published' => $request->boolean('is_published'),
             'thumbnail' => $thumbnail,
+            'brochure' => $brochure,
         ];
     }
 }

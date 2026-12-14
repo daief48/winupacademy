@@ -20,12 +20,15 @@
                         <div class="flex flex-1 flex-col p-6">
                             @if ($c->subtitle)<p class="text-slate-600">{{ $c->subtitle }}</p>@endif
                             <p class="mt-3 text-xs font-medium text-slate-600">{{ $c->modules_count }} modules &middot; {{ $c->lessons_count }} lessons</p>
-                            <div class="mt-auto flex items-end justify-between gap-3 pt-5">
+                            <div class="mt-auto pt-5">
                                 <p>
                                     <span class="text-3xl font-extrabold tracking-tight text-navy-900 tabular-nums">{{ \App\Support\Money::format($pricing->currentPrice($c)) }}</span>
                                     @if ($active)<span class="ml-1 text-sm text-slate-600 line-through">{{ \App\Support\Money::format($c->price) }}</span>@endif
                                 </p>
-                                <x-button :href="route('courses.show', $c)" size="sm">View course</x-button>
+                                <div class="mt-3 flex gap-2">
+                                    <x-button :href="route('courses.show', $c)" variant="outline" size="sm" class="flex-1 justify-center">View course</x-button>
+                                    <x-button :href="route('courses.enroll', $c)" variant="amber" size="sm" class="flex-1 justify-center">Enroll</x-button>
+                                </div>
                             </div>
                         </div>
                     </li>

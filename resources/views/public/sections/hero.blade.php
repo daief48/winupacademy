@@ -49,6 +49,9 @@
                     @if ($course)
                         <a href="#curriculum" class="inline-flex items-center justify-center gap-2 rounded-full px-4 py-3.5 text-base font-semibold text-slate-200 underline-offset-4 transition hover:text-white hover:underline"><span data-preview-key="hero.curriculum_text">{{ $S('hero.curriculum_text') ?: 'View Course Curriculum' }}</span></a>
                     @endif
+                    @if ($course && $course->brochure)
+                        <a href="{{ asset($course->brochure) }}" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 rounded-full px-4 py-3.5 text-base font-semibold text-slate-200 underline-offset-4 transition hover:text-white hover:underline"><x-icon name="download" class="size-5" /> Download syllabus (PDF)</a>
+                    @endif
                 </div>
 
                 @if ($course && ! $owns)

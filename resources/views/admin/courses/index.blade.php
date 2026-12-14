@@ -26,7 +26,7 @@
                             {{ \App\Support\Money::format($course->price) }}
                         @endif
                     </td>
-                    <td class="text-slate-600">{{ $course->modules_count }} modules, {{ $course->lessons_count }} lessons, {{ $course->quizzes_count }} quizzes</td>
+                    <td class="text-slate-600">{{ $course->modules_count }} modules, {{ $course->lessons_count }} lessons</td>
                     <td>{{ $course->active_enrollments_count }}</td>
                     <td><x-badge :variant="$course->is_published ? 'success' : 'neutral'">{{ $course->is_published ? 'Published' : 'Draft' }}</x-badge></td>
                     <td class="space-x-1 text-right whitespace-nowrap">

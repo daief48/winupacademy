@@ -14,7 +14,7 @@ class Course extends Model
 
     protected $fillable = [
         'slug', 'title', 'subtitle', 'description', 'duration_label', 'price', 'discount_price', 'discount_ends_at',
-        'thumbnail', 'outcomes', 'benefits', 'is_published',
+        'thumbnail', 'brochure', 'outcomes', 'benefits', 'is_published',
     ];
 
     protected function casts(): array

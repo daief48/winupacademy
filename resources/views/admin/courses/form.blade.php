@@ -27,7 +27,7 @@
             </div>
         </x-card>
 
-        <x-card title="Thumbnail and publishing">
+        <x-card title="Thumbnail, brochure and publishing">
             <div class="grid gap-5 md:grid-cols-2">
                 <div class="space-y-2">
                     <x-input name="thumbnail" label="Thumbnail image" type="file" accept="image/png,image/jpeg,image/webp" hint="JPG, PNG or WebP, up to 2 MB." />
@@ -36,8 +36,17 @@
                             <x-admin.toggle name="remove_thumbnail" label="Remove current thumbnail" /></div>
                     @endif
                 </div>
-                <div class="self-center"><x-admin.toggle name="is_published" label="Published (visible to the public)" :checked="$course->is_published" /></div>
+                <div class="space-y-2">
+                    <x-input name="brochure" label="Brochure / syllabus (PDF)" type="file" accept="application/pdf" hint="Optional PDF, up to 10 MB. Shown as a download on the course page." />
+                    @if ($course->brochure)
+                        <div class="flex items-center gap-3">
+                            <a href="{{ asset($course->brochure) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:underline"><x-icon name="download" class="size-4" /> Current PDF</a>
+                            <x-admin.toggle name="remove_brochure" label="Remove current PDF" />
+                        </div>
+                    @endif
+                </div>
             </div>
+            <div class="mt-5"><x-admin.toggle name="is_published" label="Published (visible to the public)" :checked="$course->is_published" /></div>
         </x-card>
 
         <x-admin.form-actions><x-button type="submit">{{ $isNew ? 'Create course' : 'Save changes' }}</x-button><x-button :href="route('admin.courses.index')" variant="ghost">Cancel</x-button></x-admin.form-actions>
