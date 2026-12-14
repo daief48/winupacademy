@@ -42,8 +42,8 @@
                             @foreach (array_filter([
                                 $lessonCount ? $lessonCount.' lessons in '.$moduleCount.' modules' : null,
                                 $previewCount ? $previewCount.' free preview lesson'.($previewCount === 1 ? '' : 's') : null,
-                                $premiumQuizCount ? $premiumQuizCount.' premium quiz'.($premiumQuizCount === 1 ? '' : 'zes') : null,
-                                'Answer review, explanations and quiz history',
+                                $course->duration_label ? 'Course access for '.$course->duration_label : null,
+                                'Certificate-focused, job-ready curriculum',
                             ]) as $line)
                                 <li class="flex gap-3"><span class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-brand-600 text-white"><x-icon name="check" class="size-3.5" /></span>{{ $line }}</li>
                             @endforeach
@@ -59,7 +59,7 @@
                                         @foreach ($gateways as $g)<li class="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-navy-900 ring-1 ring-slate-200">{{ $g }}</li>@endforeach
                                     </ul>
                                 @endif
-                                <p class="mt-3 text-center text-xs text-slate-600">You choose how to pay at checkout. You will be asked to log in or create a free account first.</p>
+                                <p class="mt-3 text-center text-xs text-slate-600">No account needed — enrol with your name, phone and email, and pay with bKash or Nagad. You get a tracking number to check your status.</p>
                             @endif
                         </div>
                     </div>
