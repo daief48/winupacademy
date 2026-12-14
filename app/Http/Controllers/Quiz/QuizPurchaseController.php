@@ -62,6 +62,7 @@ class QuizPurchaseController extends Controller
 
         $rules = [
             'method' => ['required', Rule::in(array_keys($methods))],
+            'phone' => ['required', 'string', 'max:20', 'regex:/^(?:\+?88)?01[3-9]\d{8}$/'],
             'sender_number' => ['required', 'string', 'max:20'],
             'trx_id' => ['required', 'string', 'max:30'],
         ];
@@ -70,7 +71,7 @@ class QuizPurchaseController extends Controller
             $rules['email'] = ['required', 'email', 'max:190'];
             $rules['password'] = ['required', 'string', 'min:6', 'max:255'];
         }
-        $data = $request->validate($rules);
+        $data = $request->validate($rules, ['phone.regex' => 'Enter a valid Bangladeshi mobile number, e.g. 01712345678.']);
 
         $gateway = $this->gateways->manualFromMethod($data['method']);
         abort_unless($gateway && $this->gateways->isAvailable($gateway), 404);
@@ -87,6 +88,7 @@ class QuizPurchaseController extends Controller
             $buyer = $existing ?? new User(['email' => $email]);
             $buyer->forceFill([
                 'name' => $data['name'],
+                'phone' => $data['phone'],
                 'password' => $data['password'],   // hashed by the model cast
                 'role' => UserRole::Student,
                 'is_active' => false,              // activated only when the admin approves the payment
@@ -98,6 +100,7 @@ class QuizPurchaseController extends Controller
             'user_id' => $buyer->id,
             'quiz_id' => $quiz->id,
             'course_id' => null,
+            'buyer_phone' => $data['phone'],
             'subtotal' => $quiz->price,
             'discount' => 0,
             'total' => $quiz->price,

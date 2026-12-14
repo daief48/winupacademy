@@ -72,7 +72,9 @@ Route::middleware(['auth:admin', 'admin'])->prefix('admin')->name('admin.')->gro
     Route::delete('enrollments/{enrollment}', [EnrollmentController::class, 'destroy'])->name('enrollments.destroy');
 
     // Orders and payments (approval of manual payments goes through EnrollmentService).
-    Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('orders', fn () => redirect()->route('admin.orders.courses'))->name('orders.index');
+    Route::get('orders/courses', [OrderController::class, 'index'])->name('orders.courses');
+    Route::get('orders/quizzes', [OrderController::class, 'index'])->name('orders.quizzes');
     Route::get('orders/export', [OrderController::class, 'export'])->name('orders.export');
     Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
     Route::post('orders/{order}/refund', [OrderController::class, 'refund'])->name('orders.refund');

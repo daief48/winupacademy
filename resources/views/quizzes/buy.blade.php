@@ -32,9 +32,12 @@
                                 <p class="-mt-2 text-xs text-slate-500">You will log in with this email and password after your payment is approved.</p>
                                 <x-input name="name" label="Full name" required autocomplete="name" />
                                 <x-input name="email" label="Email address" type="email" required autocomplete="email" />
+                                <x-input name="phone" label="Mobile number" type="tel" required autocomplete="tel" :value="old('phone')" hint="We'll use this to contact you about your order, e.g. 01712345678" />
                                 <x-input name="password" label="Password" type="password" required autocomplete="new-password" hint="At least 6 characters" />
                             </div>
                             <hr class="border-line">
+                        @else
+                            <x-input name="phone" label="Your mobile number" type="tel" required autocomplete="tel" :value="old('phone', auth()->user()?->phone)" hint="We'll use this to contact you about your order, e.g. 01712345678" />
                         @endif
 
                         <div class="space-y-3">

@@ -1,14 +1,20 @@
 @extends('layouts.admin')
-@section('title', 'Orders')
-@section('heading', 'Orders')
+@php $isQuiz = ($kind ?? 'course') === 'quiz'; $pageTitle = $isQuiz ? 'Quiz orders' : 'Course orders'; @endphp
+@section('title', $pageTitle)
+@section('heading', $pageTitle)
 @section('actions')<x-button :href="route('admin.orders.export', request()->query())" variant="outline" size="sm">Export CSV</x-button>@endsection
 
 @section('content')
-    <x-admin.search placeholder="Order number, student, coupon or TrxID" :filters="[
-        ['name' => 'status', 'label' => 'Status', 'options' => collect(\App\Enums\OrderStatus::cases())->mapWithKeys(fn ($c) => [$c->value => $c->label()])->all()],
-        ['name' => 'gateway', 'label' => 'Gateway', 'options' => collect(\App\Enums\PaymentGateway::cases())->mapWithKeys(fn ($c) => [$c->value => $c->label()])->all()],
-        ['name' => 'course', 'label' => 'Course', 'options' => $courses],
-    ]">
+    @php
+        $filters = [
+            ['name' => 'status', 'label' => 'Status', 'options' => collect(\App\Enums\OrderStatus::cases())->mapWithKeys(fn ($c) => [$c->value => $c->label()])->all()],
+            ['name' => 'gateway', 'label' => 'Gateway', 'options' => collect(\App\Enums\PaymentGateway::cases())->mapWithKeys(fn ($c) => [$c->value => $c->label()])->all()],
+        ];
+        if (! $isQuiz) {
+            $filters[] = ['name' => 'course', 'label' => 'Course', 'options' => $courses];
+        }
+    @endphp
+    <x-admin.search placeholder="Order number, student, coupon or TrxID" :filters="$filters">
         <div><label class="sr-only" for="from">From date</label><input id="from" type="date" name="from" value="{{ request('from') }}" class=""></div>
         <div><label class="sr-only" for="to">To date</label><input id="to" type="date" name="to" value="{{ request('to') }}" class=""></div>
     </x-admin.search>
@@ -17,11 +23,12 @@
         <x-empty-state title="No orders found" icon="receipt" />
     @else
         <x-admin.table>
-            <x-slot:head><th>Order</th><th>Student</th><th>Course</th><th>Total</th><th>Gateway</th><th>Status</th><th>Date</th><th></th></x-slot:head>
+            <x-slot:head><th>Order</th><th>Student</th><th>Phone</th><th>{{ $isQuiz ? 'Quiz / package' : 'Course' }}</th><th>Total</th><th>Gateway</th><th>Status</th><th>Date</th><th></th></x-slot:head>
             @foreach ($orders as $o)
                 <tr>
                     <td class="font-medium text-navy-900">{{ $o->order_number }}</td>
-                    <td>{{ $o->buyerName() ?: '-' }}<p class="text-xs text-slate-500">{{ $o->buyerEmail() ?: $o->buyerPhone() }}</p></td>
+                    <td>{{ $o->buyerName() ?: '-' }}<p class="text-xs text-slate-500">{{ $o->buyerEmail() ?: '—' }}</p></td>
+                    <td class="whitespace-nowrap text-slate-700">{{ $o->buyerPhone() ?: '-' }}</td>
                     <td>{{ $o->itemTitle() }}</td>
                     <td class="whitespace-nowrap">{{ \App\Support\Money::format($o->total) }}@if ($o->coupon_code)<p class="text-xs text-slate-500">{{ $o->coupon_code }}</p>@endif</td>
                     <td>{{ $o->payments->first()?->gateway->label() ?? '-' }}</td>

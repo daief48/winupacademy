@@ -18,11 +18,15 @@ class OrderController extends AdminController
 {
     public function index(Request $request)
     {
-        $orders = $this->filtered($request)->with(['user:id,name,email', 'course:id,title', 'quiz:id,title', 'bundle:id,title', 'payments'])
+        // Two sidebar entries, one controller: course orders vs quiz/package orders.
+        $kind = $request->routeIs('admin.orders.quizzes') ? 'quiz' : 'course';
+
+        $orders = $this->filtered($request, $kind)->with(['user:id,name,email,phone', 'course:id,title', 'quiz:id,title', 'bundle:id,title', 'payments'])
             ->latest('id')->paginate(self::PER_PAGE)->withQueryString();
 
         return view('admin.orders.index', [
             'orders' => $orders,
+            'kind' => $kind,
             'courses' => Course::orderBy('title')->pluck('title', 'id'),
         ]);
     }
@@ -71,9 +75,11 @@ class OrderController extends AdminController
         return back()->with('success', 'Order marked refunded and access removed (unless another paid order covers the course). Return the money through the gateway or bKash/Nagad yourself.');
     }
 
-    private function filtered(Request $request): Builder
+    private function filtered(Request $request, ?string $kind = null): Builder
     {
         return Order::query()
+            ->when($kind === 'course', fn ($q) => $q->whereNotNull('course_id'))
+            ->when($kind === 'quiz', fn ($q) => $q->where(fn ($w) => $w->whereNotNull('quiz_id')->orWhereNotNull('quiz_bundle_id')))
             ->when($request->string('q')->trim()->value(), function ($q, $term) {
                 $like = $this->like($term);
                 $q->where(fn ($w) => $w->where('order_number', 'like', $like)->orWhere('coupon_code', 'like', $like)

@@ -19,7 +19,8 @@
             ['Analytics', 'admin.analytics', 'admin.analytics', 'chart'],
         ],
         'Sales' => [
-            ['Orders', 'admin.orders.index', 'admin.orders.*', 'receipt'],
+            ['Course orders', 'admin.orders.courses', 'admin.orders.courses', 'receipt'],
+            ['Quiz orders', 'admin.orders.quizzes', 'admin.orders.quizzes', 'clipboard'],
             ['Payments', 'admin.payments.index', 'admin.payments.*', 'credit-card'],
             ['Coupons', 'admin.coupons.index', 'admin.coupons.*', 'tag'],
             ['Pricing', 'admin.pricing.index', 'admin.pricing.*', 'tag'],
