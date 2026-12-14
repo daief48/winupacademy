@@ -20,7 +20,6 @@
         ['Home', 'home', 'home'],
         ['Courses', 'courses.index', 'courses.*'],
         ['Quizzes', 'quizzes.index', 'quizzes.*'],
-        ['Track Order', 'courses.tracking', 'courses.tracking*'],
         ['About', 'about', 'about'],
         ['FAQ', 'faq', 'faq'],
         ['Contact', 'contact', 'contact'],
@@ -164,6 +163,7 @@
                 <ul class="mt-4 space-y-2.5 text-sm">
                     <li><a class="transition hover:text-white" href="{{ route('courses.index') }}">Courses</a></li>
                     <li><a class="transition hover:text-white" href="{{ route('quizzes.index') }}">Practice quizzes</a></li>
+                    <li><a class="transition hover:text-white" href="{{ route('courses.tracking') }}">Track order</a></li>
                     <li><a class="transition hover:text-white" href="{{ route('faq') }}">FAQ</a></li>
                     <li><a class="transition hover:text-white" href="{{ route('about') }}">About us</a></li>
                 </ul>
