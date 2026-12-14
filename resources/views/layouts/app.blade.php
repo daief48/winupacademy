@@ -191,6 +191,7 @@
             </div>
         </div>
     </footer>
+    @include('public.partials.whatsapp-float')
     @stack('scripts')
 </body>
 </html>
