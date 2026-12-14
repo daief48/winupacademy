@@ -8,6 +8,7 @@ use App\Models\Quiz;
 use App\Services\Admin\QuestionManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
@@ -49,6 +50,51 @@ class QuestionController extends AdminController
         }
 
         return redirect()->route('admin.quizzes.questions.index', $quiz)->with('success', 'Question saved.');
+    }
+
+    /** Add several single-answer questions at once from the quick multi-add form. */
+    public function storeBulk(Request $request, Quiz $quiz): RedirectResponse
+    {
+        $data = $request->validate([
+            'questions' => ['required', 'array', 'min:1', 'max:50'],
+            'questions.*.text' => ['required', 'string', 'max:5000'],
+            'questions.*.options' => ['required', 'array', 'min:2', 'max:'.QuestionManager::MAX_OPTIONS],
+            'questions.*.options.*' => ['nullable', 'string', 'max:500'],
+            'questions.*.correct' => ['required', 'integer', 'min:0'],
+            'topic' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        // Validate every question's options first, so one bad question creates nothing.
+        $prepared = [];
+        foreach ($data['questions'] as $i => $q) {
+            $raw = [];
+            foreach (array_values($q['options']) as $oi => $text) {
+                $raw[] = ['id' => null, 'text' => $text ?? '', 'correct' => (int) $q['correct'] === $oi];
+            }
+            try {
+                $prepared[] = ['text' => $q['text'], 'options' => QuestionManager::normaliseOptions(QuestionType::Single, $raw)];
+            } catch (InvalidArgumentException $e) {
+                throw ValidationException::withMessages(['questions' => 'Question '.($i + 1).': '.$e->getMessage()]);
+            }
+        }
+
+        DB::transaction(function () use ($quiz, $prepared, $data) {
+            foreach ($prepared as $p) {
+                QuestionManager::save($quiz, null, [
+                    'type' => QuestionType::Single->value,
+                    'text' => $p['text'],
+                    'marks' => 1,
+                    'topic' => $data['topic'] ?? null,
+                    'is_active' => true,
+                ], $p['options']);
+            }
+        });
+
+        $count = count($prepared);
+        $this->log('question.created', null, "Added {$count} questions to quiz {$quiz->title}");
+
+        return redirect()->route('admin.quizzes.questions.index', $quiz)
+            ->with('success', $count.' question'.($count === 1 ? '' : 's').' added.');
     }
 
     public function edit(Question $question)

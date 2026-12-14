@@ -57,6 +57,7 @@ Route::middleware(['auth:admin', 'admin'])->prefix('admin')->name('admin.')->gro
     Route::post('quizzes/{quiz}/questions/import', [QuestionImportController::class, 'store'])->name('quizzes.questions.import.store');
     Route::get('questions-import-template.csv', [QuestionImportController::class, 'template'])->name('questions.template');
     Route::patch('quizzes/{quiz}/questions/reorder', [QuestionController::class, 'reorder'])->name('quizzes.questions.reorder');
+    Route::post('quizzes/{quiz}/questions/bulk', [QuestionController::class, 'storeBulk'])->name('quizzes.questions.bulk');
     Route::resource('quizzes', QuizController::class)->except('show');
     Route::resource('bundles', QuizBundleController::class)->except('show');
     Route::resource('quizzes.questions', QuestionController::class)->shallow()->except('show');
