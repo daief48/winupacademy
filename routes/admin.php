@@ -29,6 +29,7 @@ use App\Http\Controllers\Admin\RedirectController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\SitemapController;
 use App\Http\Controllers\Admin\TestimonialController;
+use App\Http\Controllers\Admin\ThemeController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -128,6 +129,10 @@ Route::middleware(['auth:admin', 'admin'])->prefix('admin')->name('admin.')->gro
     // Tracking & pixels (key/value settings, "tracking" context).
     Route::get('tracking', [SettingController::class, 'tracking'])->name('tracking.edit');
     Route::put('tracking', [SettingController::class, 'updateTracking'])->name('tracking.update');
+
+    // Theme colour: pick the runtime colour theme (recolours the whole site via CSS variables).
+    Route::get('theme', [ThemeController::class, 'edit'])->name('theme.edit');
+    Route::put('theme', [ThemeController::class, 'update'])->name('theme.update');
 
     // Attempts and analytics.
     Route::get('attempts', [AttemptController::class, 'index'])->name('attempts.index');
