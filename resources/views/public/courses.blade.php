@@ -16,6 +16,9 @@
                             <x-aurora :blobs="false" :grid="false" />
                             <x-icon-tile name="academic" tone="cyan" class="relative" />
                             <h2 class="relative mt-4 text-xl font-extrabold text-white"><a href="{{ route('courses.show', $c) }}" class="hover:underline">{{ $c->title }}</a></h2>
+                            @if ($label = $c->batchLabel())
+                                <span class="relative mt-2 inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-xs font-bold text-white ring-1 ring-white/25">{{ $label }}</span>
+                            @endif
                         </div>
                         <div class="flex flex-1 flex-col p-6">
                             @if ($c->subtitle)<p class="text-slate-600">{{ $c->subtitle }}</p>@endif

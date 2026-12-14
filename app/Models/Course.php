@@ -13,9 +13,19 @@ class Course extends Model
     use HasFactory;
 
     protected $fillable = [
-        'slug', 'title', 'subtitle', 'description', 'duration_label', 'price', 'discount_price', 'discount_ends_at',
+        'slug', 'title', 'subtitle', 'description', 'duration_label', 'batch_mode', 'price', 'discount_price', 'discount_ends_at',
         'thumbnail', 'brochure', 'outcomes', 'benefits', 'is_published',
     ];
+
+    /** Student-facing tag for how the course runs, or null when not set. */
+    public function batchLabel(): ?string
+    {
+        return match ($this->batch_mode) {
+            'online' => 'Online batch',
+            'offline' => 'Offline batch',
+            default => null,
+        };
+    }
 
     protected function casts(): array
     {

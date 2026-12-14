@@ -13,6 +13,7 @@
                 <x-input name="slug" label="URL slug" :value="$course->slug" hint="Leave empty to generate from the title. Lowercase letters, numbers, hyphens." />
                 <div class="md:col-span-2"><x-input name="subtitle" label="Subtitle" :value="$course->subtitle" maxlength="255" /></div>
                 <x-input name="duration_label" label="Duration" :value="$course->duration_label" maxlength="120" hint="Free text, e.g. “10 days”, “1 month”, “2 months”." />
+                <x-select name="batch_mode" label="Batch type" :options="['online' => 'Online batch', 'offline' => 'Offline batch']" :value="$course->batch_mode" placeholder="Not set" hint="Shown to students as a small tag." />
                 <div class="md:col-span-2"><x-textarea name="description" label="Description" :value="$course->description" rows="6" /></div>
                 <x-textarea name="outcomes_text" label="What students will learn" :value="implode(PHP_EOL, $course->outcomes ?? [])" rows="6" hint="One outcome per line (up to 20)." />
                 <x-textarea name="benefits_text" label="Benefits / what is included" :value="implode(PHP_EOL, $course->benefits ?? [])" rows="6" hint="One benefit per line (up to 20)." />

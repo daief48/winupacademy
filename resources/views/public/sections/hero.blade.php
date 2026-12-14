@@ -30,6 +30,7 @@
             <div class="lg:col-span-6 [transform-style:preserve-3d]" data-depth="24" data-stagger="110">
                 <div class="flex flex-wrap items-center gap-2" data-reveal>
                     @if ($course)<span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold ring-1 ring-white/20"><x-icon name="academic" class="size-4 text-sky-glow" />{{ $course->title }}</span>@endif
+                    @if ($course && ($batchLabel = $course->batchLabel()))<span class="inline-flex items-center rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white ring-1 ring-white/20">{{ $batchLabel }}</span>@endif
                     @if ($course && ! $owns && $discountActive && $S('offer.enabled') && filled($S('offer.text')))
                         <span class="inline-flex items-center gap-1.5 rounded-full bg-gold-500 px-3.5 py-1.5 text-xs font-bold text-navy-950 shadow-glow-amber"><x-icon name="tag" class="size-4" />{{ $S('offer.text') }}</span>
                     @endif
