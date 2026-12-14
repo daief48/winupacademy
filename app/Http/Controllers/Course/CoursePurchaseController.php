@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Course;
 
 use App\Enums\OrderStatus;
+use App\Exceptions\CouponException;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\Order;
@@ -11,6 +12,7 @@ use App\Services\Payments\GatewayManager;
 use App\Services\Payments\ManualPaymentService;
 use App\Services\PricingService;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\Rule;
@@ -42,6 +44,33 @@ class CoursePurchaseController extends Controller
         ]);
     }
 
+    /**
+     * Live price preview: validate an optional coupon against this course and return the updated
+     * breakdown, so the buyer sees the exact amount to send before paying. Server is the source of
+     * truth; store() re-validates the coupon on submit.
+     */
+    public function coupon(Request $request, Course $course): JsonResponse
+    {
+        abort_unless($course->is_published || $request->user()?->isAdmin(), 404);
+
+        $code = trim((string) $request->input('coupon_code', ''));
+
+        try {
+            $quote = $this->pricing->quote($course, $code !== '' ? $code : null, null);
+        } catch (CouponException $e) {
+            return response()->json(['ok' => false, 'message' => $e->getMessage()], 422);
+        }
+
+        return response()->json([
+            'ok' => true,
+            'applied' => $quote->coupon !== null,
+            'code' => $quote->coupon?->code,
+            'subtotal' => $quote->subtotal,
+            'discount' => $quote->discount,
+            'total' => $quote->total,
+        ]);
+    }
+
     public function store(Request $request, Course $course)
     {
         abort_unless($course->is_published, 404);
@@ -53,6 +82,7 @@ class CoursePurchaseController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'phone' => ['required', 'string', 'regex:/^(?:\+?88)?01[3-9]\d{8}$/'],
             'email' => ['required', 'email', 'max:190'],
+            'coupon_code' => ['nullable', 'string', 'max:40'],
             'method' => ['required', Rule::in(array_keys($methods))],
             'sender_number' => ['required', 'string', 'max:20'],
             'trx_id' => ['required', 'string', 'max:30'],
@@ -61,7 +91,13 @@ class CoursePurchaseController extends Controller
         $gateway = $this->gateways->manualFromMethod($data['method']);
         abort_unless($gateway && $this->gateways->isAvailable($gateway), 404);
 
-        $price = $this->pricing->currentPrice($course);
+        // Re-validate the coupon on the server (it may have expired or hit its limit since preview).
+        $couponCode = trim((string) ($data['coupon_code'] ?? ''));
+        try {
+            $quote = $this->pricing->quote($course, $couponCode !== '' ? $couponCode : null, null);
+        } catch (CouponException $e) {
+            return back()->withInput()->withErrors(['coupon_code' => $e->getMessage()]);
+        }
 
         $order = Order::query()->forceCreate([
             'user_id' => null,
@@ -71,9 +107,11 @@ class CoursePurchaseController extends Controller
             'buyer_name' => $data['name'],
             'buyer_phone' => $this->normalisePhone($data['phone']),
             'buyer_email' => strtolower(trim($data['email'])),
-            'subtotal' => $price,
-            'discount' => 0,
-            'total' => $price,
+            'coupon_id' => $quote->coupon?->id,
+            'coupon_code' => $quote->coupon?->code,
+            'subtotal' => $quote->subtotal,
+            'discount' => $quote->discount,
+            'total' => $quote->total,
             'currency' => 'BDT',
             'status' => OrderStatus::Pending,
         ]);

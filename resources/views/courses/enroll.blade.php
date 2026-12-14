@@ -41,6 +41,70 @@
 
                         <hr class="border-line">
 
+                        <div class="space-y-3"
+                             x-data="{
+                                 code: @js(old('coupon_code', '')),
+                                 appliedCode: @js(old('coupon_code', '')),
+                                 base: {{ (float) $price }},
+                                 discount: 0,
+                                 total: {{ (float) $price }},
+                                 loading: false,
+                                 error: '',
+                                 money(v) { return '৳' + Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 }); },
+                                 async apply() {
+                                     this.error = '';
+                                     if (! this.code.trim()) { this.clear(); return; }
+                                     this.loading = true;
+                                     try {
+                                         const res = await fetch(@js(route('courses.coupon', $course)), {
+                                             method: 'POST',
+                                             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': @js(csrf_token()) },
+                                             body: JSON.stringify({ coupon_code: this.code }),
+                                         });
+                                         const data = await res.json();
+                                         if (! res.ok || ! data.ok) { this.error = data.message || 'This coupon code is not valid.'; this.clear(); return; }
+                                         this.appliedCode = data.code || '';
+                                         this.discount = Number(data.discount);
+                                         this.total = Number(data.total);
+                                     } catch (e) {
+                                         this.error = 'Could not check the coupon. Please try again.';
+                                         this.clear();
+                                     } finally {
+                                         this.loading = false;
+                                     }
+                                 },
+                                 clear() { this.appliedCode = ''; this.discount = 0; this.total = this.base; },
+                             }"
+                             x-init="if (appliedCode) apply()">
+                            <h2 class="text-sm font-bold text-navy-900">Have a coupon?</h2>
+                            <div class="flex gap-2">
+                                <input type="text" x-model="code" x-on:keydown.enter.prevent="apply()" placeholder="Coupon code" autocomplete="off"
+                                       class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm uppercase placeholder:normal-case focus:border-brand-500 focus:ring-2 focus:ring-brand-600/20">
+                                <button type="button" x-on:click="apply()" x-bind:disabled="loading"
+                                        class="shrink-0 rounded-xl border border-brand-600 px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50 disabled:opacity-60">
+                                    <span x-show="! loading">Apply</span><span x-show="loading">…</span>
+                                </button>
+                            </div>
+                            <input type="hidden" name="coupon_code" x-bind:value="appliedCode">
+                            <x-error for="coupon_code" />
+                            <p x-show="error" x-text="error" class="text-sm font-medium text-red-600" x-cloak></p>
+
+                            <div class="rounded-xl bg-slate-50 p-3 text-sm" x-show="appliedCode" x-cloak>
+                                <div class="flex items-center justify-between text-slate-600">
+                                    <span>Subtotal</span><span x-text="money(base)"></span>
+                                </div>
+                                <div class="mt-1 flex items-center justify-between text-emerald-700">
+                                    <span>Coupon <span class="font-semibold" x-text="appliedCode"></span></span>
+                                    <span>−<span x-text="money(discount)"></span></span>
+                                </div>
+                                <div class="mt-2 flex items-center justify-between border-t border-slate-200 pt-2 text-base font-extrabold text-slate-900">
+                                    <span>Total payable</span><span x-text="money(total)"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="border-line">
+
                         <div class="space-y-3">
                             <h2 class="text-sm font-bold text-navy-900">Payment</h2>
                             @if ($instructions)

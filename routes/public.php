@@ -18,6 +18,7 @@ Route::get('/courses/{course:slug}', [CourseController::class, 'show'])->name('c
 // No-login course enrolment (name + phone + email, manual bKash/Nagad). The buyer gets a tracking
 // number; the admin verifies the payment; a signed URL reaches the confirmation + receipt PDF.
 Route::get('/courses/{course:slug}/enroll', [CoursePurchaseController::class, 'show'])->name('courses.enroll');
+Route::post('/courses/{course:slug}/coupon', [CoursePurchaseController::class, 'coupon'])->middleware('throttle:20,1')->name('courses.coupon');
 Route::post('/courses/{course:slug}/enroll', [CoursePurchaseController::class, 'store'])->middleware('throttle:manual-payment')->name('courses.enroll.store');
 Route::get('/course-orders/{order:order_number}/confirmation', [CoursePurchaseController::class, 'done'])->middleware('signed')->name('courses.enroll.done');
 Route::get('/course-orders/{order:order_number}/receipt', [CoursePurchaseController::class, 'receipt'])->middleware('signed')->name('courses.receipt');
