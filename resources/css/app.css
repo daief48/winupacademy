@@ -53,6 +53,16 @@
     --color-canvas: #f4f8ff;
     --color-line: #dce6f5;
 
+    /* Decorative accents used by the aurora/gradient/timeline helpers below.
+       Defined as tokens so the runtime theme switcher can recolour every blue
+       glow and gradient; a theme that emits no override (Ocean) keeps these exact
+       values, so the compiled default is unchanged. */
+    --color-glow: #22d3ee;            /* cyan glow blobs, borders, timeline fill */
+    --color-aurora-end: #0b4fb8;      /* bright end of the dark hero gradient */
+    --color-aurora-end-soft: #0f3a8f; /* bright end of the soft dark gradient */
+    --color-text-grad-end: #0e7490;   /* teal tail of the on-light heading gradient */
+    --color-sky-light: #bae6fd;       /* light mid-stop of the on-dark heading gradient */
+
     --color-gold-50: #fff8e6;
     --color-gold-400: #fbbf24;
     --color-gold-500: #f5b301;
@@ -117,11 +127,11 @@
 
     /* On dark surfaces the focus ring flips to cyan so it keeps 3:1 contrast. */
     .on-dark :focus-visible {
-        outline-color: #67e8f9;
+        outline-color: var(--color-sky-glow);
     }
 
     ::selection {
-        background: rgb(30 144 255 / 0.25);
+        background: color-mix(in srgb, var(--color-accent) 25%, transparent);
     }
 
     [x-cloak] {
@@ -158,7 +168,7 @@
     }
 
     .glass-dark {
-        background: rgb(8 42 94 / 0.7);
+        background: color-mix(in srgb, var(--color-navy-900) 70%, transparent);
         border: 1px solid rgb(255 255 255 / 0.14);
         box-shadow: 0 1px 0 rgb(255 255 255 / 0.08) inset;
     }
@@ -182,7 +192,7 @@
         }
 
         .glass-dark {
-            background: #0d3270;
+            background: var(--color-brand-900);
             backdrop-filter: none;
         }
     }
@@ -192,7 +202,7 @@
         border: 1.5px solid transparent;
         background:
             linear-gradient(#fff, #fff) padding-box,
-            linear-gradient(135deg, #1e90ff, #22d3ee 40%, #1363df 70%, #fbbf24) border-box;
+            linear-gradient(135deg, var(--color-accent), var(--color-glow) 40%, var(--color-brand-600) 70%, var(--color-gold-400)) border-box;
     }
 
     /* Rotating conic border (shimmer). Static gradient fallback where @property is unsupported. */
@@ -206,7 +216,7 @@
         border: 2px solid transparent;
         background:
             linear-gradient(#fff, #fff) padding-box,
-            conic-gradient(from var(--spin), #1e90ff, #22d3ee, #fbbf24, #1363df, #1e90ff) border-box;
+            conic-gradient(from var(--spin), var(--color-accent), var(--color-glow), var(--color-gold-400), var(--color-brand-600), var(--color-accent)) border-box;
         animation: spin-border 7s linear infinite;
     }
 
@@ -217,17 +227,17 @@
     /* ---- Dark hero background: navy to electric blue with static aurora glows ---- */
     .bg-aurora {
         background:
-            radial-gradient(60% 55% at 88% 0%, rgb(34 211 238 / 0.3), transparent 62%),
-            radial-gradient(55% 65% at 0% 100%, rgb(30 144 255 / 0.4), transparent 62%),
-            radial-gradient(40% 40% at 62% 105%, rgb(251 191 36 / 0.12), transparent 65%),
-            linear-gradient(160deg, #051b3e 0%, #082a5e 46%, #0b4fb8 125%);
+            radial-gradient(60% 55% at 88% 0%, color-mix(in srgb, var(--color-glow) 30%, transparent), transparent 62%),
+            radial-gradient(55% 65% at 0% 100%, color-mix(in srgb, var(--color-accent) 40%, transparent), transparent 62%),
+            radial-gradient(40% 40% at 62% 105%, color-mix(in srgb, var(--color-gold-400) 12%, transparent), transparent 65%),
+            linear-gradient(160deg, var(--color-navy-950) 0%, var(--color-navy-900) 46%, var(--color-aurora-end) 125%);
     }
 
     .bg-aurora-soft {
         background:
-            radial-gradient(70% 90% at 100% 0%, rgb(34 211 238 / 0.2), transparent 62%),
-            radial-gradient(60% 80% at 0% 100%, rgb(30 144 255 / 0.28), transparent 62%),
-            linear-gradient(160deg, #051b3e 0%, #082a5e 60%, #0f3a8f 130%);
+            radial-gradient(70% 90% at 100% 0%, color-mix(in srgb, var(--color-glow) 20%, transparent), transparent 62%),
+            radial-gradient(60% 80% at 0% 100%, color-mix(in srgb, var(--color-accent) 28%, transparent), transparent 62%),
+            linear-gradient(160deg, var(--color-navy-950) 0%, var(--color-navy-900) 60%, var(--color-aurora-end-soft) 130%);
     }
 
     .bg-grid {
@@ -253,13 +263,13 @@
     }
 
     .bg-dots {
-        background-image: radial-gradient(rgb(19 99 223 / 0.16) 1px, transparent 1px);
+        background-image: radial-gradient(color-mix(in srgb, var(--color-brand-600) 16%, transparent) 1px, transparent 1px);
         background-size: 22px 22px;
     }
 
     /* ---- Gradient text (large headings only; never use accent #1E90FF alone for text) ---- */
     .text-gradient {
-        background-image: linear-gradient(100deg, #1363df 0%, #2a76ea 50%, #0e7490 100%);
+        background-image: linear-gradient(100deg, var(--color-brand-600) 0%, var(--color-brand-500) 50%, var(--color-text-grad-end) 100%);
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
@@ -267,7 +277,7 @@
     }
 
     .text-gradient-light {
-        background-image: linear-gradient(100deg, #ffffff 0%, #bae6fd 50%, #5cb3ff 100%);
+        background-image: linear-gradient(100deg, #ffffff 0%, var(--color-sky-light) 50%, var(--color-sky-glow) 100%);
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
@@ -326,7 +336,7 @@
         pointer-events: none;
         opacity: 0;
         transition: opacity 0.3s;
-        background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgb(30 144 255 / 0.14), transparent 70%);
+        background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--color-accent) 14%, transparent), transparent 70%);
     }
 
     .spotlight:hover::before {
@@ -359,7 +369,7 @@
         width: 2px;
         margin-left: -1px;
         border-radius: 2px;
-        background: rgb(8 42 94 / 0.1);
+        background: color-mix(in srgb, var(--color-navy-900) 10%, transparent);
     }
 
     .timeline-fill {
@@ -367,8 +377,8 @@
         inset: 0 0 auto 0;
         height: calc(var(--p, 1) * 100%);
         border-radius: inherit;
-        background: linear-gradient(180deg, #1e90ff, #22d3ee);
-        box-shadow: 0 0 12px rgb(30 144 255 / 0.6);
+        background: linear-gradient(180deg, var(--color-accent), var(--color-glow));
+        box-shadow: 0 0 12px color-mix(in srgb, var(--color-accent) 60%, transparent);
     }
 
     /* Readable rich text for lesson content, policies and long descriptions (no typography plugin). */

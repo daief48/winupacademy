@@ -13,7 +13,7 @@
     <nav aria-label="Filter review" class="mb-6 flex flex-wrap gap-2">
         @foreach ($filters as $key => $label)
             <a href="{{ route('attempts.review', $key === 'all' ? [$attempt] : [$attempt, 'filter' => $key]) }}" @if ($filter === $key) aria-current="page" @endif
-                class="inline-flex min-h-11 items-center rounded-full px-5 text-sm font-semibold ring-1 ring-inset {{ $filter === $key ? 'bg-gradient-to-b from-[#1a6ff0] to-brand-700 text-white shadow-glow ring-white/20' : 'bg-white text-slate-700 ring-slate-300 hover:ring-brand-600' }}">{{ $label }} ({{ $counts[$key] }})</a>
+                class="inline-flex min-h-11 items-center rounded-full px-5 text-sm font-semibold ring-1 ring-inset {{ $filter === $key ? 'bg-gradient-to-b from-brand-500 to-brand-700 text-white shadow-glow ring-white/20' : 'bg-white text-slate-700 ring-slate-300 hover:ring-brand-600' }}">{{ $label }} ({{ $counts[$key] }})</a>
         @endforeach
     </nav>
 

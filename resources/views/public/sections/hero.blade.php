@@ -21,7 +21,7 @@
 <section id="home-hero" class="on-dark bg-aurora relative -mt-[4.5rem] overflow-hidden pt-[4.5rem] text-white">
     <x-aurora />
     <div class="glow-orb top-16 -left-24 size-72 bg-accent/40" aria-hidden="true"></div>
-    <div class="glow-orb -right-24 bottom-0 size-80 bg-cyan-400/30 [animation-delay:-3s]" aria-hidden="true"></div>
+    <div class="glow-orb -right-24 bottom-0 size-80 bg-glow/30 [animation-delay:-3s]" aria-hidden="true"></div>
 
     <div class="container-page hero-scene relative">
         {{-- The whole hero leans together in 3D (data-tilt); layers float at different depths. --}}
@@ -67,7 +67,7 @@
             <figure class="relative mx-auto max-w-sm [transform-style:preserve-3d] lg:col-span-6 lg:max-w-md" data-depth="60">
                 @if ($photo)
                     {{-- glow (recedes) --}}
-                    <div class="absolute -inset-5 rounded-[2.75rem] bg-gradient-to-br from-accent/50 via-cyan-300/20 to-transparent blur-3xl" data-depth="-40" aria-hidden="true"></div>
+                    <div class="absolute -inset-5 rounded-[2.75rem] bg-gradient-to-br from-accent/50 via-glow/20 to-transparent blur-3xl" data-depth="-40" aria-hidden="true"></div>
                     {{-- photo in a glass frame (comes forward) --}}
                     <div class="sheen relative rounded-[2rem] bg-gradient-to-br from-white/30 to-white/5 p-1.5 shadow-pop" data-depth="30">
                         <img src="{{ asset($photo) }}" alt="{{ $instructorName }}" width="480" height="560" fetchpriority="high"

@@ -67,6 +67,11 @@ class Theme
                 '--color-sky-glow' => '#5cb3ff',
                 '--color-canvas' => '#f4f8ff',
                 '--color-line' => '#dce6f5',
+                '--color-glow' => '#22d3ee',
+                '--color-aurora-end' => '#0b4fb8',
+                '--color-aurora-end-soft' => '#0f3a8f',
+                '--color-text-grad-end' => '#0e7490',
+                '--color-sky-light' => '#bae6fd',
             ],
 
             // Deep red / maroon + orange + gold on cream.
@@ -101,6 +106,12 @@ class Theme
                 '--color-sky-glow' => '#ff9e57',
                 '--color-canvas' => '#fdf5ec',
                 '--color-line' => '#f0dcd9',
+                // Warm decorative accents: every blue glow/gradient becomes orange/red/maroon.
+                '--color-glow' => '#ff8c42',            /* warm orange glow (was cyan) */
+                '--color-aurora-end' => '#e85d04',      /* deep-orange end of the hero gradient */
+                '--color-aurora-end-soft' => '#b31236', /* crimson-red end of the soft gradient */
+                '--color-text-grad-end' => '#e85d04',   /* deep-orange tail of on-light headings */
+                '--color-sky-light' => '#ffd9b0',       /* pale peach mid of on-dark headings */
                 // Warm glow shadows so primary/amber CTAs match the palette.
                 '--shadow-glow' => '0 8px 24px -6px rgb(201 24 74 / 0.5), 0 2px 6px rgb(201 24 74 / 0.28)',
             ],

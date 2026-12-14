@@ -5,7 +5,7 @@
                 <x-aurora :blobs="false" />
                 @if ($S('instructor.photo'))
                     <div class="sheen relative lg:col-span-4 [transform-style:preserve-3d]" data-tilt="9">
-                        <div class="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-accent/40 to-cyan-300/10 blur-2xl" aria-hidden="true"></div>
+                        <div class="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-accent/40 to-glow/10 blur-2xl" aria-hidden="true"></div>
                         <img src="{{ asset($S('instructor.photo')) }}" alt="{{ $S('instructor.name') }}" loading="lazy" width="400" height="460" data-depth="55"
                             class="relative mx-auto aspect-[6/7] w-full max-w-xs rounded-3xl bg-navy-700 object-cover object-top ring-4 ring-white/15">
                     </div>

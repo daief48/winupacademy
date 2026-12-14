@@ -13,8 +13,8 @@
 .admin-filter input:focus-visible,
 .admin-filter select:focus-visible {
     outline: none;
-    border-color: #1363df;
-    box-shadow: 0 0 0 4px rgb(19 99 223 / 0.15);
+    border-color: var(--color-brand-600);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-brand-600) 15%, transparent);
 }
 
 /* Row action links inside admin tables: comfortable hit area without bloating row height */
@@ -27,7 +27,7 @@
 
 /* Table scroll region keyboard focus */
 .admin-table-wrap:focus-visible {
-    outline: 3px solid #1363df;
+    outline: 3px solid var(--color-brand-600);
     outline-offset: 2px;
 }
 

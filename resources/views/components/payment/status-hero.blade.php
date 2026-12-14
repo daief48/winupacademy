@@ -4,7 +4,7 @@
     $t = [
         'paid' => ['bg-emerald-50 border-emerald-300 text-emerald-900', 'bg-emerald-600 text-white', 'Paid'],
         'review' => ['bg-amber-50 border-amber-300 text-amber-900', 'bg-amber-500 text-navy-950', 'Under review'],
-        'pending' => ['bg-sky-50 border-sky-300 text-sky-900', 'bg-sky-700 text-white', 'Awaiting payment'],
+        'pending' => ['bg-orange-50 border-orange-300 text-orange-900', 'bg-orange-600 text-white', 'Awaiting payment'],
         'failed' => ['bg-red-50 border-red-300 text-red-900', 'bg-red-700 text-white', 'Not completed'],
         'cancelled' => ['bg-slate-100 border-slate-300 text-slate-800', 'bg-slate-600 text-white', 'Cancelled'],
         'refunded' => ['bg-violet-50 border-violet-300 text-violet-900', 'bg-violet-700 text-white', 'Refunded'],

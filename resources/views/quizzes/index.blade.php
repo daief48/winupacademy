@@ -19,7 +19,7 @@
                 @php $active = ($access?->value) === $value; @endphp
                 <a href="{{ route('quizzes.index', array_filter(['access' => $value, 'type' => $type?->value])) }}"
                     @if ($active) aria-current="page" @endif
-                    class="inline-flex min-h-11 items-center gap-1.5 rounded-full px-5 text-sm font-semibold ring-1 ring-inset transition {{ $active ? 'bg-gradient-to-b from-[#1a6ff0] to-brand-700 text-white shadow-glow ring-white/20' : 'bg-white text-slate-700 ring-slate-300 hover:ring-brand-600 hover:text-brand-700' }}">@if ($active)<x-icon name="check" class="size-4" />@endif{{ $label }}</a>
+                    class="inline-flex min-h-11 items-center gap-1.5 rounded-full px-5 text-sm font-semibold ring-1 ring-inset transition {{ $active ? 'bg-gradient-to-b from-brand-500 to-brand-700 text-white shadow-glow ring-white/20' : 'bg-white text-slate-700 ring-slate-300 hover:ring-brand-600 hover:text-brand-700' }}">@if ($active)<x-icon name="check" class="size-4" />@endif{{ $label }}</a>
             @endforeach
         </nav>
         <nav aria-label="Filter by type" class="flex flex-wrap items-center gap-1 rounded-full bg-slate-100 p-1 text-sm">

@@ -24,19 +24,19 @@
 .st-bar { width: calc(var(--v, 0) * 100%); }
 
 /* Quiz option cards: the real input stays in the DOM (sr-visible, focus ring on the card). */
-.q-opt { position: relative; display: flex; min-height: 3.5rem; cursor: pointer; align-items: center; gap: 0.875rem; border-radius: 1rem; border: 2px solid #dce6f5; background: #fff; padding: 0.75rem 1rem; transition: border-color 0.15s, background-color 0.15s, transform 0.15s; }
-.q-opt:hover { border-color: #8ebcff; }
+.q-opt { position: relative; display: flex; min-height: 3.5rem; cursor: pointer; align-items: center; gap: 0.875rem; border-radius: 1rem; border: 2px solid var(--color-line); background: #fff; padding: 0.75rem 1rem; transition: border-color 0.15s, background-color 0.15s, transform 0.15s; }
+.q-opt:hover { border-color: var(--color-brand-300); }
 .q-opt:active { transform: scale(0.99); }
-.q-opt:has(input:checked) { border-color: #1363df; background: #eef5ff; box-shadow: 0 0 0 3px rgb(19 99 223 / 0.12); }
-.q-opt:has(input:focus-visible) { outline: 3px solid #1363df; outline-offset: 2px; }
+.q-opt:has(input:checked) { border-color: var(--color-brand-600); background: var(--color-brand-50); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand-600) 12%, transparent); }
+.q-opt:has(input:focus-visible) { outline: 3px solid var(--color-brand-600); outline-offset: 2px; }
 .q-opt input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; margin: 0; }
 .q-mark { display: grid; flex: none; place-items: center; width: 1.5rem; height: 1.5rem; border: 2px solid #94a3b8; background: #fff; color: transparent; transition: background-color 0.15s, border-color 0.15s; }
 .q-mark svg { width: 0.95rem; height: 0.95rem; }
 .q-mark.is-radio { border-radius: 9999px; }
 .q-mark.is-check { border-radius: 0.4rem; }
-.q-opt:has(input:checked) .q-mark { border-color: #1363df; background: #1363df; color: #fff; }
-.q-opt:has(input:checked) .q-key { background: #1363df; color: #fff; }
-.q-key { display: grid; flex: none; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 0.5rem; background: #eef5ff; color: #0f4fb5; font-size: 0.8rem; font-weight: 700; }
+.q-opt:has(input:checked) .q-mark { border-color: var(--color-brand-600); background: var(--color-brand-600); color: #fff; }
+.q-opt:has(input:checked) .q-key { background: var(--color-brand-600); color: #fff; }
+.q-key { display: grid; flex: none; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 0.5rem; background: var(--color-brand-50); color: var(--color-brand-700); font-size: 0.8rem; font-weight: 700; }
 
 @media (prefers-reduced-motion: reduce) {
     .st-ring, .st-rise { animation: none; }

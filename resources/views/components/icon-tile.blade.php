@@ -3,7 +3,7 @@
 @php
     $tones = [
         'brand' => 'bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-glow',
-        'cyan' => 'bg-gradient-to-br from-cyan-400 to-brand-500 text-white shadow-[0_8px_20px_-6px_rgb(34_211_238/.6)]',
+        'cyan' => 'bg-gradient-to-br from-glow to-brand-500 text-white shadow-glow',
         'amber' => 'bg-gradient-to-br from-gold-400 to-gold-500 text-navy-950 shadow-glow-amber',
         'navy' => 'bg-gradient-to-br from-navy-700 to-navy-950 text-white shadow-sm',
         'soft' => 'bg-brand-50 text-brand-600 ring-1 ring-brand-100',

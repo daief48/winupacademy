@@ -2,7 +2,7 @@
 @php
     $count = $quiz->question_limit ? min($quiz->questions_count, $quiz->question_limit) : $quiz->questions_count;
     $pass = rtrim(rtrim((string) $quiz->pass_mark, '0'), '.');
-    $accent = $quiz->isFree() ? 'from-emerald-500 to-cyan-400' : ($locked ? 'from-slate-300 to-slate-200' : 'from-gold-500 to-gold-400');
+    $accent = $quiz->isFree() ? 'from-emerald-500 to-emerald-400' : ($locked ? 'from-slate-300 to-slate-200' : 'from-gold-500 to-gold-400');
 @endphp
 <article class="lift group relative flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-white p-5 shadow-card focus-within:ring-2 focus-within:ring-brand-600 {{ $locked ? 'bg-slate-50/60' : '' }}">
     <span class="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r {{ $accent }}" aria-hidden="true"></span>
