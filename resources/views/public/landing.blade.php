@@ -17,7 +17,10 @@
     @if ($course)
         @include('public.sections.pricing')
     @endif
-    @include('public.sections.quizzes')
+    {{-- Quizzes are a separate product: only advertise them on the home page, never inside a course. --}}
+    @if ($isHome)
+        @include('public.sections.quizzes')
+    @endif
     @include('public.sections.compare')
     @include('public.sections.faq')
     @include('public.sections.contact')
