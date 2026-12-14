@@ -18,10 +18,14 @@ class OrderController extends AdminController
 {
     public function index(Request $request)
     {
-        // Two sidebar entries, one controller: course orders vs quiz/package orders.
-        $kind = $request->routeIs('admin.orders.quizzes') ? 'quiz' : 'course';
+        // Separate sidebar entries, one controller: course vs quiz/package vs PDF orders.
+        $kind = match (true) {
+            $request->routeIs('admin.orders.quizzes') => 'quiz',
+            $request->routeIs('admin.orders.pdfs') => 'pdf',
+            default => 'course',
+        };
 
-        $orders = $this->filtered($request, $kind)->with(['user:id,name,email,phone', 'course:id,title', 'quiz:id,title', 'bundle:id,title', 'payments'])
+        $orders = $this->filtered($request, $kind)->with(['user:id,name,email,phone', 'course:id,title', 'quiz:id,title', 'bundle:id,title', 'pdf:id,title', 'payments'])
             ->latest('id')->paginate(self::PER_PAGE)->withQueryString();
 
         return view('admin.orders.index', [
@@ -55,7 +59,7 @@ class OrderController extends AdminController
 
     public function show(Order $order)
     {
-        $order->load(['user', 'course', 'quiz', 'bundle', 'coupon', 'payments.verifier:id,name']);
+        $order->load(['user', 'course', 'quiz', 'bundle', 'pdf', 'coupon', 'payments.verifier:id,name']);
         $enrollment = Enrollment::where('user_id', $order->user_id)->where('course_id', $order->course_id)->first();
 
         return view('admin.orders.show', compact('order', 'enrollment'));
@@ -80,6 +84,7 @@ class OrderController extends AdminController
         return Order::query()
             ->when($kind === 'course', fn ($q) => $q->whereNotNull('course_id'))
             ->when($kind === 'quiz', fn ($q) => $q->where(fn ($w) => $w->whereNotNull('quiz_id')->orWhereNotNull('quiz_bundle_id')))
+            ->when($kind === 'pdf', fn ($q) => $q->whereNotNull('pdf_id'))
             ->when($request->string('q')->trim()->value(), function ($q, $term) {
                 $like = $this->like($term);
                 $q->where(fn ($w) => $w->where('order_number', 'like', $like)->orWhere('coupon_code', 'like', $like)

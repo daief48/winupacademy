@@ -20,13 +20,14 @@
         ['Home', 'home', 'home'],
         ['Courses', 'courses.index', 'courses.*'],
         ['Quizzes', 'quizzes.index', 'quizzes.*'],
+        ['PDFs', 'pdfs.index', 'pdfs.*'],
         ['About', 'about', 'about'],
         ['FAQ', 'faq', 'faq'],
         ['Contact', 'contact', 'contact'],
     ];
     // Public (customer) navbar only ever links to the customer dashboard; admins reach their panel via /admin.
     $isAdminUser = (bool) $user?->isAdmin();
-    $showCta = request()->routeIs('home', 'courses.*', 'about', 'faq', 'contact', 'quizzes.index', 'privacy', 'terms', 'refund-policy');
+    $showCta = request()->routeIs('home', 'courses.*', 'about', 'faq', 'contact', 'quizzes.index', 'pdfs.index', 'pdfs.category', 'privacy', 'terms', 'refund-policy');
 @endphp
 <body class="flex min-h-full flex-col">
     <div class="scroll-progress" aria-hidden="true"></div>
@@ -163,6 +164,7 @@
                 <ul class="mt-4 space-y-2.5 text-sm">
                     <li><a class="transition hover:text-white" href="{{ route('courses.index') }}">Courses</a></li>
                     <li><a class="transition hover:text-white" href="{{ route('quizzes.index') }}">Practice quizzes</a></li>
+                    <li><a class="transition hover:text-white" href="{{ route('pdfs.index') }}">PDF library</a></li>
                     <li><a class="transition hover:text-white" href="{{ route('courses.tracking') }}">Track order</a></li>
                     <li><a class="transition hover:text-white" href="{{ route('faq') }}">FAQ</a></li>
                     <li><a class="transition hover:text-white" href="{{ route('about') }}">About us</a></li>

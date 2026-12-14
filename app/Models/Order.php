@@ -70,6 +70,12 @@ class Order extends Model
         return $this->course_id !== null;
     }
 
+    /** A PDF-document purchase (manual payment, same flow as a paid quiz). */
+    public function isForPdf(): bool
+    {
+        return $this->pdf_id !== null;
+    }
+
     /** Buyer name for display: the account holder (quiz/bundle) or the guest buyer (course). */
     public function buyerName(): ?string
     {
@@ -92,6 +98,7 @@ class Order extends Model
         return match (true) {
             $this->isForBundle() => $this->bundle?->title,
             $this->isForQuiz() => $this->quiz?->title,
+            $this->isForPdf() => $this->pdf?->title,
             default => $this->course?->title,
         };
     }
@@ -114,6 +121,11 @@ class Order extends Model
     public function bundle(): BelongsTo
     {
         return $this->belongsTo(QuizBundle::class, 'quiz_bundle_id');
+    }
+
+    public function pdf(): BelongsTo
+    {
+        return $this->belongsTo(Pdf::class);
     }
 
     public function coupon(): BelongsTo

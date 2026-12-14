@@ -14,7 +14,8 @@
                 @else
                     <div><dt class="text-slate-500">Buyer</dt><dd>{{ $order->buyerName() ?: '-' }}<br><span class="text-slate-600">{{ $order->buyerPhone() ?: '-' }}@if ($order->buyerEmail()) · {{ $order->buyerEmail() }}@endif</span></dd></div>
                 @endif
-                <div><dt class="text-slate-500">{{ $order->isForBundle() ? 'Package' : ($order->isForQuiz() ? 'Quiz' : 'Course') }}</dt><dd>{{ $order->itemTitle() }}@if ($order->isForCourse() && $order->course?->duration_label) <span class="text-slate-500">({{ $order->course->duration_label }})</span>@endif</dd></div>
+                @php $itemKind = match (true) { $order->isForBundle() => 'Package', $order->isForQuiz() => 'Quiz', $order->isForPdf() => 'Document', default => 'Course' }; @endphp
+                <div><dt class="text-slate-500">{{ $itemKind }}</dt><dd>{{ $order->itemTitle() }}@if ($order->isForCourse() && $order->course?->duration_label) <span class="text-slate-500">({{ $order->course->duration_label }})</span>@endif</dd></div>
                 <div><dt class="text-slate-500">Subtotal</dt><dd>{{ \App\Support\Money::format($order->subtotal) }}</dd></div>
                 <div><dt class="text-slate-500">Discount</dt><dd>{{ \App\Support\Money::format($order->discount) }}@if ($order->coupon_code) ({{ $order->coupon_code }})@endif</dd></div>
                 <div><dt class="text-slate-500">Total</dt><dd class="font-bold text-navy-900">{{ \App\Support\Money::format($order->total) }} {{ $order->currency }}</dd></div>

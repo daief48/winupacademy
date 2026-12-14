@@ -1,5 +1,10 @@
 @extends('layouts.admin')
-@php $isQuiz = ($kind ?? 'course') === 'quiz'; $pageTitle = $isQuiz ? 'Quiz orders' : 'Course orders'; @endphp
+@php
+    $kind = $kind ?? 'course';
+    $isCourse = $kind === 'course';
+    $pageTitle = match ($kind) { 'quiz' => 'Quiz orders', 'pdf' => 'PDF orders', default => 'Course orders' };
+    $itemLabel = match ($kind) { 'quiz' => 'Quiz / package', 'pdf' => 'Document', default => 'Course' };
+@endphp
 @section('title', $pageTitle)
 @section('heading', $pageTitle)
 @section('actions')<x-button :href="route('admin.orders.export', request()->query())" variant="outline" size="sm">Export CSV</x-button>@endsection
@@ -10,7 +15,7 @@
             ['name' => 'status', 'label' => 'Status', 'options' => collect(\App\Enums\OrderStatus::cases())->mapWithKeys(fn ($c) => [$c->value => $c->label()])->all()],
             ['name' => 'gateway', 'label' => 'Gateway', 'options' => collect(\App\Enums\PaymentGateway::cases())->mapWithKeys(fn ($c) => [$c->value => $c->label()])->all()],
         ];
-        if (! $isQuiz) {
+        if ($isCourse) {
             $filters[] = ['name' => 'course', 'label' => 'Course', 'options' => $courses];
         }
     @endphp
@@ -23,7 +28,7 @@
         <x-empty-state title="No orders found" icon="receipt" />
     @else
         <x-admin.table>
-            <x-slot:head><th>Order</th><th>Student</th><th>Phone</th><th>{{ $isQuiz ? 'Quiz / package' : 'Course' }}</th><th>Total</th><th>Gateway</th><th>Status</th><th>Date</th><th></th></x-slot:head>
+            <x-slot:head><th>Order</th><th>Student</th><th>Phone</th><th>{{ $itemLabel }}</th><th>Total</th><th>Gateway</th><th>Status</th><th>Date</th><th></th></x-slot:head>
             @foreach ($orders as $o)
                 <tr>
                     <td class="font-medium text-navy-900">{{ $o->order_number }}</td>

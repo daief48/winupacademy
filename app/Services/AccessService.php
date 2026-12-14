@@ -7,6 +7,8 @@ use App\Enums\EnrollmentStatus;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Lesson;
+use App\Models\Pdf;
+use App\Models\PdfGrant;
 use App\Models\Quiz;
 use App\Models\QuizAccess;
 use App\Models\QuizAttempt;
@@ -102,6 +104,45 @@ class AccessService
         }
 
         return $quiz->isFree() || $this->hasQuizAccess($user, $quiz);
+    }
+
+    /**
+     * Entitlement to read one paid PDF. Admins always; otherwise an active pdf_grant row on an
+     * active account (bought the document and the admin approved the payment).
+     */
+    public function hasPdfAccess(?User $user, Pdf $pdf): bool
+    {
+        if (! $user || ! $user->is_active) {
+            return false;
+        }
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        return PdfGrant::query()
+            ->where('user_id', $user->id)
+            ->where('pdf_id', $pdf->id)
+            ->where('status', 'active')
+            ->exists();
+    }
+
+    /** Published, and — when attached to a category — that category is published too. */
+    public function pdfIsLive(Pdf $pdf): bool
+    {
+        return $pdf->is_published && ($pdf->category_id === null || $pdf->category?->is_published);
+    }
+
+    /** Free PDFs are open to everyone; paid PDFs need an entitlement (purchase or admin). */
+    public function canViewPdf(?User $user, Pdf $pdf): bool
+    {
+        if ($user?->isAdmin()) {
+            return true;
+        }
+        if (! $this->pdfIsLive($pdf)) {
+            return false;
+        }
+
+        return $pdf->isFree() || $this->hasPdfAccess($user, $pdf);
     }
 
     /** Preview lessons are public; everything else needs premium on the lesson's course. */

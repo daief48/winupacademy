@@ -15,12 +15,17 @@
             ['Courses', 'admin.courses.index', 'admin.courses.*,admin.modules.*', 'book'],
             ['Quizzes', 'admin.quizzes.index', 'admin.quizzes.*,admin.questions.*', 'clipboard'],
             ['Packages', 'admin.bundles.index', 'admin.bundles.*', 'tag'],
+            ['PDF library', null, 'admin.pdfs.*,admin.pdf-categories.*', 'book', [
+                ['Documents', 'admin.pdfs.index', 'admin.pdfs.*', 'clipboard'],
+                ['Categories', 'admin.pdf-categories.index', 'admin.pdf-categories.*', 'tag'],
+            ]],
             ['Attempts', 'admin.attempts.index', 'admin.attempts.*', 'clock'],
             ['Analytics', 'admin.analytics', 'admin.analytics', 'chart'],
         ],
         'Sales' => [
             ['Course orders', 'admin.orders.courses', 'admin.orders.courses', 'receipt'],
             ['Quiz orders', 'admin.orders.quizzes', 'admin.orders.quizzes', 'clipboard'],
+            ['PDF orders', 'admin.orders.pdfs', 'admin.orders.pdfs', 'receipt'],
             ['Payments', 'admin.payments.index', 'admin.payments.*', 'credit-card'],
             ['Coupons', 'admin.coupons.index', 'admin.coupons.*', 'tag'],
             ['Pricing', 'admin.pricing.index', 'admin.pricing.*', 'tag'],

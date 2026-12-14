@@ -4,6 +4,8 @@
 
 use App\Http\Controllers\Course\CoursePurchaseController;
 use App\Http\Controllers\Course\TrackingController;
+use App\Http\Controllers\Pdf\PdfLibraryController;
+use App\Http\Controllers\Pdf\PdfPurchaseController;
 use App\Http\Controllers\Site\CourseController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\PageController;
@@ -14,6 +16,17 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
 Route::get('/courses/{course:slug}', [CourseController::class, 'show'])->name('courses.show');
+
+// PDF library: browse categories and read documents in-browser (view-only, never downloadable).
+// Free documents open to everyone; paid ones use the same manual-payment, no-login flow as a paid quiz.
+Route::get('/pdfs', [PdfLibraryController::class, 'index'])->name('pdfs.index');
+Route::get('/pdfs/category/{category:slug}', [PdfLibraryController::class, 'category'])->name('pdfs.category');
+Route::get('/pdfs/{pdf:slug}/buy', [PdfPurchaseController::class, 'show'])->name('pdfs.buy');
+Route::post('/pdfs/{pdf:slug}/buy', [PdfPurchaseController::class, 'store'])->middleware('throttle:manual-payment')->name('pdfs.buy.store');
+Route::get('/pdfs/{pdf:slug}/read', [PdfLibraryController::class, 'read'])->name('pdfs.read');
+Route::get('/pdfs/{pdf:slug}/stream', [PdfLibraryController::class, 'stream'])->name('pdfs.stream');
+Route::get('/pdfs/{pdf:slug}', [PdfLibraryController::class, 'show'])->name('pdfs.show');
+Route::get('/pdf-orders/{order:order_number}', [PdfPurchaseController::class, 'pending'])->name('pdfs.buy.pending');
 
 // No-login course enrolment (name + phone + email, manual bKash/Nagad). The buyer gets a tracking
 // number; the admin verifies the payment; a signed URL reaches the confirmation + receipt PDF.

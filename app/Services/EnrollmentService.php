@@ -11,6 +11,7 @@ use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\PdfGrant;
 use App\Models\QuizAccess;
 use App\Models\User;
 use App\Support\Money;
@@ -247,6 +248,16 @@ class EnrollmentService
             return;
         }
 
+        if ($order->isForPdf()) {
+            $user = User::query()->find($order->user_id);
+            if ($user && ! $user->is_active) {
+                $user->forceFill(['is_active' => true])->save();
+            }
+            $this->upsertPdfGrant($order->user_id, (int) $order->pdf_id, $order->id, $allowReactivate);
+
+            return;
+        }
+
         // A no-login course purchase has no account to enrol: the paid order itself is the record
         // (course delivery is handled off-site). Nothing to grant here.
         if ($order->user_id === null) {
@@ -288,6 +299,32 @@ class EnrollmentService
         }
 
         return $access;
+    }
+
+    private function upsertPdfGrant(int $userId, int $pdfId, ?int $orderId, bool $allowReactivate): PdfGrant
+    {
+        $grant = PdfGrant::query()->where('user_id', $userId)->where('pdf_id', $pdfId)->first();
+
+        if (! $grant) {
+            return PdfGrant::query()->forceCreate([
+                'user_id' => $userId,
+                'pdf_id' => $pdfId,
+                'order_id' => $orderId,
+                'status' => 'active',
+                'granted_at' => now(),
+            ]);
+        }
+
+        if ($allowReactivate && $grant->status !== 'active') {
+            $grant->forceFill([
+                'status' => 'active',
+                'revoked_at' => null,
+                'granted_at' => now(),
+                'order_id' => $orderId ?? $grant->order_id,
+            ])->save();
+        }
+
+        return $grant;
     }
 
     private function upsertActive(int $userId, int $courseId, ?int $orderId): Enrollment

@@ -18,6 +18,8 @@ use App\Http\Controllers\Admin\LessonController;
 use App\Http\Controllers\Admin\ModuleController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\PaymentController;
+use App\Http\Controllers\Admin\PdfCategoryController;
+use App\Http\Controllers\Admin\PdfController;
 use App\Http\Controllers\Admin\PricingController;
 use App\Http\Controllers\Admin\QuestionController;
 use App\Http\Controllers\Admin\QuestionImportController;
@@ -62,6 +64,10 @@ Route::middleware(['auth:admin', 'admin'])->prefix('admin')->name('admin.')->gro
     Route::resource('bundles', QuizBundleController::class)->except('show');
     Route::resource('quizzes.questions', QuestionController::class)->shallow()->except('show');
 
+    // PDF library: readable documents grouped in categories (some free, some paid).
+    Route::resource('pdf-categories', PdfCategoryController::class)->parameters(['pdf-categories' => 'pdfCategory'])->except('show');
+    Route::resource('pdfs', PdfController::class)->except('show');
+
     // Users and enrollments.
     Route::get('users', [UserController::class, 'index'])->name('users.index');
     Route::get('users/{user}', [UserController::class, 'show'])->name('users.show');
@@ -75,6 +81,7 @@ Route::middleware(['auth:admin', 'admin'])->prefix('admin')->name('admin.')->gro
     Route::get('orders', fn () => redirect()->route('admin.orders.courses'))->name('orders.index');
     Route::get('orders/courses', [OrderController::class, 'index'])->name('orders.courses');
     Route::get('orders/quizzes', [OrderController::class, 'index'])->name('orders.quizzes');
+    Route::get('orders/pdfs', [OrderController::class, 'index'])->name('orders.pdfs');
     Route::get('orders/export', [OrderController::class, 'export'])->name('orders.export');
     Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
     Route::post('orders/{order}/refund', [OrderController::class, 'refund'])->name('orders.refund');
