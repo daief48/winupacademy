@@ -58,6 +58,7 @@ class QuestionController extends AdminController
         $data = $request->validate([
             'questions' => ['required', 'array', 'min:1', 'max:50'],
             'questions.*.text' => ['required', 'string', 'max:5000'],
+            'questions.*.explanation' => ['nullable', 'string', 'max:5000'],
             'questions.*.options' => ['required', 'array', 'min:2', 'max:'.QuestionManager::MAX_OPTIONS],
             'questions.*.options.*' => ['nullable', 'string', 'max:500'],
             'questions.*.correct' => ['required', 'integer', 'min:0'],
@@ -72,7 +73,11 @@ class QuestionController extends AdminController
                 $raw[] = ['id' => null, 'text' => $text ?? '', 'correct' => (int) $q['correct'] === $oi];
             }
             try {
-                $prepared[] = ['text' => $q['text'], 'options' => QuestionManager::normaliseOptions(QuestionType::Single, $raw)];
+                $prepared[] = [
+                    'text' => $q['text'],
+                    'explanation' => $q['explanation'] ?? null,
+                    'options' => QuestionManager::normaliseOptions(QuestionType::Single, $raw),
+                ];
             } catch (InvalidArgumentException $e) {
                 throw ValidationException::withMessages(['questions' => 'Question '.($i + 1).': '.$e->getMessage()]);
             }
@@ -83,6 +88,7 @@ class QuestionController extends AdminController
                 QuestionManager::save($quiz, null, [
                     'type' => QuestionType::Single->value,
                     'text' => $p['text'],
+                    'explanation' => $p['explanation'],
                     'marks' => 1,
                     'topic' => $data['topic'] ?? null,
                     'is_active' => true,

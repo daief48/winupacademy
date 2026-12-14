@@ -13,9 +13,10 @@
             'text' => $q['text'] ?? '',
             'options' => array_pad(array_slice(array_values($q['options'] ?? []), 0, 4), 4, ''),
             'correct' => (int) ($q['correct'] ?? 0),
+            'explanation' => $q['explanation'] ?? '',
         ])->values()->all();
         if (empty($bulkInitial)) {
-            $bulkInitial = [['text' => '', 'options' => ['', '', '', ''], 'correct' => 0]];
+            $bulkInitial = [['text' => '', 'options' => ['', '', '', ''], 'correct' => 0, 'explanation' => '']];
         }
         $bulkErrors = collect($errors->getMessages())->filter(fn ($m, $k) => $k === 'topic' || str_starts_with($k, 'questions'))->flatten();
     @endphp
@@ -28,7 +29,7 @@
         <form method="POST" action="{{ route('admin.quizzes.questions.bulk', $quiz) }}"
             x-data="{
                 questions: @js($bulkInitial),
-                add() { if (this.questions.length < 50) this.questions.push({ text: '', options: ['', '', '', ''], correct: 0 }) },
+                add() { if (this.questions.length < 50) this.questions.push({ text: '', options: ['', '', '', ''], correct: 0, explanation: '' }) },
                 remove(i) { if (this.questions.length > 1) this.questions.splice(i, 1) },
             }">
             @csrf
@@ -54,6 +55,9 @@
                                 </label>
                             </template>
                         </div>
+                        <textarea :name="'questions[' + qi + '][explanation]'" x-model="q.explanation" rows="2"
+                            placeholder="Why is this the correct answer? (optional — shown in the result PDF)"
+                            class="mt-3 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-600 focus:ring-4 focus:ring-brand-600/15 focus:outline-none"></textarea>
                     </div>
                 </template>
             </div>
