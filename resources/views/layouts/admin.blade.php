@@ -39,6 +39,7 @@
                 ['Testimonials', 'admin.testimonials.index', 'admin.testimonials.*', 'chat'],
                 ['FAQs', 'admin.faqs.index', 'admin.faqs.*', 'question'],
             ]],
+            ['Theme colour', 'admin.theme.edit', 'admin.theme.*', 'sparkles'],
             ['Messages', 'admin.messages.index', 'admin.messages.*', 'chat'],
             ['Settings', 'admin.settings.edit', 'admin.settings.*', 'cog'],
             ['SEO', null, 'admin.seo.*,admin.redirects.*,admin.sitemap.*', 'search', [

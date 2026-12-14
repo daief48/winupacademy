@@ -3,7 +3,7 @@
 @props(['variant' => 'primary', 'size' => 'md', 'href' => null, 'type' => 'button', 'block' => false, 'shine' => null])
 @php
     $variants = [
-        'primary' => 'bg-gradient-to-b from-[#1a6ff0] to-brand-700 text-white shadow-glow ring-1 ring-inset ring-white/20 hover:-translate-y-0.5 hover:from-brand-600 hover:to-brand-800',
+        'primary' => 'bg-gradient-to-b from-brand-500 to-brand-700 text-white shadow-glow ring-1 ring-inset ring-white/20 hover:-translate-y-0.5 hover:from-brand-600 hover:to-brand-800',
         'amber' => 'bg-gradient-to-b from-gold-400 to-gold-500 text-navy-950 shadow-glow-amber ring-1 ring-inset ring-white/40 hover:-translate-y-0.5 hover:brightness-105',
         'navy' => 'bg-gradient-to-b from-navy-800 to-navy-950 text-white shadow-sm ring-1 ring-inset ring-white/10 hover:-translate-y-0.5 hover:from-navy-700',
         'secondary' => 'bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-100 hover:bg-brand-100',
