@@ -14,8 +14,6 @@
             <div class="grid gap-5 md:grid-cols-2">
                 <x-input name="title" label="Title" :value="$quiz->title" required maxlength="190" />
                 <x-input name="slug" label="URL slug" :value="$quiz->slug" hint="Leave empty to generate from the title." />
-                <x-select name="course_id" label="Course (optional)" :options="$courses" :value="$quiz->course_id" placeholder="No course — standalone quiz" hint="Leave empty for a standalone quiz." />
-                <x-select name="module_id" label="Module (optional)" :options="$modules" :value="$quiz->module_id" placeholder="No module" hint="Only for a course quiz; must belong to the chosen course." />
                 <div class="md:col-span-2"><x-textarea name="description" label="Description" :value="$quiz->description" rows="3" /></div>
             </div>
         </x-card>

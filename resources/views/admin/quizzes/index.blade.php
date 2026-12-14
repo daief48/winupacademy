@@ -5,7 +5,6 @@
 
 @section('content')
     <x-admin.search placeholder="Search quizzes by title" :filters="[
-        ['name' => 'course', 'label' => 'Course', 'options' => $courses],
         ['name' => 'type', 'label' => 'Type', 'options' => ['practice' => 'Practice', 'mock' => 'Mock test']],
         ['name' => 'access', 'label' => 'Access', 'options' => ['free' => 'Free', 'premium' => 'Premium']],
         ['name' => 'status', 'label' => 'Status', 'options' => ['published' => 'Published', 'draft' => 'Draft']],
@@ -18,7 +17,7 @@
             <x-slot:head><th>Quiz</th><th>Type</th><th>Access</th><th>Questions</th><th>Attempts</th><th>Status</th><th class="text-right">Actions</th></x-slot:head>
             @foreach ($quizzes as $quiz)
                 <tr>
-                    <td class="font-medium text-navy-900">{{ $quiz->title }}<p class="text-xs font-normal text-slate-500">{{ $quiz->course?->title }}</p></td>
+                    <td class="font-medium text-navy-900">{{ $quiz->title }}</td>
                     <td>{{ $quiz->type->label() }}@if ($quiz->duration_minutes) <span class="text-xs text-slate-500">({{ $quiz->duration_minutes }} min)</span>@endif</td>
                     <td><x-badge :type="$quiz->access->value" /></td>
                     <td>{{ $quiz->questions_count }}</td>

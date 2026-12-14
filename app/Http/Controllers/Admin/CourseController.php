@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Models\Course;
+use App\Models\Payment;
 use App\Models\Quiz;
 use App\Services\Admin\FileUploader;
 use App\Services\Admin\ImageUploader;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -59,11 +61,32 @@ class CourseController extends AdminController
 
     public function destroy(Course $course): RedirectResponse
     {
-        if ($course->orders()->exists() || $course->enrollments()->exists() || Quiz::withTrashed()->where('course_id', $course->id)->exists()) {
-            return back()->with('error', 'This course has orders, enrolments or quizzes, so it cannot be deleted. Unpublish it instead.');
+        // Protect real sales only: a real (non-demo) customer order blocks deletion. Quizzes are a
+        // separate product now, so they never block — they are detached (kept as standalone quizzes).
+        // Demo orders (admin_note='DEMO') and their payments are cleaned up so demo courses stay removable.
+        $hasRealOrder = $course->orders()
+            ->where(fn ($q) => $q->whereNull('admin_note')->orWhere('admin_note', '!=', 'DEMO'))
+            ->exists();
+
+        if ($hasRealOrder) {
+            return back()->with('error', 'This course has real customer orders, so it cannot be deleted. Unpublish it instead.');
         }
-        ImageUploader::delete($course->thumbnail);
-        $course->delete();
+
+        DB::transaction(function () use ($course) {
+            Quiz::where('course_id', $course->id)->update(['course_id' => null]);
+
+            $demoOrderIds = $course->orders()->where('admin_note', 'DEMO')->pluck('id');
+            if ($demoOrderIds->isNotEmpty()) {
+                Payment::whereIn('order_id', $demoOrderIds)->delete();
+                $course->orders()->whereIn('id', $demoOrderIds)->delete();
+            }
+            $course->enrollments()->delete();
+
+            ImageUploader::delete($course->thumbnail);
+            FileUploader::delete($course->brochure);
+            $course->delete();
+        });
+
         $this->log('course.deleted', null, "Deleted course {$course->title}");
 
         return redirect()->route('admin.courses.index')->with('success', 'Course deleted.');

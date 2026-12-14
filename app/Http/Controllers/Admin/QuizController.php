@@ -4,8 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\QuizAccess;
 use App\Enums\QuizType;
-use App\Models\Course;
-use App\Models\Module;
 use App\Models\Quiz;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,18 +15,17 @@ class QuizController extends AdminController
 {
     public function index(Request $request)
     {
-        $quizzes = Quiz::query()->with('course:id,title')
+        $quizzes = Quiz::query()
             ->withCount(['questions', 'attempts as submitted_attempts_count' => fn ($q) => $q->where('status', 'submitted')])
             ->when($request->string('q')->trim()->value(), fn ($q, $term) => $q->where('title', 'like', $this->like($term)))
             ->when(QuizType::tryFrom((string) $request->query('type')), fn ($q, $t) => $q->where('type', $t->value))
             ->when(QuizAccess::tryFrom((string) $request->query('access')), fn ($q, $a) => $q->where('access', $a->value))
             ->when($request->query('status') === 'published', fn ($q) => $q->where('is_published', true))
             ->when($request->query('status') === 'draft', fn ($q) => $q->where('is_published', false))
-            ->when($request->integer('course'), fn ($q, $id) => $q->where('course_id', $id))
-            ->orderBy('course_id')->orderBy('sort')->orderBy('id')
+            ->orderBy('sort')->orderBy('id')
             ->paginate(self::PER_PAGE)->withQueryString();
 
-        return view('admin.quizzes.index', ['quizzes' => $quizzes, 'courses' => Course::orderBy('title')->pluck('title', 'id')]);
+        return view('admin.quizzes.index', ['quizzes' => $quizzes]);
     }
 
     public function create(Request $request)
@@ -36,7 +33,6 @@ class QuizController extends AdminController
         $quiz = new Quiz([
             'type' => QuizType::Practice, 'access' => QuizAccess::Free, 'pass_mark' => 50, 'negative_mark' => 0,
             'randomize_questions' => false, 'randomize_options' => false, 'leaderboard_enabled' => false, 'is_published' => false,
-            'course_id' => $request->integer('course') ?: null,
         ]);
 
         return view('admin.quizzes.form', $this->formData($quiz));
@@ -75,20 +71,13 @@ class QuizController extends AdminController
 
     private function formData(Quiz $quiz): array
     {
-        return [
-            'quiz' => $quiz,
-            'courses' => Course::orderBy('title')->pluck('title', 'id'),
-            'modules' => Module::with('course:id,title')->orderBy('course_id')->orderBy('sort')->get()
-                ->mapWithKeys(fn ($m) => [$m->id => $m->course->title.' / '.$m->title]),
-        ];
+        return ['quiz' => $quiz];
     }
 
     /** @return array<string, mixed> */
     private function validated(Request $request, ?Quiz $quiz): array
     {
         $data = $request->validate([
-            'course_id' => ['nullable', 'integer', 'exists:courses,id'],
-            'module_id' => ['nullable', 'integer', 'exists:modules,id'],
             'price' => [Rule::requiredIf($request->input('access') === QuizAccess::Premium->value), 'nullable', 'numeric', 'min:0', 'max:1000000'],
             'title' => ['required', 'string', 'max:190'],
             'slug' => ['nullable', 'string', 'max:190', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::unique('quizzes', 'slug')->ignore($quiz?->id)],
@@ -103,12 +92,6 @@ class QuizController extends AdminController
             'sort' => ['nullable', 'integer', 'min:0', 'max:100000'],
         ]);
 
-        if (empty($data['course_id'])) {
-            $data['module_id'] = null; // a standalone quiz belongs to no course, so it has no module
-        } elseif (! empty($data['module_id']) && ! Module::whereKey($data['module_id'])->where('course_id', $data['course_id'])->exists()) {
-            throw ValidationException::withMessages(['module_id' => 'The module must belong to the selected course.']);
-        }
-
         $slug = $data['slug'] ?? null;
         if (! $slug) {
             $base = Str::slug($data['title']) ?: 'quiz';
@@ -122,8 +105,9 @@ class QuizController extends AdminController
         }
 
         return [
-            'course_id' => $data['course_id'] ?? null,
-            'module_id' => $data['module_id'] ?? null,
+            // Quizzes are a standalone product — never attached to a course or module.
+            'course_id' => null,
+            'module_id' => null,
             'price' => ($data['access'] === QuizAccess::Premium->value) ? ($data['price'] ?? null) : null,
             'title' => $data['title'],
             'slug' => $slug,
