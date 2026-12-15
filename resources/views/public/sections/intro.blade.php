@@ -30,7 +30,7 @@
     }
 @endphp
 @if ($S('about.show', true))
-    <section id="about-course" class="scroll-mt-20 py-16 sm:py-24">
+    <section id="about-course" class="scroll-mt-20 py-12 sm:py-16">
         <div class="container-page grid grid-cols-1 gap-10 lg:grid-cols-12">
             <div class="max-w-2xl lg:col-span-5" data-reveal>
                 <p class="inline-flex flex-wrap items-center gap-x-2 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold tracking-widest text-brand-700 uppercase ring-1 ring-brand-100">

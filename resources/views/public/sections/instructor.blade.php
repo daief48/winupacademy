@@ -1,5 +1,5 @@
 @if (filled($S('instructor.name')))
-    <section id="instructor" class="scroll-mt-20 py-16 sm:py-24">
+    <section id="instructor" class="scroll-mt-20 py-12 sm:py-16">
         <div class="container-page">
             <div class="on-dark bg-aurora-soft relative grid grid-cols-1 items-center gap-10 overflow-hidden rounded-[2rem] p-6 text-white shadow-lift sm:p-10 lg:grid-cols-12 lg:p-14">
                 <x-aurora :blobs="false" />

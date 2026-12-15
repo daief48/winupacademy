@@ -1,5 +1,5 @@
 @if (! empty($course->benefits))
-    <section id="benefits" class="on-dark bg-aurora-soft relative scroll-mt-20 overflow-hidden py-16 text-white sm:py-24">
+    <section id="benefits" class="on-dark bg-aurora-soft relative scroll-mt-20 overflow-hidden py-12 text-white sm:py-16">
         <x-aurora :blobs="false" />
         <div class="container-page relative">
             <x-public.section-heading dark

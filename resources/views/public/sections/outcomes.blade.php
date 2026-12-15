@@ -1,5 +1,5 @@
 @if (! empty($course->outcomes))
-    <section id="outcomes" class="relative scroll-mt-20 bg-white py-16 sm:py-24">
+    <section id="outcomes" class="relative scroll-mt-20 bg-white py-12 sm:py-16">
         <div class="bg-grid-light absolute inset-0" aria-hidden="true"></div>
         <div class="container-page relative">
             <x-public.section-heading

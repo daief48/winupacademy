@@ -16,7 +16,9 @@
         @include('public.sections.faq')
         @include('public.sections.contact')
     @elseif ($course)
-        {{-- A course's own page stays lean: just what's inside the course and a compact buy card. --}}
+        {{-- A course's own page stays lean: a compact header (like the quiz/inner pages), then the
+             course content and a compact buy card. --}}
+        <x-public.page-hero eyebrow="Course" :title="$course->title" :subtitle="$course->subtitle" />
         @include('public.sections.curriculum')
         @include('public.sections.course-buy')
     @endif

@@ -15,7 +15,7 @@
         $rows = $configuredRows;
     }
 @endphp
-<section id="compare" class="scroll-mt-20 py-16 sm:py-24">
+<section id="compare" class="scroll-mt-20 py-12 sm:py-16">
     <div class="container-page">
         <x-public.section-heading center
             :eyebrow="$S('compare.eyebrow') ?: 'Free vs Premium'"

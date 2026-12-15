@@ -1,5 +1,5 @@
 {{-- Home-only: every published course, so visitors pick one and open its own detail page to buy. --}}
-<section id="courses" class="scroll-mt-20 py-16 sm:py-24">
+<section id="courses" class="scroll-mt-20 py-12 sm:py-16">
     <div class="container-page">
         <x-public.section-heading center eyebrow="Courses" title="Explore our courses" highlight="courses"
             subtitle="Pick a course to see everything it covers and enrol." />

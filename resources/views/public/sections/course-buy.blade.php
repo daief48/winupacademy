@@ -1,6 +1,6 @@
 {{-- Course detail purchase widget: a compact card (thumbnail, title, batch tag, auto discount %,
      price) with a Buy course CTA. Keeps id="pricing" so the mobile conversion bar can track it. --}}
-<section id="pricing" class="scroll-mt-20 py-16 sm:py-24">
+<section id="pricing" class="scroll-mt-20 py-12 sm:py-16">
     <div class="container-page">
         <x-public.section-heading center eyebrow="Enrol" title="Get this course" highlight="course" />
         <div class="mx-auto mt-10 max-w-md" data-reveal="scale">
@@ -18,10 +18,12 @@
                     @endif
                     <div class="absolute inset-x-0 bottom-0 p-5">
                         <h2 class="text-xl font-extrabold text-white">{{ $course->title }}</h2>
-                        @if ($batchLabel = $course->batchLabel())<span class="mt-2 inline-flex items-center rounded-full bg-white/15 px-2.5 py-1 text-xs font-bold text-white ring-1 ring-white/25">{{ $batchLabel }}</span>@endif
                     </div>
                 </div>
                 <div class="flex flex-col p-6">
+                    @if ($batchLabel = $course->batchLabel())
+                        <span class="mb-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700 ring-1 ring-brand-100"><x-icon name="tag" class="size-3.5" />{{ $batchLabel }}</span>
+                    @endif
                     @if ($course->subtitle)<p class="text-slate-600">{{ $course->subtitle }}</p>@endif
                     <p class="mt-2 text-xs font-medium text-slate-600">{{ $moduleCount }} modules &middot; {{ $lessonCount }} lessons @if ($course->duration_label)&middot; {{ $course->duration_label }}@endif</p>
                     <p class="mt-4">

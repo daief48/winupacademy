@@ -1,4 +1,4 @@
-<section id="free-quiz" class="scroll-mt-20 py-16 sm:py-24">
+<section id="free-quiz" class="scroll-mt-20 py-12 sm:py-16">
     <div class="container-page">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <x-public.section-heading eyebrow="Quizzes" title="Try a quiz now" highlight="quiz" subtitle="Free quizzes start right away. Premium quizzes unlock with a one-time purchase." />

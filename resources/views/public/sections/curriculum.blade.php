@@ -3,7 +3,7 @@
     $mins = $totalMinutes % 60;
     $curriculumSub = $moduleCount.' modules, '.$lessonCount.' lessons'.($totalMinutes ? ', about '.($hours ? $hours.' h ' : '').$mins.' min of lessons' : '');
 @endphp
-<section id="curriculum" class="scroll-mt-20 py-16 sm:py-24">
+<section id="curriculum" class="scroll-mt-20 py-12 sm:py-16">
     <div class="container-page grid grid-cols-1 gap-10 lg:grid-cols-12">
         <div class="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
             @if ($course->thumbnail)

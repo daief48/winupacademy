@@ -1,4 +1,4 @@
-<section id="contact" class="scroll-mt-20 py-16 sm:py-24">
+<section id="contact" class="scroll-mt-20 py-12 sm:py-16">
     <div class="container-page grid grid-cols-1 gap-10 lg:grid-cols-12">
         <x-public.section-heading class="lg:col-span-5"
             :eyebrow="$S('contact.eyebrow') ?: 'Contact'"

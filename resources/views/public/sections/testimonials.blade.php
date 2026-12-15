@@ -1,5 +1,5 @@
 @if ($testimonials->isNotEmpty())
-    <section id="testimonials" class="relative scroll-mt-20 bg-white py-16 sm:py-24">
+    <section id="testimonials" class="relative scroll-mt-20 bg-white py-12 sm:py-16">
         <div class="container-page">
             <x-public.section-heading eyebrow="Testimonials" title="What learners say" highlight="learners" />
             <ul class="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
