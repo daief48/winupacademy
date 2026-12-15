@@ -23,7 +23,7 @@
                 </div>
                 <div class="flex flex-col p-6">
                     @if ($course->subtitle)<p class="text-slate-600">{{ $course->subtitle }}</p>@endif
-                    <p class="mt-2 text-xs font-medium text-slate-600">{{ $moduleCount }} modules &middot; {{ $lessonCount }} lessons@if ($course->duration_label) &middot; {{ $course->duration_label }}@endif</p>
+                    <p class="mt-2 text-xs font-medium text-slate-600">{{ $moduleCount }} modules &middot; {{ $lessonCount }} lessons @if ($course->duration_label)&middot; {{ $course->duration_label }}@endif</p>
                     <p class="mt-4">
                         @if ($owns)
                             <span class="text-2xl font-extrabold text-navy-900">You have access</span>
