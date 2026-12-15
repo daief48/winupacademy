@@ -4,9 +4,9 @@
     $isHome = $isHome ?? false;
 @endphp
 <div class="pb-24 md:pb-0">
-    @include('public.sections.hero')
     @if ($isHome)
-        {{-- Home: marketing bands, every course, quizzes and support. --}}
+        {{-- Home: the marketing hero, bands, every course, quizzes and support. --}}
+        @include('public.sections.hero')
         @include('public.sections.partners')
         @include('public.sections.instructor')
         @include('public.sections.testimonials')
