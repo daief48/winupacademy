@@ -37,6 +37,7 @@ class CourseController extends AdminController
         $data = $this->validated($request, null);
         $course = new Course($data);
         $course->save();
+        $this->syncDocuments($request, $course);
         $this->log('course.created', $course, "Created course {$course->title}");
 
         return redirect()->route('admin.courses.edit', $course)->with('success', 'Course created. Add modules and lessons next.');
@@ -54,6 +55,7 @@ class CourseController extends AdminController
         if ($old && $old !== $course->thumbnail) {
             ImageUploader::delete($old);
         }
+        $this->syncDocuments($request, $course);
         $this->log('course.updated', $course, "Updated course {$course->title}");
 
         return redirect()->route('admin.courses.edit', $course)->with('success', 'Course saved.');
@@ -84,7 +86,10 @@ class CourseController extends AdminController
 
             ImageUploader::delete($course->thumbnail);
             FileUploader::delete($course->brochure);
-            $course->delete();
+            foreach ($course->documents as $doc) {
+                FileUploader::delete($doc->path);
+            }
+            $course->delete(); // course_documents rows cascade on delete
         });
 
         $this->log('course.deleted', null, "Deleted course {$course->title}");
@@ -110,8 +115,12 @@ class CourseController extends AdminController
             'is_published' => ['sometimes', 'boolean'],
             'thumbnail' => ['nullable', ...ImageUploader::RULES],
             'remove_thumbnail' => ['sometimes', 'boolean'],
-            'brochure' => ['nullable', ...FileUploader::PDF_RULES],
-            'remove_brochure' => ['sometimes', 'boolean'],
+            'documents' => ['nullable', 'array', 'max:12'],
+            'documents.*' => ['nullable', ...FileUploader::PDF_RULES],
+            'document_titles' => ['nullable', 'array'],
+            'document_titles.*' => ['nullable', 'string', 'max:190'],
+            'remove_documents' => ['nullable', 'array'],
+            'remove_documents.*' => ['integer'],
         ]);
 
         $slug = $data['slug'] ?? null;
@@ -131,15 +140,6 @@ class CourseController extends AdminController
             $thumbnail = null;
         }
 
-        $brochure = $course?->brochure;
-        if ($request->hasFile('brochure')) {
-            FileUploader::delete($course?->brochure);
-            $brochure = FileUploader::storePdf($request->file('brochure'), 'course-docs');
-        } elseif ($request->boolean('remove_brochure')) {
-            FileUploader::delete($course?->brochure);
-            $brochure = null;
-        }
-
         return [
             'title' => $data['title'],
             'slug' => $slug,
@@ -154,7 +154,36 @@ class CourseController extends AdminController
             'benefits' => $this->lines($data['benefits_text'] ?? null),
             'is_published' => $request->boolean('is_published'),
             'thumbnail' => $thumbnail,
-            'brochure' => $brochure,
         ];
+    }
+
+    /**
+     * Apply the course-PDF edits: delete any documents the admin removed, then store each newly
+     * uploaded PDF as a downloadable document (title from the field, or the file name as a fallback).
+     */
+    private function syncDocuments(Request $request, Course $course): void
+    {
+        foreach ((array) $request->input('remove_documents', []) as $id) {
+            $doc = $course->documents()->whereKey($id)->first();
+            if ($doc) {
+                FileUploader::delete($doc->path);
+                $doc->delete();
+            }
+        }
+
+        $titles = (array) $request->input('document_titles', []);
+        $sort = (int) ($course->documents()->max('sort') ?? 0);
+        foreach ((array) $request->file('documents', []) as $i => $file) {
+            if (! $file) {
+                continue;
+            }
+            $title = trim((string) ($titles[$i] ?? '')) ?: pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+            $course->documents()->create([
+                'title' => Str::limit((string) $title, 185, '') ?: 'Document',
+                'path' => FileUploader::storePdf($file, 'course-docs'),
+                'size' => $file->getSize(),
+                'sort' => ++$sort,
+            ]);
+        }
     }
 }

@@ -20,6 +20,7 @@
              course content and a compact buy card. --}}
         <x-public.page-hero eyebrow="Course" :title="$course->title" :subtitle="$course->subtitle" />
         @include('public.sections.curriculum')
+        @include('public.sections.course-downloads')
         @include('public.sections.course-buy')
     @endif
 </div>

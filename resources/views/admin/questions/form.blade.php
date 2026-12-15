@@ -21,6 +21,7 @@
             mark(i, on) { if (this.type === 'single') { this.options.forEach((o, n) => o.correct = on && n === i) } else { this.options[i].correct = on } } }">
         @csrf @unless ($isNew) @method('PUT') @endunless
         <x-card title="Question">
+            <p class="mb-4 text-sm text-slate-500">Write the question and set how it's scored. Mark the correct answer(s) in the next card below.</p>
             <div class="grid gap-5 md:grid-cols-3">
                 <div class="space-y-1.5">
                     <x-label for="type" required>Type</x-label>
@@ -29,18 +30,20 @@
                         <option value="multiple">Multiple answers</option>
                         <option value="true_false">True / false</option>
                     </select>
+                    <p class="text-xs text-slate-500">Single = one right option. Multiple = several right options. True / false = a yes-or-no statement.</p>
                     <x-error for="type" />
                 </div>
-                <x-input name="marks" label="Marks" type="number" step="0.01" min="0.01" max="100" :value="$question->marks ?? 1" required />
-                <x-input name="topic" label="Topic" :value="$question->topic" maxlength="120" hint="Used for per-topic accuracy." />
-                <div class="md:col-span-3"><x-textarea name="text" label="Question text" :value="$question->text" rows="3" required /></div>
-                <div class="md:col-span-3"><x-textarea name="explanation" label="Explanation (shown to premium students after submitting)" :value="$question->explanation" rows="3" /></div>
-                <x-input name="sort" label="Order" type="number" min="0" :value="$question->sort" hint="Empty = add at the end." />
-                <div class="self-end"><x-admin.toggle name="is_active" label="Active (included in quizzes)" :checked="$question->is_active ?? true" /></div>
+                <x-input name="marks" label="Marks" type="number" step="0.01" min="0.01" max="100" :value="$question->marks ?? 1" required hint="Points this question is worth. Usually 1." />
+                <x-input name="topic" label="Topic" :value="$question->topic" maxlength="120" hint="Optional group label, e.g. “Road signs”. Powers per-topic accuracy in results." />
+                <div class="md:col-span-3"><x-textarea name="text" label="Question text" :value="$question->text" rows="3" required hint="The question the student reads. Keep it clear and specific." /></div>
+                <div class="md:col-span-3"><x-textarea name="explanation" label="Explanation" :value="$question->explanation" rows="3" hint="Why the answer is correct. Shown in the result review after submitting. Optional but recommended." /></div>
+                <x-input name="sort" label="Order" type="number" min="0" :value="$question->sort" hint="Position in the list. Empty = add at the end." />
+                <div class="self-end"><x-admin.toggle name="is_active" label="Active (included in quizzes)" :checked="$question->is_active ?? true" hint="Off = saved but not shown to students." /></div>
             </div>
         </x-card>
 
         <x-card title="Answer options">
+            <p class="mb-4 text-sm text-slate-500">Type each option, then tick the correct one(s). Correct options are highlighted green.</p>
             <div x-show="type === 'true_false'" class="space-y-2" role="radiogroup" aria-label="Correct answer">
                 <p class="text-sm text-slate-600">Which statement is correct?</p>
                 <label class="mr-6 inline-flex items-center gap-2 text-sm"><input type="radio" name="tf_correct" value="true" x-model="tf" class="size-4 text-brand-600"> True</label>

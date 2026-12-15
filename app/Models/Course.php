@@ -44,6 +44,12 @@ class Course extends Model
         $query->where('is_published', true);
     }
 
+    /** Downloadable PDFs shown on the course page (replaces the single legacy brochure). */
+    public function documents(): HasMany
+    {
+        return $this->hasMany(CourseDocument::class)->orderBy('sort')->orderBy('id');
+    }
+
     public function modules(): HasMany
     {
         return $this->hasMany(Module::class)->orderBy('sort')->orderBy('id');

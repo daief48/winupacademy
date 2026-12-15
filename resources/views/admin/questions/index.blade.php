@@ -19,7 +19,61 @@
             $bulkInitial = [['text' => '', 'options' => ['', '', '', ''], 'correct' => 0, 'explanation' => '']];
         }
         $bulkErrors = collect($errors->getMessages())->filter(fn ($m, $k) => $k === 'topic' || str_starts_with($k, 'questions'))->flatten();
+        $pasteErrors = session('paste_errors', []);
+        $defaultTab = $bulkErrors->isNotEmpty() ? 'type' : 'paste';
+        if ($errors->has('paste') || old('paste')) { $defaultTab = 'paste'; }
     @endphp
+
+    <div x-data="{ tab: @js($defaultTab) }" class="mb-8">
+        <div class="mb-4 flex flex-wrap gap-2">
+            <button type="button" x-on:click="tab = 'paste'" :class="tab === 'paste' ? 'bg-brand-600 text-white' : 'bg-white text-slate-600 ring-1 ring-line hover:bg-slate-50'" class="inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition">Paste a list <span :class="tab === 'paste' ? 'bg-white/20' : 'bg-brand-50 text-brand-700'" class="rounded-full px-1.5 text-xs">fastest</span></button>
+            <button type="button" x-on:click="tab = 'type'" :class="tab === 'type' ? 'bg-brand-600 text-white' : 'bg-white text-slate-600 ring-1 ring-line hover:bg-slate-50'" class="inline-flex min-h-10 items-center rounded-full px-4 text-sm font-semibold transition">Type one by one</button>
+            <a href="{{ route('admin.quizzes.questions.import', $quiz) }}" class="inline-flex min-h-10 items-center rounded-full bg-white px-4 text-sm font-semibold text-slate-600 ring-1 ring-line transition hover:bg-slate-50">Import a CSV file</a>
+        </div>
+
+        @if (! empty($pasteErrors))
+            <div class="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+                <p class="font-semibold">Some blocks were skipped:</p>
+                @foreach (array_slice($pasteErrors, 0, 8) as $e)<p>{{ $e }}</p>@endforeach
+            </div>
+        @endif
+
+        {{-- Fastest: paste a whole list at once --}}
+        <div x-show="tab === 'paste'">
+            <x-card title="Paste a list of questions">
+                @if ($errors->has('paste'))
+                    <div class="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{{ $errors->first('paste') }}</div>
+                @endif
+                <div class="grid gap-5 lg:grid-cols-5">
+                    <form method="POST" action="{{ route('admin.quizzes.questions.paste', $quiz) }}" class="lg:col-span-3 space-y-3">
+                        @csrf
+                        <div class="max-w-xs"><x-input name="topic" label="Topic (optional — applies to all)" maxlength="120" :value="old('topic')" /></div>
+                        <div class="space-y-1.5">
+                            <x-label for="paste">Questions</x-label>
+                            <textarea name="paste" id="paste" rows="12" required placeholder="1. What does a red traffic light mean?&#10;*Stop&#10;Go&#10;Slow down&#10;&#10;2. Which are road signs? (pick all)&#10;*Stop sign&#10;*Yield sign&#10;Car engine&#10;Explanation: Both are regulatory road signs."
+                                class="block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-mono text-sm shadow-sm focus:border-brand-600 focus:ring-4 focus:ring-brand-600/15 focus:outline-none">{{ old('paste') }}</textarea>
+                            <p class="text-xs text-slate-500">Separate each question with a blank line. Mark the correct option by starting its line with <code>*</code>.</p>
+                        </div>
+                        <x-button type="submit">Add these questions</x-button>
+                    </form>
+                    <div class="lg:col-span-2 rounded-xl border border-line bg-slate-50/60 p-4 text-sm text-slate-600">
+                        <p class="font-semibold text-navy-900">How to write the list</p>
+                        <ul class="mt-2 list-disc space-y-1.5 pl-4">
+                            <li>One blank line between questions.</li>
+                            <li>First line = the question. A leading number like <code>1.</code> is removed automatically.</li>
+                            <li>Next lines = the options, one per line.</li>
+                            <li>Put <code>*</code> at the start of the correct option.</li>
+                            <li>Star two or more options to make it a multiple-answer question.</li>
+                            <li>Optional: a line like <code>Explanation: ...</code> adds the answer explanation.</li>
+                        </ul>
+                        <p class="mt-3 text-xs text-slate-500">Valid questions are added; anything unclear is skipped and listed so you can fix it.</p>
+                    </div>
+                </div>
+            </x-card>
+        </div>
+
+        {{-- One at a time, with live correct-answer highlighting --}}
+        <div x-show="tab === 'type'" x-cloak>
     <x-card title="Quick add questions (single answer, four options)">
         @if ($bulkErrors->isNotEmpty())
             <div class="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
@@ -71,6 +125,8 @@
             <p class="mt-3 text-xs text-slate-500">Pick the radio beside the correct option in each question. Use "New question" for multiple-answer, true/false, explanations or custom marks.</p>
         </form>
     </x-card>
+        </div>
+    </div>
 
     <x-admin.search placeholder="Search question text" :filters="[
         ['name' => 'type', 'label' => 'Type', 'options' => ['single' => 'Single', 'multiple' => 'Multiple', 'true_false' => 'True / false']],

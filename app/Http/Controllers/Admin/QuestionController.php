@@ -103,6 +103,133 @@ class QuestionController extends AdminController
             ->with('success', $count.' question'.($count === 1 ? '' : 's').' added.');
     }
 
+    /**
+     * The fastest way to add many questions: the admin pastes a plain-text list. Blocks are separated
+     * by a blank line; the first line is the question, the rest are options, and the correct option(s)
+     * start with "*". Single vs multiple answer is inferred from how many are starred.
+     */
+    public function storePaste(Request $request, Quiz $quiz): RedirectResponse
+    {
+        $data = $request->validate([
+            'paste' => ['required', 'string', 'max:100000'],
+            'topic' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        [$prepared, $parseErrors] = $this->parsePaste($data['paste']);
+
+        if ($prepared === []) {
+            throw ValidationException::withMessages([
+                'paste' => $parseErrors !== []
+                    ? implode(' ', array_slice($parseErrors, 0, 4))
+                    : 'No questions found. Separate each question with a blank line and mark the correct option with *.',
+            ]);
+        }
+
+        DB::transaction(function () use ($quiz, $prepared, $data) {
+            foreach ($prepared as $p) {
+                QuestionManager::save($quiz, null, [
+                    'type' => $p['type'],
+                    'text' => $p['text'],
+                    'explanation' => $p['explanation'],
+                    'marks' => 1,
+                    'topic' => $data['topic'] ?? null,
+                    'is_active' => true,
+                ], $p['options']);
+            }
+        });
+
+        $count = count($prepared);
+        $this->log('question.created', null, "Pasted {$count} questions into quiz {$quiz->title}");
+
+        $message = $count.' question'.($count === 1 ? '' : 's').' added.';
+        if ($parseErrors !== []) {
+            $message .= ' '.count($parseErrors).' block'.(count($parseErrors) === 1 ? '' : 's').' skipped.';
+        }
+
+        return redirect()->route('admin.quizzes.questions.index', $quiz)
+            ->with('success', $message)
+            ->with('paste_errors', $parseErrors);
+    }
+
+    /**
+     * Parse the pasted question list.
+     *
+     * @return array{0: list<array{type: string, text: string, explanation: ?string, options: list<array{id: ?int, text: string, is_correct: bool}>}>, 1: list<string>}
+     */
+    private function parsePaste(string $raw): array
+    {
+        $blocks = preg_split('/\n\s*\n/', trim(str_replace(["\r\n", "\r"], "\n", $raw))) ?: [];
+        $prepared = [];
+        $errors = [];
+        $n = 0;
+
+        foreach ($blocks as $block) {
+            $lines = array_values(array_filter(array_map('trim', explode("\n", $block)), fn ($l) => $l !== ''));
+            if ($lines === []) {
+                continue;
+            }
+            $n++;
+
+            $text = preg_replace('/^\s*\d+\s*[\.\):]\s*/', '', (string) array_shift($lines));
+            $explanation = null;
+            $rawOptions = [];
+
+            foreach ($lines as $line) {
+                if (preg_match('/^explanation\s*[:\-]\s*/i', $line)) {
+                    $explanation = trim((string) preg_replace('/^explanation\s*[:\-]\s*/i', '', $line)) ?: null;
+
+                    continue;
+                }
+                $correct = false;
+                if (str_starts_with($line, '*')) {
+                    $correct = true;
+                    $line = ltrim(substr($line, 1));
+                }
+                // Drop an optional "A)" / "A." / "1)" style option marker.
+                $line = (string) preg_replace('/^[A-Za-z0-9]\s*[\.\)]\s*/', '', $line);
+                if ($line === '') {
+                    continue;
+                }
+                $rawOptions[] = ['id' => null, 'text' => $line, 'correct' => $correct];
+            }
+
+            if (trim((string) $text) === '') {
+                $errors[] = "Question {$n}: the question text is empty.";
+
+                continue;
+            }
+            if (count($rawOptions) < 2) {
+                $errors[] = "Question {$n}: add at least two options, each on its own line.";
+
+                continue;
+            }
+            $correctCount = count(array_filter($rawOptions, fn ($o) => $o['correct']));
+            if ($correctCount === 0) {
+                $errors[] = "Question {$n}: mark the correct option by starting its line with *.";
+
+                continue;
+            }
+
+            $type = $correctCount === 1 ? QuestionType::Single : QuestionType::Multiple;
+            try {
+                $options = QuestionManager::normaliseOptions($type, $rawOptions);
+            } catch (InvalidArgumentException $e) {
+                $errors[] = "Question {$n}: ".$e->getMessage();
+
+                continue;
+            }
+
+            $prepared[] = [
+                'type' => $type->value,
+                'text' => trim((string) $text),
+                'explanation' => $explanation,
+                'options' => $options,
+            ];
+        }
+
+        return [$prepared, $errors];
+    }
+
     public function edit(Question $question)
     {
         return view('admin.questions.form', ['quiz' => $question->quiz, 'question' => $question->load('options')]);

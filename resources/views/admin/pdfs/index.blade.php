@@ -1,7 +1,10 @@
 @extends('layouts.admin')
 @section('title', 'PDF documents')
 @section('heading', 'PDF documents')
-@section('actions')<x-button :href="route('admin.pdfs.create')" size="sm"><x-icon name="plus" class="size-4" /> New document</x-button>@endsection
+@section('actions')
+    <x-button :href="route('admin.pdfs.bulk')" variant="outline" size="sm"><x-icon name="plus" class="size-4" /> Bulk upload</x-button>
+    <x-button :href="route('admin.pdfs.create')" size="sm"><x-icon name="plus" class="size-4" /> New document</x-button>
+@endsection
 
 @section('content')
     <x-admin.search placeholder="Search documents by title" :filters="[

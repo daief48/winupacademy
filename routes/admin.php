@@ -59,12 +59,17 @@ Route::middleware(['auth:admin', 'admin'])->prefix('admin')->name('admin.')->gro
     Route::get('questions-import-template.csv', [QuestionImportController::class, 'template'])->name('questions.template');
     Route::patch('quizzes/{quiz}/questions/reorder', [QuestionController::class, 'reorder'])->name('quizzes.questions.reorder');
     Route::post('quizzes/{quiz}/questions/bulk', [QuestionController::class, 'storeBulk'])->name('quizzes.questions.bulk');
+    Route::post('quizzes/{quiz}/questions/paste', [QuestionController::class, 'storePaste'])->name('quizzes.questions.paste');
     Route::resource('quizzes', QuizController::class)->except('show');
     Route::resource('bundles', QuizBundleController::class)->except('show');
     Route::resource('quizzes.questions', QuestionController::class)->shallow()->except('show');
 
     // PDF library: readable documents grouped in categories (some free, some paid).
     Route::resource('pdf-categories', PdfCategoryController::class)->parameters(['pdf-categories' => 'pdfCategory'])->except('show');
+    // Bulk upload: several PDFs into one category at once (registered before the resource so the
+    // literal "bulk" segment is not captured by pdfs/{pdf}).
+    Route::get('pdfs/bulk', [PdfController::class, 'bulkCreate'])->name('pdfs.bulk');
+    Route::post('pdfs/bulk', [PdfController::class, 'bulkStore'])->name('pdfs.bulk.store');
     Route::resource('pdfs', PdfController::class)->except('show');
 
     // Users and enrollments.
