@@ -9,6 +9,9 @@
     $user = auth()->user();
     $pendingPayments = \App\Models\Payment::whereIn('status', ['pending', 'review'])->count();
     $unreadMessages = \App\Models\ContactMessage::whereNull('read_at')->count();
+    // Baseline for the live order/payment notifier (client compares these to detect a new arrival).
+    $lastPaymentId = (int) \App\Models\Payment::max('id');
+    $lastOrderId = (int) \App\Models\Order::max('id');
     $groups = [
         'Overview' => [['Dashboard', 'admin.dashboard', 'admin.dashboard', 'home']],
         'Learning' => [
@@ -34,8 +37,9 @@
             ['Customers', 'admin.users.index', 'admin.users.*', 'users'],
         ],
         'People & content' => [
-            ['Landing content', null, 'admin.landing.*,admin.testimonials.*,admin.faqs.*', 'star', [
+            ['Landing content', null, 'admin.landing.*,admin.sections.*,admin.testimonials.*,admin.faqs.*', 'star', [
                 ['Page sections', 'admin.landing.index', 'admin.landing.*', 'sparkles'],
+                ['Section visibility', 'admin.sections.index', 'admin.sections.*', 'eye'],
                 ['Testimonials', 'admin.testimonials.index', 'admin.testimonials.*', 'chat'],
                 ['FAQs', 'admin.faqs.index', 'admin.faqs.*', 'question'],
             ]],
@@ -118,6 +122,81 @@
         <header class="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-white px-4 sm:px-6">
             <button type="button" class="grid size-11 place-items-center rounded-full hover:bg-slate-900/5 lg:hidden" x-on:click="sidebar = true" aria-label="Open menu"><x-icon name="menu" class="size-6" /></button>
             <h1 class="min-w-0 flex-1 truncate text-lg font-extrabold text-navy-900">@yield('heading', 'Admin')</h1>
+
+            {{-- Live order/payment notifier: polls the server, shows a live pending count and plays an
+                 in-app alert sound (NOT a desktop notification) when a new order or payment arrives.
+                 The sound is on by default; the speaker button mutes/unmutes it (saved per browser). --}}
+            <div class="flex items-center gap-0.5"
+                x-data="{
+                    url: @js(route('admin.notifications.poll')),
+                    paymentsUrl: @js(route('admin.payments.index')),
+                    pending: {{ $pendingPayments }},
+                    lastPaymentId: {{ $lastPaymentId }},
+                    lastOrderId: {{ $lastOrderId }},
+                    sound: true,
+                    flash: false,
+                    actx: null,
+                    init() {
+                        this.sound = localStorage.getItem('admin.sound') !== '0';
+                        window.addEventListener('click', () => { try { if (this.actx && this.actx.state === 'suspended') this.actx.resume(); } catch (e) {} }, { once: true });
+                        this.check();
+                        setInterval(() => this.check(), 15000);
+                    },
+                    toggle() {
+                        this.sound = !this.sound;
+                        localStorage.setItem('admin.sound', this.sound ? '1' : '0');
+                        if (this.sound) this.playChime();
+                    },
+                    playChime() {
+                        try {
+                            const Ctx = window.AudioContext || window.webkitAudioContext;
+                            if (!Ctx) return;
+                            if (!this.actx) this.actx = new Ctx();
+                            if (this.actx.state === 'suspended') this.actx.resume();
+                            const now = this.actx.currentTime;
+                            [880, 1174.66].forEach((freq, i) => {
+                                const osc = this.actx.createOscillator();
+                                const gain = this.actx.createGain();
+                                osc.type = 'sine';
+                                osc.frequency.value = freq;
+                                osc.connect(gain); gain.connect(this.actx.destination);
+                                const t = now + i * 0.18;
+                                gain.gain.setValueAtTime(0.0001, t);
+                                gain.gain.exponentialRampToValueAtTime(0.25, t + 0.02);
+                                gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+                                osc.start(t); osc.stop(t + 0.37);
+                            });
+                        } catch (e) {}
+                    },
+                    async check() {
+                        try {
+                            const r = await fetch(this.url, { headers: { 'Accept': 'application/json' }, cache: 'no-store' });
+                            if (!r.ok) return;
+                            const d = await r.json();
+                            this.pending = d.pendingPayments;
+                            if (d.lastPaymentId > this.lastPaymentId || d.lastOrderId > this.lastOrderId) {
+                                this.lastPaymentId = Math.max(this.lastPaymentId, d.lastPaymentId);
+                                this.lastOrderId = Math.max(this.lastOrderId, d.lastOrderId);
+                                if (this.sound) this.playChime();
+                                this.flash = true;
+                                setTimeout(() => { this.flash = false; }, 5000);
+                            }
+                        } catch (e) {}
+                    }
+                }">
+                <a :href="paymentsUrl" class="relative grid size-10 place-items-center rounded-full transition hover:bg-slate-900/5"
+                    :class="flash ? 'animate-pulse text-brand-600' : 'text-navy-700'" title="Pending payments">
+                    <x-icon name="bell" class="size-5" />
+                    <span x-cloak x-show="pending > 0" x-text="pending"
+                        class="absolute -top-1 -right-1 grid min-w-[1.25rem] place-items-center rounded-full bg-gold-500 px-1 text-[11px] font-bold text-navy-950"></span>
+                </a>
+                <button type="button" x-on:click="toggle()" class="grid size-10 place-items-center rounded-full text-navy-700 transition hover:bg-slate-900/5"
+                    :title="sound ? 'Order alert sound: ON (click to mute)' : 'Order alert sound: OFF (click to turn on)'" :aria-pressed="sound.toString()">
+                    <span x-show="sound"><x-icon name="speaker-wave" class="size-5" /></span>
+                    <span x-show="!sound" x-cloak><x-icon name="speaker-x-mark" class="size-5 text-slate-400" /></span>
+                </button>
+            </div>
+
             @yield('actions')
         </header>
         <main id="main" class="space-y-6 p-4 sm:p-6">

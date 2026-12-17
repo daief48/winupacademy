@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\LandingController;
 use App\Http\Controllers\Admin\LessonController;
 use App\Http\Controllers\Admin\ModuleController;
+use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\PdfCategoryController;
@@ -25,6 +26,7 @@ use App\Http\Controllers\Admin\QuestionImportController;
 use App\Http\Controllers\Admin\QuizBundleController;
 use App\Http\Controllers\Admin\QuizController;
 use App\Http\Controllers\Admin\RedirectController;
+use App\Http\Controllers\Admin\SectionController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\SitemapController;
 use App\Http\Controllers\Admin\TestimonialController;
@@ -41,6 +43,9 @@ Route::middleware('guest')->prefix('admin')->name('admin.')->group(function () {
 Route::middleware(['auth:admin', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('logout', [AdminAuthController::class, 'destroy'])->name('logout');
+
+    // Live poll for the top-bar order/payment notifier (counts + latest ids; drives the alert sound).
+    Route::get('notifications/poll', [NotificationController::class, 'poll'])->name('notifications.poll');
 
     // Pricing overview.
     Route::get('pricing', [PricingController::class, 'index'])->name('pricing.index');
@@ -99,6 +104,9 @@ Route::middleware(['auth:admin', 'admin'])->prefix('admin')->name('admin.')->gro
     // Landing content studio (page sections + live preview) and its collections.
     Route::get('landing', [LandingController::class, 'index'])->name('landing.index');
     Route::put('landing', [LandingController::class, 'update'])->name('landing.update');
+    // Section visibility: turn each customer-page (home) section on or off.
+    Route::get('sections', [SectionController::class, 'index'])->name('sections.index');
+    Route::put('sections', [SectionController::class, 'update'])->name('sections.update');
     Route::resource('testimonials', TestimonialController::class)->except('show');
     Route::resource('faqs', FaqController::class)->except('show');
 

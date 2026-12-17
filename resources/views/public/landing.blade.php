@@ -2,19 +2,39 @@
 @php
     $S = fn (string $k, $d = null) => \App\Models\Setting::get($k, $d);
     $isHome = $isHome ?? false;
+    $showSection = fn (string $k) => \App\Support\LandingSections::visible($k);
 @endphp
 <div class="pb-24 md:pb-0">
     @if ($isHome)
-        {{-- Home: the marketing hero, bands, every course, quizzes and support. --}}
-        @include('public.sections.hero')
-        @include('public.sections.partners')
-        @include('public.sections.instructor')
-        @include('public.sections.testimonials')
-        @include('public.sections.courses-list')
-        @include('public.sections.quizzes')
-        @include('public.sections.compare')
-        @include('public.sections.faq')
-        @include('public.sections.contact')
+        {{-- Home: the marketing hero, bands, every course, quizzes and support. Each section can be
+             hidden by the admin at admin → Landing content → Section visibility. --}}
+        @if ($showSection('hero'))
+            @include('public.sections.hero')
+        @endif
+        @if ($showSection('partners'))
+            @include('public.sections.partners')
+        @endif
+        @if ($showSection('instructor'))
+            @include('public.sections.instructor')
+        @endif
+        @if ($showSection('testimonials'))
+            @include('public.sections.testimonials')
+        @endif
+        @if ($showSection('courses-list'))
+            @include('public.sections.courses-list')
+        @endif
+        @if ($showSection('quizzes'))
+            @include('public.sections.quizzes')
+        @endif
+        @if ($showSection('compare'))
+            @include('public.sections.compare')
+        @endif
+        @if ($showSection('faq'))
+            @include('public.sections.faq')
+        @endif
+        @if ($showSection('contact'))
+            @include('public.sections.contact')
+        @endif
     @elseif ($course)
         {{-- A course's own page stays lean: a compact header (like the quiz/inner pages), then the
              course content and a compact buy card. --}}
